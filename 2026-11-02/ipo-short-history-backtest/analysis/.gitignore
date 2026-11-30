@@ -1,0 +1,22 @@
+# 仅本地保存原始输入、按证券数据和运行缓存。
+/cache/
+/weights/
+/daily/flow.csv
+/daily/panel.csv
+/daily/forecasts.csv
+/older_daily/panel.csv
+/older_daily/forecasts.csv
+/alt/us-daily.zip
+/alt/IPO-age.xlsx
+/alt/cboe-vix-calendar.csv
+/alt/panel.csv
+/alt/daily_proxies.csv
+/alt/sample_audit.csv
+/alt/matches.csv
+/intraday/raw/
+/intraday/panel.csv
+/intraday/panel_partial.csv
+/intraday/private_outputs.json
+/intraday/coverage.csv
+__pycache__/
+.venv/

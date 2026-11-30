@@ -1,0 +1,36 @@
+{
+  "IPO_candidates_by_status": {
+    "archive_ends_before_age23": 26,
+    "first_bar_not_exact_or_ambiguous": 346,
+    "incomplete_ipo_window": 45,
+    "matched": 562,
+    "missing_crsp_identifier": 22,
+    "no_stock_file": 353,
+    "not_non_adr": 230
+  },
+  "calendar_dates_sha256": "fd4bb46ec4df9c7e84852f0dbf007aa8c5871d02b0ced8ee0af063de723636f1",
+  "calendar_sessions": 2232,
+  "distinct_ipo_symbols": 562,
+  "distinct_mature_symbols": 288,
+  "eligible_control_universe_across_vintage": 830,
+  "first_ipo_date": "2010-04-29",
+  "last_ipo_date": "2017-10-06",
+  "last_panel_date": "2017-11-07",
+  "n_nonempty_rv": 0,
+  "n_rows": 25852,
+  "pairs": 562,
+  "pairs_by_ipo_year": {
+    "2010": 1,
+    "2012": 8,
+    "2013": 65,
+    "2014": 185,
+    "2015": 122,
+    "2016": 80,
+    "2017": 101
+  },
+  "sha256": {
+    "IPO-age.xlsx": "409919bc5ace44ca42bc38838a80caa3655d0a39375c54cb4f24c1943cb7ce47",
+    "us-daily.zip": "d9317c8fb2d63b9b00db5f933b6c9639d2bf7ea3b918169bb5cec5903dce85a1"
+  },
+  "stocks_with_nonempty_files": 7163
+}

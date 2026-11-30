@@ -1,0 +1,29 @@
+{
+  "universe": "https://skyipo.com/data/ipo-deals-all-operating.csv",
+  "universe_sha": "80c4ac0d0e86d95f13c7e3793d69a4db5ab911479c60f4c9d3299b565ad7a1ec",
+  "universe_count": 1422,
+  "price_url": "https://huggingface.co/datasets/AmirTrader/YahooFinance/resolve/7beb0b92fe169273848e03b778ffdd111a975c51/data/daily/",
+  "price_revision": "7beb0b92fe169273848e03b778ffdd111a975c51",
+  "source_card": "https://huggingface.co/datasets/AmirTrader/YahooFinance",
+  "price_notice": "Community snapshot of Yahoo Finance via yfinance; card labels repository MIT, not proof of upstream right to redistribute OHLC. No raw quotes redistributed.",
+  "candidate_total": 699,
+  "status": {
+    "ticker_absent_snapshot": 87,
+    "sector_unknown": 110,
+    "no_preassigned_sector_peer": 46,
+    "first_session_mismatch": 42,
+    "matched": 412,
+    "invalid_first_session": 2
+  },
+  "matches_by_year": {
+    "2020": 7,
+    "2021": 60,
+    "2022": 59,
+    "2023": 59,
+    "2024": 80,
+    "2025": 53,
+    "2026": 94
+  },
+  "rawdata_cutoff": "2026-11-25",
+  "mode": "Parkinson daily high-low proxy, NOT five-minute realized variance"
+}
