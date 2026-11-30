@@ -1,0 +1,88 @@
+{
+  "verified_outputs": 1810,
+  "verified_scores": 210,
+  "checks": "target dates, history cutoff, unique pairing, outcomes, blend identity, all score cells and main paired loss difference",
+  "sensitivity": [
+    {
+      "set": "all",
+      "task": "risk",
+      "n": 181,
+      "paired_gain": -0.26747220844450803,
+      "median_pair": -0.2578930745475363,
+      "leave_one_min": -0.3249950961380952,
+      "leave_one_max": -0.1254511018383648
+    },
+    {
+      "set": "all",
+      "task": "mean",
+      "n": 181,
+      "paired_gain": -2.899601665421376,
+      "median_pair": -0.7798336380869139,
+      "leave_one_min": -3.8689464340375443,
+      "leave_one_max": -2.4211493708462317
+    },
+    {
+      "set": "all",
+      "task": "squared_return_check",
+      "n": 181,
+      "paired_gain": -0.5116889664280068,
+      "median_pair": -0.31508414266693796,
+      "leave_one_min": -0.5606799284328376,
+      "leave_one_max": -0.2183659455565808
+    },
+    {
+      "set": "omit_ANT",
+      "task": "risk",
+      "n": 181,
+      "paired_gain": -0.26747220844450803,
+      "median_pair": -0.2578930745475363,
+      "leave_one_min": -0.3249950961380952,
+      "leave_one_max": -0.1254511018383648
+    },
+    {
+      "set": "omit_ANT",
+      "task": "mean",
+      "n": 181,
+      "paired_gain": -2.899601665421376,
+      "median_pair": -0.7798336380869139,
+      "leave_one_min": -3.8689464340375443,
+      "leave_one_max": -2.4211493708462317
+    },
+    {
+      "set": "omit_ANT",
+      "task": "squared_return_check",
+      "n": 181,
+      "paired_gain": -0.5116889664280068,
+      "median_pair": -0.31508414266693796,
+      "leave_one_min": -0.5606799284328376,
+      "leave_one_max": -0.2183659455565808
+    },
+    {
+      "set": "identical_at_22",
+      "task": "risk",
+      "n": 181,
+      "paired_gain": -0.26747220844450803,
+      "median_pair": -0.2578930745475363,
+      "leave_one_min": -0.3249950961380952,
+      "leave_one_max": -0.1254511018383648
+    },
+    {
+      "set": "identical_at_22",
+      "task": "mean",
+      "n": 181,
+      "paired_gain": -2.899601665421376,
+      "median_pair": -0.7798336380869139,
+      "leave_one_min": -3.8689464340375443,
+      "leave_one_max": -2.4211493708462317
+    },
+    {
+      "set": "identical_at_22",
+      "task": "squared_return_check",
+      "n": 181,
+      "paired_gain": -0.5116889664280068,
+      "median_pair": -0.31508414266693796,
+      "leave_one_min": -0.5606799284328376,
+      "leave_one_max": -0.2183659455565808
+    }
+  ]
+}

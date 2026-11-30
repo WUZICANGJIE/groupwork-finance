@@ -1,0 +1,135 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=23mm,top=21mm,bottom=21mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,hyperref,fancyhdr,xcolor}
+\definecolor{linkcol}{HTML}{205750}
+\hypersetup{colorlinks=true,linkcolor=linkcol,citecolor=linkcol,urlcolor=linkcol,pdftitle={短交易历史下的美国新股收益与风险预测}}
+\setlength{\parskip}{2.5pt}\setlength{\parindent}{2em}\linespread{1.13}\raggedbottom
+\ctexset{section={format=\large\bfseries,beforeskip=9pt,afterskip=4pt},subsection={format=\normalsize\bfseries,beforeskip=6pt,afterskip=3pt}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small 短交易历史下的美国新股预测}\fancyhead[R]{\small 实证研究笔记}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{.3pt}
+\setlength{\abovedisplayskip}{6pt plus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt}
+\newcommand{\note}[1]{\par\noindent{\small\textit{注：}#1}\par}
+\newcommand{\FM}{\mathrm{FM}}\newcommand{\HAR}{\mathrm{HAR}}\newcommand{\RV}{\mathrm{RV}}\newcommand{\E}{\mathbb E}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 短交易历史下的美国新股收益与风险预测}\par\vspace{4pt}
+{\large TimesFM-3 与跨股票回归的配对比较}
+\end{center}
+\noindent\textbf{摘要：}一只刚上市五天的股票与一只只保留最近五天历史的成熟股票，哪一只更能从通用时间序列基础模型中受益？本文在相同市场日期比较 TimesFM-3 与利用历史股票估参的传统模型。预测次日日内风险时，两个时期的日线测试分别有 181 和 224 对股票；在两个时期，TimesFM-3 的风险预测损失在两组都高于回归，且在新股上落后更多；新股的额外增益分别为 $-0.267$ 和 $-0.191$ 个 QLIKE 损失单位。一个用五分钟收益构造已实现方差的小样本说明了口径的边界：五天内的数百个盘中收益被汇总为五个日方差，模型没有看到日内顺序。故本文检验的是日频输入下的冷启动预测，而非基础模型利用完整盘中路径的能力。\par
+\noindent\textbf{关键词：}首次公开发行；短历史预测；已实现方差；时间序列基础模型
+\section{研究问题与预测单位}
+已有研究表明，上市初期的风险预测可以借用其他股票的信息。Teller 等已检验从上市首日结束起预测次日已实现方差的情形\cite{teller}。本文增加一个对照：在新股与成熟股上同时限制历史长度，比较换用同一基础模型后的损失变化，而不把成熟股较长的自身历史当作可用输入。
+
+记 $i$ 为配对，$g\in\{I,M\}$ 为新股或成熟股，$t$ 为从 IPO 首日算起的共同交易日序号，而非成熟股的实际上市年龄。设 $x$ 为某一预测任务的日观测，则第 $K$ 日收盘时的输入与评分真值分别为
+\begin{equation}
+  X^{(K)}_{ig}=(x_{ig,1},\ldots,x_{ig,K}),\qquad y_{ig}=x_{ig,K+1}. \label{eq:input}
+\end{equation}
+主检验取 $K=5$。风险任务中 $x=v$（日方差代理）；收益任务中 $x=r$（日内收益）。两项任务分别预测，不把五个风险值与五个收益率拼成十个输入。\textbf{五是每只股票的上下文长度，不是样本里只有五只股票。}例如在近期日线样本中，每组各有 125 个配对事件用于估参、58 个用于校准、224 个用于测试；测试集的每只股票在主规格中只预测一次。
+
+\section{样本与信息边界}
+早期日线采用 Ritter 名单及历史行情，按股价接近配对，未按行业或市值配平；截至 2014 年估计，2015 年校准，2016--17 年测试（五日规格分别为 259、122、181 对）。近期采用 SkyIPO 名单与日线快照，同业中按成交金额接近匹配；2020--22 年估计，2023 年校准，2024 年至 2026 年 11 月测试。两个样本均无法代表所有退市股\cite{data}。高频样本另作比较，不与日线混算。
+
+以近期日线为例：699 个候选中，412 个可以配对，常见的流失原因是行业缺失、行情库未收录代码、上市日期与首个有效交易日不符。第 5 日的测试不要求必须观察满 22 天。ANT 在行情快照中只有五个完整交易日，虽然满足输入条件，却因没有第六天可供评分而未进入主检验。
+
+\newpage
+\section{收益、风险与输入频率}
+设 $O,H,L,C$ 为股票在该日的开、高、低、收价（式中省略 $i,g$）。日线样本使用开收盘对数收益 $r_t$ 与 Parkinson 高低价方差代理 $v^{P}_t$\cite{parkinson}：
+\begin{equation}
+  r_t=100\log(C_t/O_t),\qquad v^{P}_t=\frac{[100\log(H_t/L_t)]^2}{4\log 2}. \label{eq:pk}
+\end{equation}
+$r_t$ 用百分数表示，两种方差代理均以百分数的平方计。式~\eqref{eq:pk} 不计隔夜收益，也不把发行价到首笔成交的跳升算入日内收益。相同的高低价可以对应不同的盘中路径，$v^P$ 并非五分钟已实现方差。
+
+在有分钟成交记录的配对中，将共同观察时段划为 $m_t$ 个完整五分钟区间；$P_{t,0}$ 为区间起点价格，$P_{t,j}$ 为第 $j$ 段的末笔可用价。首日按 IPO 实际开始成交的分钟对齐两组，并从下一完整五分钟边界起计算。记
+\begin{equation}
+ u_{t,j}=100\log(P_{t,j}/P_{t,j-1}),\qquad v^{\mathrm{HF}}_t=\RV_t=\sum_{j=1}^{m_t}u_{t,j}^2 . \label{eq:rv}
+\end{equation}
+在七对合格股票中，前五天每只股票合计有 $340$--$361$ 个五分钟收益。实际进入模型的风险序列是
+\begin{equation}
+ \underbrace{(u_{1,1},\ldots,u_{5,m_5})}_{\text{五天的盘中收益，按时间排列}}
+ \ \xrightarrow{\ \text{逐日平方求和}\ }\ 
+ \underbrace{(\RV_1,\ldots,\RV_5)}_{\text{实际使用的五个日观测}}\ \longrightarrow\ \widehat{\RV}_6 . \label{eq:aggregation}
+\end{equation}
+所以两条盘中路径即使不同，只要每天的平方和相等，风险模型看到的输入就相同。后文所谓“五分钟样本”只说明 $v_t$ 的\emph{测量频率}，不表示模型直接使用五分钟序列。
+\section{模型、校准与损失}
+\subsection{共享参数的传统模型与冻结的基础模型}
+风险模型沿用 HAR 的多尺度思想\cite{corsi}。以五日窗口为例，令 $\bar v_{t,5}=\tfrac15\sum_{s=0}^4 v_{t-s}$，传统模型为
+\begin{equation}
+  \log v_{t+1}=a_g+b_{1g}\log v_t+b_{5g}\log \bar v_{t,5}+e_{t+1}. \label{eq:har}
+\end{equation}
+系数在同组的\emph{过往股票}上估计，不是在一只新股的五个点上拟合。日线实验使用标准化特征及岭惩罚；只有一天时不用五日均值，观察满 22 天后才加月均值。另设昨日风险延续、同日龄历史均值、EWMA 和共享参数 GARCH 作参照。
+
+\newpage
+\subsection{从预测中位数到可评分的预测量}
+对风险任务，令 $F_{.5}$ 表示冻结的 TimesFM-3 的一步中位数输出\cite{timesfm}。记 $\tilde h^m$ 为模型 $m$ 的原尺度风险预测。基础模型先读对数风险，传统回归的拟合值也转回原单位；随后两者用同一规则在各自的历史验证集 $\mathcal V$ 校准：
+\begin{align}
+  \tilde h^{\FM}_{t+1}&=\exp\!\left[F_{.5}\!\left(\log v_{t-4},\ldots,\log v_t\right)\right],\nonumber\\[-2pt]
+  \widehat c_m&=\frac{1}{|\mathcal V|}\sum_{s\in\mathcal V}\frac{v_s}{\tilde h^m_s},\qquad
+  \widehat h^m_{t+1}=\widehat c_m\tilde h^m_{t+1}. \label{eq:cal}
+\end{align}
+为便于阅读，式~\eqref{eq:har}--\eqref{eq:cal} 省略日线实现中训练期确定的正下限和反变换截断。$\widehat c_m$ 修正平均尺度，不保证每只股票的条件均值无偏。网络权重没有变化，但\emph{校准后的预测}不是纯零样本。等权组合在预测值上计算：$\widehat h^B=(\widehat h^{\HAR}+\widehat h^{\FM})/2$，不是将两者的误差平均\cite{zeri}。
+
+收益任务预测 $\mu_{t+1}=\E[r_{t+1}\mid X^{(5)}]$。除零收益外，传统基准是跨股票估计的 $\widehat\mu^{AR}_{t+1}=\hat a_g+\hat b_g r_t$；基础模型读入五个日收益，将其预测中位数在验证集上用带截距的线性回归映射到收益均值的尺度。这样做不是从价格分位区间反推出方差。
+\subsection{比较量：新股是否因换模型而多受益？}
+用 QLIKE 比较正的风险预测 $h$ 与实现的代理值 $v$\cite{patton}，收益则用均方损失；报告收益表时再取平方根：
+\begin{equation}
+ L_v(v,h)=\log h+v/h,\qquad L_r(r,\mu)=(r-\mu)^2. \label{eq:loss}
+\end{equation}
+QLIKE 只在相同对象、相同目标日上比较；差值不是百分点。设 $A$ 为传统基准（风险用 HAR，收益用 AR），$F$ 为校准后的 TimesFM-3。对同一个 $K$ 和同一批 $N_K$ 对股票，定义
+\begin{align}
+ G_g(K)&=\frac{1}{N_K}\sum_{i=1}^{N_K}\big[L(y_{ig},\hat y^A_{ig})-L(y_{ig},\hat y^F_{ig})\big],\nonumber\\
+ D(K)&=G_I(K)-G_M(K). \label{eq:delta}
+\end{align}
+$G_I>0$ 才表示 AI 在新股上确实胜过传统模型；$D>0$ 只表示 AI 在新股上的\emph{相对}表现比它在成熟股上的相对表现好。两个判断不能互换。区间按 IPO 发行月份整簇重抽 2,000 次，保留每一对的两条记录。
+\newpage
+\section{实证结果}
+\begin{center}\textbf{表 1\quad 五个日频观测预测第六日：风险的平均 QLIKE 损失}\par\smallskip
+\small\begin{tabular}{llrrrrrr}\toprule 测试期间&组别&配对数&昨日值&HAR&TSFM&等权组合&$G_g(5)$\\\midrule2016--17 & 新股 & 181 & 5.519 & 3.561 & 3.959 & 3.677 & $-0.399$ \\
+2016--17 & 成熟股 & 181 & 3.125 & 2.751 & 2.883 & 2.780 & $-0.131$ \\
+2024--26 & 新股 & 224 & 5.038 & 4.907 & 5.147 & 4.980 & $-0.240$ \\
+2024--26 & 成熟股 & 224 & 2.028 & 1.910 & 1.959 & 1.893 & $-0.049$ \\
+\bottomrule\end{tabular}\end{center}
+两个时期，HAR 在新股上的损失都低于 TSFM。以近期为例，新股组的损失差为 $G_I=-0.240$，成熟股组为 $G_M=-0.049$，故 $D(5)=-0.191$。这两段回放都不支持 AI 在新股上有额外优势。由于两组风险水平本来就不同，不能根据某组的绝对 QLIKE 更高，就断言该组更难预测。
+\begin{center}\textbf{表 2\quad IPO 相对成熟股的额外增益 $D$ 随窗口的变化}\par\smallskip
+\small\begin{tabular}{rrrrlrrl}\toprule &&\multicolumn{3}{c}{2016--17 年测试}&\multicolumn{3}{c}{2024--26 年测试}\\\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+日龄&可见天数&$N$&$D$&95\% 区间&$N$&$D$&95\% 区间\\\midrule1 & 1 & 181 & $+0.297$ & $[+0.146, +0.469]$ & 226 & $+0.148$ & $[-0.033, +0.321]$ \\
+5 & 5 & 181 & $-0.267$ & $[-0.538, -0.009]$ & 224 & $-0.191$ & $[-0.301, -0.071]$ \\
+10 & 10 & 181 & $-0.313$ & $[-0.800, -0.012]$ & 220 & $-0.101$ & $[-0.209, +0.038]$ \\
+22 & 22 & 181 & $-0.202$ & $[-0.292, -0.118]$ & 217 & $-0.324$ & $[-0.421, -0.238]$ \\
+22 & 5 & 181 & $-0.460$ & $[-0.823, -0.221]$ & 217 & $-0.642$ & $[-0.782, -0.470]$ \\
+\bottomrule\end{tabular}\end{center}
+最后两行固定同一预测日，目的是把“股票又交易了几天”与“模型多看到几天”分开。近期第 22 日，只给最后 5 天时 $D=-0.642$，给足 22 天时为 $-0.324$：额外历史缩小了相对差距，但没有扭转符号。以上区间为探索性区间，未校正多窗口比较；近期 224 个测试事件只匹配到 31 只不同成熟股。
+\begin{center}\textbf{表 3\quad 第六日日内收益预测：RMSE（收益率百分点）}\par\smallskip
+\small\begin{tabular}{llrrrr}\toprule 测试期间&组别&零收益&AR(1)&TSFM&等权组合\\\midrule2016--17 & 新股 & 4.27 & 4.24 & 4.56 & 4.31 \\
+2016--17 & 成熟股 & 2.40 & 2.40 & 2.38 & 2.38 \\
+2024--26 & 新股 & 12.09 & 11.82 & 12.06 & 11.90 \\
+2024--26 & 成熟股 & 1.67 & 1.70 & 1.78 & 1.69 \\
+\bottomrule\end{tabular}\end{center}
+在新股组，TSFM 在两个时期都未胜过 AR。近期它略好于零收益预测，早期则更差。极端收益在均方损失中有较大权重，模型排名不是交易获利的证据。两段回放都不能排除预训练重叠；仅保留 TimesFM-3 公开后上市且已有第六天行情的近期 15 对，风险的 $D(5)$ 转为 $+0.044$，但新股组内 TSFM 仍落后于 HAR。这一子样本只涉及三个发行月份。
+
+\newpage
+\section{五分钟方差的小样本与尚未检验的命题}
+从公开分钟行情重建的样本中，七对股票都保留了自上市首日起连续 23 个交易日的记录。只看首五天预测第六天，新股组上直接沿用昨日 RV、使用五日均值、使用未校准 TSFM 的损失分别为 5.004、5.176、5.126。只有五对在预测时还具备足够的早期发行案例，用来拟合回归和校准模型；表 4 限于这五对的同日比较。
+\begin{center}\textbf{表 4\quad 以五分钟收益构造日 RV：五个可校准配对的 QLIKE}\par\smallskip
+\small\begin{tabular}{lrrrrr}\toprule 组别&昨日 RV&五日均值&HAR&TSFM&等权组合\\\midrule
+新股 & 5.287 & 5.432 & 5.334 & 5.450 & 5.263 \\
+成熟股 & 2.936 & 3.055 & 3.015 & 2.965 & 2.975 \\
+\bottomrule\end{tabular}\end{center}
+新股组中，组合的损失略低于昨天值；在成熟股中，昨天值反而是这五种方法里最好的。排除以美国存托股形式重新上市的 Arm 后，新股组两个单一模型的排序即翻转。分钟样本偏向流动性好的知名公司，上游行情源也未完全核实；它验证了测量和预测流程，不足以判定普遍优劣。
+
+若要检验“基础模型能从五天的盘中顺序获益”，应当保持股票、预测时点和目标 $\RV_6$ 不变，只改变输入，并让传统模型也读到相同来源的信息：
+\begin{equation}
+  X_D=(\RV_1,\ldots,\RV_5),\qquad
+  X_H=(u_{1,1},\ldots,u_{1,m_1},\ldots,u_{5,1},\ldots,u_{5,m_5}). \label{eq:future}
+\end{equation}
+对 $X_H$，传统基准可加入分时段方差与尾盘方差；基础模型也须把路径映射到同一个\emph{次日日方差}目标。如果先预测各五分钟段，应该汇总条件二阶矩，而不是将逐段预测中位数平方相加。式~\eqref{eq:future} 的完整路径对照\textbf{尚未运行}。本文能支持的结论更窄：只提供五个日频值时，跨股票回归已是有竞争力的冷启动基准。
+
+\begingroup\small\setlength{\parskip}{0pt}\renewcommand{\refname}{参考文献与数据}\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{teller} Teller, A., U. Pigorsch, and C. Pigorsch (2026). \href{https://doi.org/10.1016/j.ijforecast.2026.02.004}{Realized volatility forecasting for new issues and spin-offs using multi-source transfer learning}. \emph{International Journal of Forecasting}, 42, 1069--1103.
+\bibitem{parkinson} Parkinson, M. (1980). \href{https://doi.org/10.1086/296071}{The extreme value method for estimating the variance of the rate of return}. \emph{Journal of Business}, 53, 61--65.
+\bibitem{corsi} Corsi, F. (2009). \href{https://doi.org/10.1093/jjfinec/nbp001}{A simple approximate long-memory model of realized volatility}. \emph{Journal of Financial Econometrics}, 7, 174--196.
+\bibitem{timesfm} Google Research (2026). \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{TimesFM-3: A zero-shot foundation model for multivariate forecasting}.
+\bibitem{zeri} Zeri, T. (2026). \href{https://tommasozeri.github.io/research/foundation-models-commodity-futures/}{Time Series Foundation Models for Commodity Futures: Prices, Risk and Volatility}. Research report.
+\bibitem{patton} Patton, A. J. (2011). \href{https://doi.org/10.1016/j.jeconom.2010.03.034}{Volatility forecast comparison using imperfect volatility proxies}. \emph{Journal of Econometrics}, 160, 246--256.
+\bibitem{data} 发行与行情：\href{https://site.warrington.ufl.edu/ritter/ipo-data/}{Ritter}；\href{https://www.kaggle.com/datasets/borismarjanovic/price-volume-data-for-all-us-stocks-etfs}{Kaggle/Stooq}；\href{https://skyipo.com/data/}{SkyIPO}；\href{https://huggingface.co/datasets/AmirTrader/YahooFinance}{AmirTrader 日线}；\href{https://huggingface.co/datasets/syncster-data/historical-market-data}{Syncster 分钟快照}。分钟原始数据不随本文分发。
+\end{thebibliography}\endgroup
+\end{document}

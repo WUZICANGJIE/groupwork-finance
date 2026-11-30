@@ -1,0 +1,10 @@
+ipo,reported_open_price,reported_time_et,source,precision_or_note
+ABNB,146,~13:38,https://finance.yahoo.com/news/airbnb-shares-open-for-trading-initial-public-offering-ipo-coronavirus-pandemic-183858304.html,Publisher reports price; story slug and time consistent with 13:38 ET but not an exchange timestamp
+DASH,182,~12:42–12:43,https://www.investopedia.com/doordash-dash-opening-print-could-offer-profitable-trade-5091657,Price mismatch versus 163.8 observed; exclude first day
+U,75,11:55,https://www.marketwatch.com/story/unity-stock-surges-in-ipo-debut-this-is-not-a-normal-company-ceo-says-11600446186,First trade reported
+RIVN,106.75,~13:00,https://techcrunch.com/2021/11/10/electric-automaker-rivian-largest-ipo-2021/,Minute approximate and bar open differs by one cent
+ARM,56.10,shortly after 12:00,https://www.forbes.com/sites/dereksaul/2023/09/14/arm-stock-explodes-10-in-first-day-of-ipo,Reuters independently confirms $56.10
+ALAB,52.56,12:39,https://www.iposcoop.com/the-ipo-buzz-astera-labs-alab-flies-in-nasdaq-debut/,First-trade time in IPOScoop matches bar; Access IPOs reports 12:42
+RDDT,47,~13:15,https://variety.com/2024/digital/news/reddit-ipo-stock-price-1235948162,Same opening minute and price
+CRWV,39,13:14,https://itiger.com/news/2523555507,News syndication supplies time; Reuters independently confirms price
+EE,28.20,,https://www.fastcompany.com/90740959/texas-based-excelerate-energy-defies-ipo-dry-spell-with-an-impressive-nyse-debut,Exchange first-trade time not independently verified
