@@ -10,9 +10,3 @@
 | [`analysis/`](ipo-short-history-backtest/analysis/) | 试跑的样本构造、预测、评分脚本和汇总。运行前看[复现步骤及所需数据](ipo-short-history-backtest/analysis/reproduction.md)；仓库不包含全部原始输入。 |
 | [`reports/`](ipo-short-history-backtest/reports/) | 试跑的[简报正文](ipo-short-history-backtest/reports/summary.md)、报告生成脚本和 [LaTeX 源码](ipo-short-history-backtest/reports/latex/main.tex)，不是小组 PPT。 |
 | [`reference/paper-index.md`](../reference/paper-index.md) | 仓库根目录下的论文索引，链接到论文原站。 |
-
-## 和 Agent 一起改稿
-
-可以把下面这段发给能访问本地文件或 GitHub 仓库的 Agent。只看资料不需要登录；要上传改动时，使用自己的 GitHub 账号。
-
-> 仓库是 https://github.com/WUZICANGJIE/groupwork-finance。如果我已经打开本地副本，就用现有副本；否则在空目录克隆。先读 `AGENTS.md` 和 `2026-11-02/README.md`，检查有没有未提交改动，再按我指定的范围处理。只在本地修改，给我看差异；先不要提交、推送或开 PR。
