@@ -84,6 +84,9 @@ def build_figure(
 ) -> None:
     grouped = list(df.groupby(df.index.date))
     obs_days = grouped[:n_obs_days]
+    assert obs_days[0][0] == pd.Timestamp("2026-11-19").date(), (
+        f"Expected IPO day 2026-11-19, got {obs_days[0][0]}"
+    )
     next_day_date = grouped[n_obs_days][0]
 
     day_dates = [d for d, _ in obs_days]
@@ -234,27 +237,27 @@ def build_figure(
             fontproperties=bold_prop,
         )
 
-    forecast_h = 84.0
-    rect = Rectangle(
-        (5.5 - bar_w / 2.0, 0.0),
-        bar_w,
-        forecast_h,
-        facecolor=MADRID_ALERT_BG,
-        edgecolor=MADRID_ALERT,
-        linestyle="--",
-        linewidth=1.7,
-        zorder=3,
-    )
-    ax_rv.add_patch(rect)
+    ax_rv.axvspan(5.0, 6.0, color=MADRID_ALERT_BG, alpha=0.55, zorder=0)
     ax_rv.text(
         5.5,
-        forecast_h * 0.5,
+        ymax * 0.56,
         "？",
         ha="center",
         va="center",
-        fontsize=16,
+        fontsize=20,
         color=MADRID_ALERT,
         fontproperties=bold_prop,
+        zorder=4,
+    )
+    ax_rv.text(
+        5.5,
+        ymax * 0.28,
+        "未観測\n（11/25引け時点）",
+        ha="center",
+        va="center",
+        fontsize=8.2,
+        color=MADRID_ALERT,
+        fontproperties=reg_prop,
         zorder=4,
     )
 
@@ -277,7 +280,7 @@ def build_figure(
     ax_rv.set_xticks(np.arange(6) + 0.5)
     xtick_labels = [
         f"{i + 1}日目\n（{d.month}/{d.day}）" for i, d in enumerate(day_dates)
-    ] + [f"6日目\n（{next_day_date.month}/{next_day_date.day}）"]
+    ] + [f"6日目\n（{next_day_date.month}/{next_day_date.day}*）"]
     ax_rv.set_xticklabels(xtick_labels, fontsize=9.0, fontproperties=reg_prop)
     for idx, lbl in enumerate(ax_rv.get_xticklabels()):
         if idx == 5:

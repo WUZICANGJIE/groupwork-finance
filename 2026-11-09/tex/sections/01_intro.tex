@@ -49,7 +49,7 @@
 
   \vspace{3.5mm}
   \begin{center}
-    \textbf{両手法に同一日数の価格履歴のみを与えて予測精度を比較する}
+    \textbf{予測対象の銘柄には、両手法とも同一日数の履歴を入力して予測精度を比較する}
   \end{center}
 \end{frame}
 
@@ -66,10 +66,10 @@
       他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.2mm]
     TSFM比較\newline（既上場資産） &
       Brini (2026) &
-      株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。全体では従来モデルを上回らず、Tiny Time Mixers（TTM）のみ平均擬似最尤（Quasi-Likelihood, QLIKE）損失がlog-HARをわずかに下回る。 \\[1.2mm]
+      株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.2mm]
     TSFM比較\newline（既上場資産） &
       Zeri (2026) &
-      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独ではlog-HARに及ばないが、両予測の等ウェイト平均は予測精度でlog-HAR単独をわずかに上回る。 \\
+      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。先行き5日間・20日間の平均分散ではTSFM単独はlog-HARに及ばず等ウェイト結合で改善（1日先ではTimesFM-3がlog-HARを僅差で上回る）。 \\
     \bottomrule
   \end{tabular}
 
@@ -91,7 +91,7 @@
     新規上場直後（数日分）の日次RV予測 & ○ & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
     重み固定のゼロショットTSFM評価 & × & ○ & \textbf{\color{madridBlue}○} \\
     対照銘柄を同日数に切り揃え同日評価 & × & — & \textbf{\color{madridBlue}○} \\
-    モデル公開後の上場銘柄によるリーク回避 & — & 一部のみ & \textbf{\color{madridBlue}○} \\
+    TSFM公開後のIPOによるリーク回避 & — & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
     \bottomrule
   \end{tabular}
   \end{center}
@@ -101,11 +101,11 @@
     \begin{enumerate}
       \setlength{\itemsep}{3pt}
       \item \textbf{上場直後の数日履歴での直接比較}：新規上場株の初期数日間において、他銘柄から推定する Pooled log-HAR と重み固定のゼロショットTSFMを同一履歴長で直接比較する。
-      \item \textbf{対照銘柄を用いた要因分離}：既上場の対照銘柄も同じ日数分に切り揃えて同日評価に含め、「履歴の短さによる影響」と「新規上場株特有の要因」を分離する。
+      \item \textbf{対照銘柄との同一履歴長・同日比較}：既上場の対照銘柄も同じ日数分に切り揃えて同日評価に含め、新規上場株での改善幅を対照銘柄と比較する。
     \end{enumerate}
   \end{alertblock}
 
-  \slidesource{出典：Corsi (2009)；Teller, Pigorsch and Pigorsch (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
+  \slidesource{出典：Corsi (2009)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
 \end{frame}
 
 % Slide 6: 研究課題

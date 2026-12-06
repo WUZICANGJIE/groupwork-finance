@@ -30,17 +30,17 @@
     \]
     \begin{itemize}
       \setlength{\itemsep}{1.5pt}
-      \item 対数予測値をそのまま指数変換すると条件付き中央値となり QLIKE 評価で過小バイアスが生じるため、残差分散推定値 $\hat{\sigma}_\varepsilon^2$ を用いて条件付き平均へ補正する（正規誤差近似）。
+      \item 対数予測値をそのまま指数変換すると条件付き幾何平均（対称誤差下で条件付き中央値）となり QLIKE 評価で過小バイアスが生じるため、条件付き正規・等分散近似のもと残差分散推定値 $\hat{\sigma}_\varepsilon^2$ で条件付き平均へ補正する。
     \end{itemize}
   \end{block}
 
   \vspace{2mm}
   \begin{block}{パネル推定上の設計ルール}
     \begin{itemize}
-      \setlength{\itemsep}{2.5pt}
-      \item \textbf{個別固定効果（$\alpha_i$）を置かない理由}：推定サンプルに含まれない新規上場株には固有切片 $\alpha_i$ を推定できないため、共通切片 $\beta_0$ を用いて標本外へ直接適用する。
-      \item \textbf{リーク防止と逐次更新}：各予測日 $t$ より前の既上場株データのみを用いる拡大ウィンドウで推定し、対照銘柄自身も推定対象から除外する。
-      \item \textbf{主基準としての利点}：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）の log-HAR 基準とも直接比較できる。
+      \setlength{\itemsep}{2pt}
+      \item \textbf{個別固定効果（$\alpha_i$）を置かない理由}：Bollerslev et al. (2018) は各資産の基準水準を制御しつつ共通の動的係数を統合推定するが、新規上場株には固有水準 $\alpha_i$ を推定できないため共通切片 $\beta_0$ へ簡略化する（成熟株水準への下方バイアスは過去IPOのイベント時間回帰等で別途確認）。
+      \item \textbf{リーク防止と縮小モデルの再推定}：予測原点時点で目的変数が観測済みの既上場株のみを用い、履歴長別（日次のみ／日次＋週次／完全3項）に縮小モデルをそれぞれ再推定する（対照銘柄自身は除外）。
+      \item \textbf{主基準としての利点}：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）で広く用いられる HAR 型基準との対応関係が明確である。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -48,6 +48,8 @@
 % Appendix 2: QLIKE の最適予測と対数変換バイアス補正の導出
 \stepcounter{appframe}
 \begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と対数変換バイアス補正の導出}
+  \setlength{\abovedisplayskip}{4pt}
+  \setlength{\belowdisplayskip}{4pt}
   \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_t[\cdot]$ は第 $t$ 営業日時点の条件付き期待値）}
     \[
       \frac{\partial}{\partial f}\,\mathbb{E}_t\!\left[\frac{\mathrm{RV}_{t+1}}{f} - \ln\frac{\mathrm{RV}_{t+1}}{f} - 1\right]
@@ -66,15 +68,15 @@
     \[
       \mathbb{E}_t[\mathrm{RV}_{t+1}]
       = e^{\mu_t}\,\mathbb{E}_t\!\left[e^{\varepsilon_{t+1}}\right] > e^{\mu_t}\;\;(\text{Jensen の不等式}),
-      \qquad
-      \varepsilon_{t+1} \sim \mathcal{N}(0,\,\sigma^2)
+      \quad
+      \varepsilon_{t+1}\!\mid\!\mathcal{F}_t \sim \mathcal{N}(0,\,\sigma^2)
       \;\Longrightarrow\;
       \mathbb{E}_t[\mathrm{RV}_{t+1}] = \exp\!\Bigl(\mu_t + \tfrac{1}{2}\sigma^2\Bigr)
     \]
-    \begin{itemize}
+    \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{正規誤差近似と代替法}：残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983）も利用可能。
-      \item \textbf{TSFM の中央値出力と線形校正}：$\exp\bigl(\hat{q}_{0.5}(\ln\mathrm{RV}_{t+1})\bigr) = \hat{q}_{0.5}(\mathrm{RV}_{t+1})$ は条件付き中央値であり、右偏分布では条件付き平均を下回る。予測日以前の既上場株で $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5}(\ln\mathrm{RV}_{i,t+1}) + u_{i,t+1}$ を OLS 推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
+      \item \textbf{条件付き正規近似と代替法}：等分散近似のもと予測原点以前の残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983；$\mathbb{E}_t[e^{\varepsilon_{t+1}}]$ が一定との近似）も利用可能。
+      \item \textbf{TSFM の中央値出力と線形校正}：$\exp\bigl(\hat{q}_{0.5}(\ln\mathrm{RV}_{t+1})\bigr) = \hat{q}_{0.5}(\mathrm{RV}_{t+1})$ は条件付き中央値であり、条件付き対数正規近似のもとでは条件付き平均を下回る。対照銘柄を除く既上場株（同一履歴長に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5}(\ln\mathrm{RV}_{i,t+1}) + u_{i,t+1}$ を最小二乗法（OLS）推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -86,7 +88,7 @@
     \begin{itemize}
       \setlength{\itemsep}{2pt}
       \item 上場から一定期間（例：3〜5年以上）を経た同業種（SIC／GICS）の既上場株から、時価総額が最も近い1銘柄を選定する（IPO 実証研究の標準手法）。
-      \item 頑健性検証では上位 $K$ 銘柄の平均（1対 $K$ マッチング）も併用し、単一対照銘柄による偶然のノイズを抑える。
+      \item 頑健性検証では上位 $K$ 銘柄それぞれで損失を算出して平均する（1対 $K$ マッチング）手法も併用し、単一対照銘柄による偶然のノイズを抑える。
     \end{itemize}
   \end{block}
 
@@ -139,7 +141,7 @@
     \node[stepbody] (b2) at ([yshift=-1.3mm]h2.south) {動的時間伸縮法（Dynamic Time Warping, DTW）で、新規上場株の直近 $L$ 日間の特徴推移との距離を測る。};
 
     \node[stephead] (h3) at (7.08, 0) {3. 類似抽出};
-    \node[stepbody] (b3) at ([yshift=-1.3mm]h3.south) {全距離分布の下位 $q$\% に入る類似部分系列のみを学習データ候補として抽出する（$q$ は検証データで選定）。};
+    \node[stepbody] (b3) at ([yshift=-1.3mm]h3.south) {全距離分布の下位 $q$\% に入る類似部分系列のみを抽出する（原論文は 25・50・75\% を比較；本研究では過去の検証期間で選定可）。};
 
     \node[stephead] (h4) at (10.62, 0) {4. 統合推定};
     \node[stepbody] (b4) at ([yshift=-1.3mm]h4.south) {抽出した部分系列と新規上場株の履歴を結合し、HAR 等の予測モデルの係数を推定する。};

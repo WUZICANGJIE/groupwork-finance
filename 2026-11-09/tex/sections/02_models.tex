@@ -22,14 +22,14 @@
 
     % Step 2
     \node[stephead] (h2) at (3.54, 0) {STEP 2\\翌日のRVを予測};
-    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {同一の履歴長（2・6・23日目等の各時点）を入力し、Pooled log-HAR と TSFM で翌日を予測する。};
+    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {1・5・22日目等の引け時点で同一履歴長を入力し、Pooled log-HAR と TSFM で翌日（2・6・23日目等）を予測する。};
 
     % Step 3
     \node[stephead] (h3) at (7.08, 0) {STEP 3\\予測精度を評価};
     \node[stepbody] (b3) at ([yshift=-1.5mm]h3.south) {翌日の実績値と照合し、QLIKEで各モデルの予測損失を算出する。};
 
     % Step 4
-    \node[stephead] (h4) at (10.62, 0) {STEP 4\\差の差で判定};
+    \node[stephead] (h4) at (10.62, 0) {STEP 4\\改善幅の比較};
     \node[stepbody] (b4) at ([yshift=-1.5mm]h4.south) {新規上場株と対照銘柄の改善幅を比較し、課題1・2を検証する。};
 
     % Arrows between bodies
@@ -46,7 +46,7 @@
     \vspace{1mm}
     \[
       r_{t,j} = 100(\ln P_{t,j} - \ln P_{t,j-1}), \qquad
-      \mathrm{RV}_t = \sum_{j=1}^{M} r_{t,j}^2
+      \mathrm{RV}_t = \sum_{j=1}^{M_t} r_{t,j}^2
     \]
     \vspace{0.5mm}
   \end{block}
@@ -55,8 +55,8 @@
   \textbf{記号の定義}
   \begin{itemize}
     \setlength{\itemsep}{3pt}
-    \item $t$：上場からの営業日
-    \item $j$：第 $t$ 営業日内の5分間隔（米国市場は $M = 78$ 区間）
+    \item $t$：営業日（新規上場株では上場日を $t=1$ とする）
+    \item $j$：第 $t$ 営業日の取引開始から通常取引終了までの5分間隔（通常日は $M_t = 78$ 区間、上場初日や短縮取引日は該当区間数；夜間を除く）
     \item $P_{t,j}$：第 $t$ 営業日・第 $j$ 区間末の株価（$P_{t,0}$ は当日始値）、$r_{t,j}$：5分足対数収益率（\%）
   \end{itemize}
 
@@ -76,7 +76,7 @@
     \includegraphics[width=0.91\textwidth]{../figures/rv_ant.pdf}
   \end{center}
 
-  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日〜5日目の取引時間内5分足データ。}
+  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（51区間）〜5日目（78区間）の5分足データ。*6日目（11/27）は感謝祭翌日の短縮取引日であり、本図は11/25引け時点の予測設定を示す模式例。}
 \end{frame}
 
 % Slide 10: 従来モデル（Pooled log-HAR の設計）
@@ -98,7 +98,7 @@
   \begin{itemize}
     \setlength{\itemsep}{2pt}
     \item $\mathrm{RV}_{i,t}^{(w)},\,\mathrm{RV}_{i,t}^{(m)}$ は直近5・22営業日の平均実現分散、$\beta_0, \beta_d, \beta_w, \beta_m$ は共通係数、$\varepsilon_{i,t+1}$ は誤差項。
-    \item 予測日以前の既上場株 $i$ から共通係数を一括推定し（個別固定効果は置かず）、新規上場株へ適用する。
+    \item 予測原点以前の既上場株 $i$ から各履歴長に応じた縮小モデルをそれぞれ再推定し（個別固定効果は置かず共通切片 $\beta_0$ を採用）、原尺度へは分散補正で復元する（補足1）。
   \end{itemize}
 
   \vspace{2mm}
@@ -137,7 +137,7 @@
     flowarrow/.style={-{Stealth[length=2.1mm,width=1.8mm]}, line width=1.05pt, color=madridBlue}
   ]
     \node[stephead] (h1) at (0.0, 0) {1. 対数変換・入力};
-    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {従来モデルと同一履歴長の対数実現分散 $\ln \mathrm{RV}_{1:t}$ を入力する（負の分位点予測を防止）。};
+    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {従来モデルと同一履歴長の対数実現分散 $\ln \mathrm{RV}_{1:t}$ を入力する（指数変換により原尺度の予測値を正に保つ）。};
 
     \node[stephead] (h2) at (3.54, 0) {2. ゼロショット推論};
     \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {事前学習済みの重みを固定したまま、翌日の予測分布（複数分位点）を直接出力する。};
@@ -146,7 +146,7 @@
     \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {出力分布の中央値 $\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1})$ を対数尺度の点予測として採用する。};
 
     \node[stephead] (h4) at (10.62, 0) {4. 原尺度への復元};
-    \node[stepbody] (b4) at ([yshift=-1.2mm]h4.south) {$\exp(\hat{q}_{0.5})$ は条件付き中央値となるため、条件付き平均へ補正し $\widehat{\mathrm{RV}}_{t+1}$ を得る。};
+    \node[stepbody] (b4) at ([yshift=-1.2mm]h4.south) {純粋なゼロショット予測と、条件付き平均へ補正した校正版を分離して評価する。};
 
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
     \draw[flowarrow] ([xshift=0.8mm]b2.east) -- ([xshift=-0.8mm]b3.west);
@@ -158,13 +158,13 @@
   \begin{block}{原尺度への復元と校正の設計}
     \vspace{0.5mm}
     \[
-      \widehat{\ln \mathrm{RV}}_{t+1} = a + b\,\hat{q}_{0.5}\bigl(\ln \mathrm{RV}_{t+1}\bigr), \qquad
-      \widehat{\mathrm{RV}}_{t+1} = \exp\Bigl(\widehat{\ln \mathrm{RV}}_{t+1} + \tfrac{1}{2}\hat{\sigma}^2\Bigr)
+      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}} = \exp\bigl(\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1})\bigr), \qquad
+      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}} = \exp\Bigl(\hat{a} + \hat{b}\,\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1}) + \tfrac{1}{2}\hat{\sigma}^2\Bigr)
     \]
     \begin{itemize}
       \setlength{\itemsep}{1.5pt}
-      \item QLIKE の最適予測は条件付き平均であり、単純な $\exp(\hat{q}_{0.5})$ は過小予測バイアスを生じやすい。
-      \item 純粋なゼロショット仕様（$a=0,\,b=1$）に加え、予測日以前の既上場株で校正係数 $a, b$ と残差分散 $\hat{\sigma}^2$ を推定する仕様も併せて検証する。
+      \item 純粋なゼロショット仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}}$ は追加推定を一切行わない原尺度の条件付き中央値であり、QLIKE 下では過小予測バイアスが生じやすい。
+      \item 校正仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}}$ では対照銘柄を除く既上場株（入力を同一履歴長に制限、予測原点までに実績判明）で $\hat{a}, \hat{b}, \hat{\sigma}^2$ を履歴長別に推定し、両仕様を分離報告する。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -178,13 +178,13 @@
     \textbf{モデル（開発元）} & \textbf{主な特徴・出力仕様} & \textbf{本研究での位置づけ} \\
     \midrule
     \textbf{TimesFM-3}\newline（Google；Jain and Sen, 2026） &
-      約3.3億パラメータ、1兆時点超（実データ・合成データ）で事前学習。9十分位点（0.1〜0.9）を出力。 &
+      約3.3億パラメータ、1兆時点超（実データ・合成データ）で事前学習。0.1〜0.9の9つの十分位点を出力。 &
       主候補\newline（2026年8月31日公開） \\[1.2mm]
     \textbf{TTM}\newline（IBM；Ekambaram et al., 2024） &
-      軽量設計。長期RV比較で平均 QLIKE が log-HAR をわずかに下回った実績がある（Brini, 2026）。 &
+      軽量設計（点予測を直接出力、分位点出力なし）。1・5・22日先の全3期間で平均 QLIKE が log-HAR を下回った実績がある（Brini, 2026）。 &
       補助候補\newline（軽量モデル比較） \\[1.2mm]
     \textbf{Chronos-2}\newline（Amazon；Ansari et al., 2025） &
-      21分位点（0.01・0.05等を含む）を出力し、将来的なテールリスク評価にも対応可能（Zeri, 2026）。 &
+      0.01〜0.99の21個の分位点を出力し、将来的なテールリスク評価にも対応可能（Zeri, 2026）。 &
       補助候補\newline（複数モデル比較） \\
     \bottomrule
   \end{tabular}
@@ -192,6 +192,6 @@
   \vspace{3.5mm}
   \normalsize
   \begin{alertblock}{検証上の留意点：事前学習リークの回避}
-    TimesFM-3 の事前学習コーパスには締切日未開示のデータが含まれるため、\textbf{公開日（2026年8月31日）以降の上場銘柄}を最も厳密な検証サンプルとして分離報告する。
+    TimesFM-3 の事前学習コーパスには締切日未開示のデータが含まれるため、\textbf{公開翌日（2026年9月1日）以降の上場銘柄}をリークのない厳密な検証サンプルとして主報告し、それ以前の上場銘柄は分離報告する。
   \end{alertblock}
 \end{frame}
