@@ -17,20 +17,20 @@
     flowarrow/.style={-{Stealth[length=2.4mm,width=2mm]}, line width=1.1pt, color=madridBlue}
   ]
     % Step 1
-    \node[stephead] (h1) at (0.0, 0) {STEP 1\\5分足データ整備};
-    \node[stepbody] (b1) at ([yshift=-1.5mm]h1.south) {新規上場株と対照銘柄の5分足OHLCから、評価対象の日次RVと5分足レンジ分散を算出する。};
+    \node[stephead] (h1) at (0.0, 0) {STEP 1\\共通5分足系列の整備};
+    \node[stepbody] (b1) at ([yshift=-1.5mm]h1.south) {新規上場株と対照銘柄の5分足データから、日内季節調整済みの共通入力 $x$ と日次RVを算出する。};
 
     % Step 2
-    \node[stephead] (h2) at (3.54, 0) {STEP 2\\翌日のRVを予測};
-    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {1・5・22日目等の引け時点で、日次HARと5分足直接入力TSFM（78区間一括予測・合算）で翌日を予測する。};
+    \node[stephead] (h2) at (3.54, 0) {STEP 2\\翌営業日のRVを予測};
+    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {1・5・22日目等の引け時点で、同一の5分足系列から Pooled log-MIDAS と TSFM により翌日を予測する。};
 
     % Step 3
     \node[stephead] (h3) at (7.08, 0) {STEP 3\\予測精度を評価};
-    \node[stepbody] (b3) at ([yshift=-1.5mm]h3.south) {翌日の実績日次RVと照合し、QLIKEで各モデルの予測損失を算出する。};
+    \node[stepbody] (b3) at ([yshift=-1.5mm]h3.south) {翌営業日の実績RVと照合し、QLIKEで両モデルの予測損失を算出する。};
 
     % Step 4
-    \node[stephead] (h4) at (10.62, 0) {STEP 4\\改善幅の比較};
-    \node[stepbody] (b4) at ([yshift=-1.5mm]h4.south) {新規上場株と対照銘柄の改善幅（および日次入力TSFMとの差）を比較し、課題1・2を検証する。};
+    \node[stephead] (h4) at (10.62, 0) {STEP 4\\ペア比較で検証};
+    \node[stepbody] (b4) at ([yshift=-1.5mm]h4.south) {新規上場株と対照銘柄の損失差・相対改善幅を比較し、課題1・2を検証する。};
 
     % Arrows between bodies
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
@@ -40,86 +40,81 @@
   \end{center}
 \end{frame}
 
-% Slide 8: 予測対象（日次RV）と5分足入力系列の定義
-\begin{frame}{予測対象（日次RV）と5分足入力系列の定義}
-  \begin{block}{評価対象（日次実現分散）と5分足入力代理変数（Parkinson, 1980）}
-    \vspace{0.5mm}
+% Slide 8: 評価対象（日次RV）と共通5分足入力系列の定義
+\begin{frame}{評価対象（日次RV）と共通5分足入力系列の定義}
+  \begin{block}{評価対象の日次実現分散と共通5分足入力（Parkinson, 1980；Andersen and Bollerslev, 1997）}
+    \setlength{\abovedisplayskip}{3pt}
+    \setlength{\belowdisplayskip}{3pt}
     \[
-      \mathrm{RV}_t = \sum_{j=1}^{M_t} r_{t,j}^2, \quad r_{t,j} = 100(\ln P_{t,j} - \ln P_{t,j-1}),
-      \qquad
-      v_{t,j} = \frac{100^2}{4\ln 2}\bigl(\ln H_{t,j} - \ln L_{t,j}\bigr)^2
+      \mathrm{RV}_{i,t} = \sum_{q \in \mathcal{J}_t} r_{i,t,q}^2, \quad
+      r_{i,t,q} = 100(\ln P_{i,t,q} - \ln P_{i,t,q-1}), \qquad
+      v_{i,t,q} = \frac{100^2}{4\ln 2}\bigl(\ln H_{i,t,q} - \ln L_{i,t,q}\bigr)^2
     \]
-    \vspace{0.2mm}
+    \[
+      \ell_{i,t,q} = \ln(v_{i,t,q} + c), \qquad
+      \hat{s}_q = \frac{1}{|\mathcal{D}|}\sum_{(i,d)\in\mathcal{D}}\!\left(\ell_{i,d,q} - \frac{1}{78}\sum_{r=1}^{78}\ell_{i,d,r}\right), \qquad
+      x_{i,t,q} = \ell_{i,t,q} - \hat{s}_q
+    \]
   \end{block}
 
-  \vspace{2mm}
-  \textbf{記号の定義}
+  \vspace{1.2mm}
+  \textbf{記号の定義と共通前処理}
   \begin{itemize}
-    \setlength{\itemsep}{2.5pt}
-    \item $t$：営業日（新規上場株では上場日を $t=1$ とする）、$j$：取引開始から通常取引終了までの5分間隔（通常日は $M_t = 78$ 区間、上場初日や短縮取引日は該当区間数；夜間を除く）
-    \item $P_{t,j}$：第 $j$ 区間終値（$P_{t,0}$ は当該観測窓の開始区間始値；対照銘柄の初日もIPO開始時刻に整合）、$H_{t,j},\,L_{t,j}$：第 $j$ 区間の高値・安値
-  \end{itemize}
-
-  \vspace{2mm}
-  \textbf{5分足レンジ分散 $v_{t,j}$ を TSFM 入力に用いる理由}
-  \begin{itemize}
-    \setlength{\itemsep}{2.5pt}
-    \item 5分足収益率 $r_{t,j}$ は平均ゼロ近傍の雑音に近く点予測がゼロ化する。無ドリフトの連続拡散モデルではレンジ分散 $v_{t,j}$ は2乗収益率 $r_{t,j}^2$ より効率的であり（Parkinson, 1980）、IPO標本では $r_{t,j}^2$ 入力との比較で実効性を検証する。
-    \item 対数変換 $\tilde{v}_{t,j} = \ln(v_{t,j} + c)$（$c > 0$ は既上場株から事前固定する微小下限）を TSFM に入力し、翌日の既知取引日暦に基づく $M_{t+1}$ 区間予測を逆変換・合算して評価対象 $\mathrm{RV}_{t+1}$ と照合する。
+    \setlength{\itemsep}{2pt}
+    \item $t$：営業日（上場日を $t=1$）、$q$：NY通常取引（09:30--16:00）の5分足時刻スロット（通常日 $|\mathcal{J}_t|=78$；夜間除く）。$P_{i,t,q}, H_{i,t,q}, L_{i,t,q}$ はスロット $q$ の終値・高値・安値（$P_{i,t,0}$ は開始スロット始値）。
+    \item $v_{i,t,q}$ は無ドリフト連続拡散下で $r_{i,t,q}^2$ より高効率な区間分散代理変数（$c>0$ は事前固定下限；$r_{i,t,q}^2$ 入力との対称比較も頑健性で実施）。
+    \item 事前期間の既上場株の通常日集合 $\mathcal{D}$ から日内U字周期 $\hat{s}_q$（$\sum_q \hat{s}_q = 0$）を推定し、IPOの固有水準と初取引ショックを保ったまま両モデルへ\textbf{同一系列 $x_{i,t,q}$} を入力する（開始時刻が異なるIPO間の窓比較と重み解釈を確保；未調整 $\ell$ も頑健性で確認）。
   \end{itemize}
 \end{frame}
 
-% Slide 9: 予測対象のイメージ（実データ3層図）
-\begin{frame}{実データ例：Anthropic（ANT）の5分足推移と日次RV}
+% Slide 9: 実データ例（Anthropic 5分足実時刻配置3層図）
+\begin{frame}{実データ例：Anthropic（ANT）の5分足系列と日次RV}
   \begin{center}
     \includegraphics[width=0.90\textwidth]{../figures/rv_ant.pdf}
   \end{center}
 
-  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（51区間）〜5日目（78区間）。日次RVは5点だが、5分足系列なら363区間（11パッチ超）の情報が得られる。*6日目（11/27）は感謝祭翌日の短縮取引日（模式例）。}
+  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（11:45開始・51区間）〜5日目（78区間）の5分足データ。初日では $\sum_q v_{1,q}=126.19$ に対し $\mathrm{RV}_1=139.68$（単位：$\%^2$）。*6日目（11/27）は感謝祭翌日の短縮取引日（42区間）のため別集計対象。}
 \end{frame}
 
-% Slide 10: 従来モデル（Pooled log-HAR の設計）
-\begin{frame}{従来モデル（日次主基準）：Pooled log-HAR の設計}
-  \begin{block}{Pooled log-HAR の推定式（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
-    \vspace{1mm}
+% Slide 10: 従来計量モデル（Pooled log-MIDAS の設計）
+\begin{frame}{従来計量モデル：Pooled log-MIDAS の設計}
+  \begin{block}{正規化2次指数 Almon MIDAS（Ghysels et al., 2006）}
+    \setlength{\abovedisplayskip}{3pt}
+    \setlength{\belowdisplayskip}{3pt}
     \[
-      \ln \mathrm{RV}_{i,t+1}
-      = \beta_0
-        + \beta_d \ln \mathrm{RV}_{i,t}
-        + \beta_w \ln \mathrm{RV}_{i,t}^{(w)}
-        + \beta_m \ln \mathrm{RV}_{i,t}^{(m)}
-        + \varepsilon_{i,t+1}
+      \ln \mathrm{RV}_{i,h+1}
+      = \alpha_h + \beta_h \sum_{k \in \mathcal{K}_{i,h}} w_{i,h,k}(\boldsymbol{\theta}_h)\, x_{i,h}[k] + \varepsilon_{i,h+1},
+      \quad
+      w_{i,h,k}(\boldsymbol{\theta}_h)
+      = \frac{\exp(\theta_{1h} u_k + \theta_{2h} u_k^2)}{\sum_{\ell \in \mathcal{K}_{i,h}} \exp(\theta_{1h} u_\ell + \theta_{2h} u_\ell^2)}
     \]
-    \vspace{0.5mm}
   \end{block}
 
   \vspace{1mm}
   \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item $\mathrm{RV}_{i,t}^{(w)},\,\mathrm{RV}_{i,t}^{(m)}$ は直近5・22営業日の平均実現分散、$\beta_0, \beta_d, \beta_w, \beta_m$ は共通係数、$\varepsilon_{i,t+1}$ は誤差項。
-    \item 予測原点以前の既上場株 $i$（TSFM 校正と同一標本；初日相当日は同一開始時刻以降で再算出）から各履歴長に応じた縮小モデルをそれぞれ再推定し（共通切片 $\beta_0$ を採用）、原尺度へは分散補正で復元する（補足1）。
+    \setlength{\itemsep}{1.8pt}
+    \item $h \in \{1, 5, 22\}$ は上場後の観測営業日数、$\mathcal{K}_{i,h}$ は直近 $h$ 日内の有効5分足ラグ集合（引け直前を $k=0$ とし、通常取引時間内を1スロットずつ遡る；夜間・休場除く）。$u_k=k/78$ により「引け30分前」等の実取引時間座標を全銘柄で統一し、利用可能区間で分母を正規化する。
+    \item 予測原点以前の既上場株「擬似IPO窓」（TSFM 校正と完全に同一標本）で履歴長 $h$ 別に4パラメータ（$\alpha_h,\beta_h,\theta_{1h},\theta_{2h}$）を非線形最小二乗法（Nonlinear Least Squares, NLS）推定し、原尺度へは $\widehat{\mathrm{RV}}_{i,h+1}^{M}=\exp(\hat{\mu}_{i,h}^{M}+\tfrac{1}{2}\hat{\sigma}_{M,h}^2)$ で復元する（補足1・2）。
   \end{itemize}
 
-  \vspace{2mm}
-  \textbf{履歴長に応じた変数構成と5分足コンテキスト長との対比}
   \vspace{1.2mm}
   \begin{center}
     \footnotesize
-    \renewcommand{\arraystretch}{1.24}
-    \begin{tabular}{@{}p{0.25\textwidth}p{0.25\textwidth}p{0.42\textwidth}@{}}
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabular}{@{}p{0.24\textwidth}p{0.24\textwidth}p{0.44\textwidth}@{}}
       \toprule
-      \textbf{入力履歴（代表予測日）} & \textbf{HAR の説明変数} & \textbf{5分足直接入力 TSFM の入力長（例）} \\
+      \textbf{観測履歴 $h$（予測対象日）} & \textbf{5分足区間数（ANT例）} & \textbf{Pooled log-MIDAS の特徴} \\
       \midrule
-      1〜4日分（\textbf{2日目}等） & 日次項のみ（$\ln \mathrm{RV}_t$） & 約51〜285区間（初日から1パッチ＝32時点超） \\
-      5〜21日分（\textbf{6日目}等） & 日次項 ＋ 週次項 & 約363〜1,611区間（日内周期を複数日観測） \\
-      22日分以上（\textbf{23日目}以降） & 完全3項（日次・週次・月次） & 約1,689区間以上（従来モデルの追い上げ有無を確認） \\
+      $h=1$（\textbf{2日目}予測） & 約30〜60区間（51区間） & 4パラメータ固定のまま初日の減衰軌跡を直接捉える \\
+      $h=5$（\textbf{6日目}予測） & 約363区間 & 5日分の全有効区間を切捨てなく指数 Almon 重みで統合 \\
+      $h=22$（\textbf{23日目}予測） & 約1,689区間 & 長履歴でも係数膨張なく、履歴蓄積に伴う追い上げを検証 \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
-% Slide 11: 時系列基盤モデル①（5分足直接入力・78区間多段階予測の手順）
-\begin{frame}{時系列基盤モデル①：5分足直接入力と多段階予測の手順}
+% Slide 11: 時系列基盤モデル①（同一5分足入力・多段階予測の手順）
+\begin{frame}{時系列基盤モデル①：同一5分足入力と多段階予測の手順}
   \begin{center}
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -130,22 +125,22 @@
     },
     stepbody/.style={
       rectangle, rounded corners=3pt, fill=madridPale, draw=madridBar, line width=0.65pt,
-      text width=2.72cm, minimum height=1.85cm, align=left,
+      text width=2.72cm, minimum height=1.80cm, align=left,
       font=\scriptsize, inner sep=4pt, anchor=north
     },
     flowarrow/.style={-{Stealth[length=2.1mm,width=1.8mm]}, line width=1.05pt, color=madridBlue}
   ]
-    \node[stephead] (h1) at (0.0, 0) {1. 5分足入力・時刻付与};
-    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {観測済みの対数レンジ分散 $\tilde{v}_{1:t}$ を直接入力し、日内時刻スロットを既知共変量で付与する（日内U字周期の整合）。};
+    \node[stephead] (h1) at (0.0, 0) {1. 共通系列 $x$ を入力};
+    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {MIDAS と全く同一の季節調整済み5分足系列 $x_{i,1:h}$ を重み固定の TSFM へ入力する。};
 
-    \node[stephead] (h2) at (3.54, 0) {2. 78区間を一括推論};
-    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {重み固定のまま、翌営業日の既知区間数（通常 $M_{t+1}=78$）の予測分布を一括出力する。};
+    \node[stephead] (h2) at (3.54, 0) {2. 翌日の全区間を推論};
+    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {予測時点で既知の翌営業日スケジュール $\mathcal{J}_{h+1}$（通常78区間）の中央値 $\hat{q}_{0.5,q}^x$ を一括出力する。};
 
-    \node[stephead] (h3) at (7.08, 0) {3. 区間復元・日次合算};
-    \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {各区間の中央値 $\hat{q}_{0.5}(\tilde{v}_{t+1,j})$ を逆変換（$e^{\hat{q}_{0.5}}-c$）して合算し、日次集約信号 $S_{t+1}$ を得る。};
+    \node[stephead] (h3) at (7.08, 0) {3. 季節復元・日次合算};
+    \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {各スロットに共通の $\hat{s}_q$ を戻して逆変換・合算し、日次集約信号 $S_{i,h+1}$ を構成する。};
 
-    \node[stephead] (h4) at (10.62, 0) {4. ゼロショット／校正};
-    \node[stepbody] (b4) at ([yshift=-1.2mm]h4.south) {純粋ゼロショット $S_{t+1}$ と、日次RV尺度へ線形・分散補正した校正版を分離して評価する。};
+    \node[stephead] (h4) at (10.62, 0) {4. 日次校正と尺度復元};
+    \node[stepbody] (b4) at ([yshift=-1.2mm]h4.south) {MIDAS と同一の訓練行で日次RV尺度へ校正・分散補正し、日次校正なし版も参考併記する。};
 
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
     \draw[flowarrow] ([xshift=0.8mm]b2.east) -- ([xshift=-0.8mm]b3.west);
@@ -154,18 +149,22 @@
   \end{center}
 
   \vspace{0.8mm}
-  \begin{block}{日次RVへの合算と校正の設計（$c,\,\epsilon>0$ は事前固定）}
+  \begin{block}{日次合算信号と日次校正の設計（$c, \epsilon>0$ は事前固定；$[z]_+ = \max(z,0)$）}
     \setlength{\abovedisplayskip}{3pt}
     \setlength{\belowdisplayskip}{3pt}
     \[
-      S_{t+1} = \max\!\left\{\epsilon,\;\sum_{j=1}^{M_{t+1}} \max\!\Bigl(0,\;e^{\hat{q}_{0.5}(\tilde{v}_{t+1,j})} - c\Bigr)\right\}, \quad
-      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}} = S_{t+1}, \quad
-      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}} = \exp\Bigl(\hat{a} + \hat{b}\ln S_{t+1} + \tfrac{1}{2}\hat{\sigma}_u^2\Bigr)
+      S_{i,h+1}
+      = \max\Biggl\{\epsilon,
+        \sum_{q \in \mathcal{J}_{h+1}}
+        \bigl[\exp\bigl(\hat{q}_{0.5,q}^{x} + \hat{s}_q\bigr) - c\bigr]_{+}\Biggr\},
+      \quad
+      \widehat{\mathrm{RV}}_{i,h+1}^{T}
+      = \exp\Bigl(\hat{a}_h + \hat{b}_h \ln S_{i,h+1} + \tfrac{1}{2}\hat{\sigma}_{T,h}^{2}\Bigr)
     \]
     \begin{itemize}
-      \setlength{\itemsep}{1.5pt}
-      \item 純粋ゼロショット仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}}$ は追加推定を行わない合算値であり、区間別の中央値バイアスとレンジ分散・RV間の尺度差を含む。
-      \item 校正仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}}$ では対照銘柄を除く既上場株（同一日数・初日開始時刻に制限、予測原点までに実績判明）で履歴長別に $\hat{a},\hat{b},\hat{\sigma}_u^2$ を推定し、尺度差と平均補正を一括処理する。
+      \setlength{\itemsep}{1.4pt}
+      \item $S_{i,h+1}$（日次校正なし・重み固定）は区間別中央値の和であり、評価対象 $\mathrm{RV}=\sum r^2$ との尺度差・中央値バイアスを含むため参考併記とする。
+      \item 日次校正（$\ln \mathrm{RV}_{i,h+1} = a_h + b_h \ln S_{i,h+1} + u_{i,h+1}$）は MIDAS と\textbf{同一の既上場株擬似IPO訓練行}（評価IPO・対照銘柄を除外、予測原点までに実績判明）で推定し、両モデルとも同一の半分散補正則で原尺度へ復元する（補足2）。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -179,20 +178,20 @@
     \textbf{モデル（開発元）} & \textbf{主な特徴・5分足多段階予測への適性} & \textbf{本研究での位置づけ} \\
     \midrule
     \textbf{TimesFM-3}\newline（Google；Jain and Sen, 2026） &
-      約3.3億パラメータ、パッチ長32。78区間を一括出力でき、日内時刻スロットを将来既知共変量（past-future covariates）として直接組み込める。0.1〜0.9の9つの十分位点を出力。 &
+      約3.3億パラメータ、パッチ長32。通常78区間を一括出力でき、0.1〜0.9の9つの十分位点に対応。実装時はチェックポイントを固定し、$h=22$ の全区間が文脈に入ることを確認する。 &
       主候補\newline（2026年8月31日公開） \\[1.2mm]
     \textbf{Chronos-2}\newline（Amazon；Ansari et al., 2025） &
-      最大8,192時点の文脈長と既知共変量・欠損マスクに標準対応し、0.01〜0.99の21個の分位点を出力。 &
+      最大8,192時点の文脈長と欠損マスクに標準対応し、0.01〜0.99の21個の分位点を出力。 &
       補助候補\newline（複数モデル比較） \\[1.2mm]
     \textbf{TTM}\newline（IBM；Ekambaram et al., 2024） &
-      軽量設計（点予測を直接出力、分位点出力なし）。文脈長512時点以上を前提とするため、上場初期（51〜363区間）は適用に制約があり、条件を満たすチェックポイントで補助比較する。 &
+      軽量設計（点予測を直接出力、分位点出力なし）。文脈長512時点以上を前提とするため、上場初期（$h=1,5$）は適用に制約があり、条件を満たす設定で補助比較する。 &
       補助候補\newline（軽量モデル比較） \\
     \bottomrule
   \end{tabular}
 
-  \vspace{2.4mm}
+  \vspace{2.2mm}
   \normalsize
-  \begin{alertblock}{検証上の留意点：事前学習リークの回避と欠損処理}
-    TimesFM-3 については事前学習データの締切日が未開示のため、\textbf{公開翌日（2026年9月1日）以降の上場銘柄}をリークのない厳密な検証サンプルとして主報告し、それ以前の銘柄は分離報告する。また上場初日の開場前区間は擬似補間を避け、観測済み区間＋日内時刻共変量で周期整合を図る。
+  \begin{alertblock}{検証上の留意点：リーク回避と変則区間の扱い}
+    TimesFM-3 は事前学習データの締切日が未開示のため、\textbf{公開翌日（2026年9月1日）以降の上場銘柄}を厳密なリーク回避サンプルとして主報告し、それ以前は分離報告する。また初日の初取引前区間はゼロ補間せず、盤中停止や欠損は時刻スロット位置を保持して事前規定のマスク規則を両モデルへ共通適用する。
   \end{alertblock}
 \end{frame}

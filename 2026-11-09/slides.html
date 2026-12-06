@@ -413,6 +413,33 @@
     filter: invert(1);
   }
 
+  /* Native MathML Core typography */
+  math {
+    font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", "DejaVu Math TeX Gyre", math;
+    font-weight: 400;
+    font-style: normal;
+    color: inherit;
+  }
+
+  math[display="block"] {
+    font-size: 22px;
+    margin: 0;
+  }
+
+  .formula-pair {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 1.35em;
+    margin: 2px 0 6px;
+  }
+
+  .block-title math,
+  .block-title .math-rm {
+    font-weight: 400;
+  }
+
   /* References slide (Kyoto University norm) */
   .refs-list {
     font-size: 14.8px;
@@ -566,7 +593,7 @@
         <h1>新規上場株のボラティリティ予測</h1>
         <p class="subtitle">
           価格履歴が数日分しかない状況における<br>
-          5分足直接入力TSFMと従来モデルの予測精度比較
+          従来モデルと時系列基盤モデルの予測精度比較
         </p>
       </div>
       <p class="meta-author" style="line-height: 1.55;">
@@ -579,18 +606,18 @@
 
     <!-- Slide 2: 問題意識 -->
     <section class="slide" data-slide="2">
-      <div class="slide-header">問題意識：日次集約では数点しか残らない</div>
+      <div class="slide-header">問題意識：上場初期の短履歴と5分足データ</div>
       <div class="slide-body">
         <ul class="beamer-list" style="margin-top: 14px;">
-          <li>新規上場株には上場直後の数日分の価格データしか存在せず、日次実現分散（RV）に集約すると初日はわずか1点、5日目でも5点しか得られない。</li>
-          <li>一方で、同じ期間の5分足データには上場初日だけで約50区間、5日間で360区間超の価格推移が含まれており、日次集約では日内の減衰や周期性が失われる。</li>
-          <li>時系列基盤モデル（TSFM）は一定長のパッチ（例：32時点）単位で文脈を処理するため、5分足系列を直接入力することで極短履歴でも本来の表現力を活かせる可能性がある。</li>
+          <li>新規上場株は上場直後に日次の観測日数が限られる一方、初取引以降の5分足株価データは利用できる。</li>
+          <li>予測時点の情報集合を揃えたうえで、同一の5分足ボラティリティ系列から翌営業日の実現分散（Realized Variance, RV）を予測する枠組みを構築する。</li>
+          <li>混頻回帰（Mixed Data Sampling, MIDAS）に基づく従来計量モデル（Pooled log-MIDAS）と、大規模事前学習を経た時系列基盤モデル（Time Series Foundation Model, TSFM）の予測精度を比較する。</li>
         </ul>
 
-        <div class="block" style="margin-top: 32px;">
+        <div class="block" style="margin-top: 30px;">
           <div class="block-title">研究の問い</div>
-          <div class="block-body center-text">
-            <strong>上場直後の数日間において、5分足系列を直接入力する TSFM は日次従来モデルを上回るか</strong>
+          <div class="block-body center-text" style="font-size: 19.5px;">
+            <strong>上場初期の同一5分足系列を用いたとき、<br>Pooled log-MIDAS と TSFM のどちらが翌営業日のRVをより正確に予測するか</strong>
           </div>
         </div>
       </div>
@@ -608,31 +635,31 @@
       <div class="slide-body">
         <div class="two-col" style="margin-top: 4px;">
           <div class="block">
-            <div class="block-title">従来モデル（主基準・日次RV）</div>
+            <div class="block-title">従来計量モデル（主基準）</div>
             <div class="block-body">
-              <div style="font-size: 16px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">Heterogeneous Autoregressive（HAR）モデル<br>主基準：Pooled log-HAR（Corsi, 2009；Bollerslev et al., 2018；<span style="white-space: nowrap;">Teller et al., 2026）</span></div>
+              <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">MIDAS モデル<br>主基準：Pooled log-MIDAS（Ghysels et al., 2006）</div>
               <ul class="beamer-list">
-                <li>日次RVのラグ構造（日次・週次・月次）をあらかじめ指定する。</li>
-                <li>他の既上場株を統合して共通係数を一括推定する。</li>
-                <li>新規上場株の履歴長に応じた縮小仕様へ日次RVを入力して予測する。</li>
+                <li>5分足ボラティリティ系列に滑らかな指数 Almon 重みを掛けて翌営業日の日次RVを直接予測する。</li>
+                <li>他の既上場株を統合して共通の減衰形状と予測係数を一括推定する。</li>
+                <li>上場初日の開始遅延や履歴長の差を、実取引時間のラグと重み正規化で自然に吸収する。</li>
               </ul>
             </div>
           </div>
           <div class="block">
-            <div class="block-title">5分足直接入力 TSFM（主提案）</div>
+            <div class="block-title">時系列基盤モデル（TSFM）</div>
             <div class="block-body">
               <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">Time Series Foundation Model（TSFM）<br>主候補：TimesFM-3（Jain and Sen, 2026）</div>
               <ul class="beamer-list">
-                <li>日次へ集約せず、5分足ボラティリティ系列を直接入力する（5日分で約360時点）。</li>
-                <li>事前学習済みの重みを固定し、翌営業日の全5分区間（通常78区間）を一括予測して合算する。</li>
-                <li>日次RV入力TSFMおよび5分足 <span class="math-rm"><em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup></span> 入力TSFMとも併せて比較し、モデル・頻度・レンジの効果を切り分ける。</li>
+                <li>大規模な時系列データで事前学習されており、重み固定のまま推論できる。</li>
+                <li>同一の5分足ボラティリティ系列を入力し、翌営業日の全予定区間を一括予測して合算する。</li>
+                <li>事前学習で獲得した非線形な推移パターンを活かして翌日の変動水準を捉える。</li>
               </ul>
             </div>
           </div>
         </div>
 
-        <p class="center-text" style="margin-top: 26px; font-size: 21px;">
-          <strong>予測対象銘柄には同一日数の市場観測を与え、翌営業日の日次RV予測精度を比較する</strong>
+        <p class="center-text" style="margin-top: 24px; font-size: 20.5px;">
+          <strong>予測時点の情報集合を揃え、両手法とも同一の5分足観測窓から翌営業日の日次RVを予測する</strong>
         </p>
       </div>
       <div class="slide-source-row"></div>
@@ -646,38 +673,43 @@
     <!-- Slide 4: 先行研究 -->
     <section class="slide" data-slide="4">
       <div class="slide-header">先行研究</div>
-      <div class="slide-body">
-        <table class="booktabs" style="font-size: 16.8px; line-height: 1.4;">
+      <div class="slide-body" style="padding-top: 20px;">
+        <table class="booktabs" style="font-size: 15.8px; line-height: 1.38;">
           <thead>
             <tr>
-              <th style="width: 17%;">分類</th>
-              <th style="width: 20%;">研究</th>
-              <th>主な内容・知見</th>
+              <th style="width: 17%; padding: 7px 12px;">分類</th>
+              <th style="width: 20%; padding: 7px 12px;">研究</th>
+              <th style="padding: 7px 12px;">主な内容・知見</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>新規上場・<br>短期データ</td>
-              <td>Teller et al. (2026)</td>
-              <td>他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。</td>
+              <td style="padding: 8px 12px;">高頻度計量・<br>混頻予測</td>
+              <td style="padding: 8px 12px;">Ghysels et al. (2006)</td>
+              <td style="padding: 8px 12px;">高頻度リターン・実現指標にパラメトリックなラグ重み（指数 Almon 等）を課し、低頻度（日次・週次等）のボラティリティを直接予測する MIDAS 枠組みを提案。</td>
             </tr>
             <tr>
-              <td>TSFM比較<br>（日次集約）</td>
-              <td>Brini (2026)</td>
-              <td>株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。</td>
+              <td style="padding: 8px 12px;">新規上場・<br>短期データ</td>
+              <td style="padding: 8px 12px;">Teller et al. (2026)</td>
+              <td style="padding: 8px 12px;">他66銘柄のデータを活用したマルチソース転移学習により、新規上場・分社化10銘柄の日次RVを上場初日の観測後から予測。</td>
             </tr>
             <tr>
-              <td>TSFM比較<br>（日次集約）</td>
-              <td>Zeri (2026)</td>
-              <td>商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。先行き5日間・20日間の平均分散ではTSFM単独はlog-HARに及ばず等ウェイト結合で改善（1日先ではTimesFM-3がlog-HARを僅差で上回る）。</td>
+              <td style="padding: 8px 12px;">TSFM比較<br>（日次入力）</td>
+              <td style="padding: 8px 12px;">Brini (2026)</td>
+              <td style="padding: 8px 12px;">株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来日次モデル（log-HAR）を比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均が従来モデルを下回ったTSFMはTiny Time Mixers（TTM）のみ。</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 12px;">TSFM比較<br>（日次入力）</td>
+              <td style="padding: 8px 12px;">Zeri (2026)</td>
+              <td style="padding: 8px 12px;">商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。先行き5・20日間の平均分散ではTSFM単独は従来モデルに及ばず等ウェイト結合で改善（1日先ではTimesFM-3が僅差で上回る）。</td>
             </tr>
           </tbody>
         </table>
 
-        <div class="block" style="margin-top: 12px;">
+        <div class="block" style="margin-top: 8px;">
           <div class="block-title">先行研究の整理</div>
-          <div class="block-body" style="font-size: 19px;">
-            高頻度ボラティリティには強い日内周期性がある（Andersen and Bollerslev, 1997）が、調査した範囲では、新規上場株の初期数日間の5分足ボラティリティ系列を直接ゼロショットTSFMへ入力し、翌日の日次RVを予測・評価する実証は見当たらない。
+          <div class="block-body" style="font-size: 18px; padding: 10px 16px;">
+            高頻度ボラティリティには強い日内周期性がある（Andersen and Bollerslev, 1997）が、調査した範囲では、新規上場株の初期数日間の同一5分足系列上で、高頻度計量モデル（Pooled log-MIDAS）と TSFM を同条件比較する実証は見当たらない。
           </div>
         </div>
       </div>
@@ -693,12 +725,12 @@
     <section class="slide" data-slide="5">
       <div class="slide-header">先行研究の限界と本研究の切り口</div>
       <div class="slide-body">
-        <table class="booktabs" style="font-size: 17.8px;">
+        <table class="booktabs" style="font-size: 17.5px;">
           <thead>
             <tr>
               <th style="width: 46%;">観点</th>
-              <th style="text-align: center; width: 19%;">Teller et al. (2026)</th>
-              <th style="text-align: center; width: 22%;">Brini / Zeri (2026)</th>
+              <th style="text-align: center; width: 20%;">Teller et al. (2026)</th>
+              <th style="text-align: center; width: 21%;">Brini / Zeri (2026)</th>
               <th style="text-align: center; width: 13%; color: var(--madrid-blue);">本研究</th>
             </tr>
           </thead>
@@ -710,13 +742,13 @@
               <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
             </tr>
             <tr>
-              <td>5分足系列の直接入力による多段階TSFM予測</td>
-              <td style="text-align: center;">×</td>
+              <td>同一の5分足系列による高頻度計量とTSFMの比較</td>
+              <td style="text-align: center;">×（日次モデル）</td>
               <td style="text-align: center;">×（日次入力）</td>
               <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
             </tr>
             <tr>
-              <td>対照銘柄を同日数・同開始時刻に揃え同日評価</td>
+              <td>対照銘柄を同日・同一観測窓に揃えたペア評価</td>
               <td style="text-align: center;">×</td>
               <td style="text-align: center;">—</td>
               <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
@@ -732,16 +764,16 @@
 
         <div class="alert-block" style="margin-top: 12px;">
           <div class="block-title">本研究が埋める2つの空白</div>
-          <div class="block-body" style="font-size: 18.5px;">
+          <div class="block-body" style="font-size: 18px;">
             <ol class="beamer-enum" style="margin: 2px 0;">
-              <li style="margin: 5px 0;"><strong>5分足直接入力による極短履歴の克服</strong>：日次では1〜5点しか得られない上場初期に、5分足レンジ分散系列（51〜363区間）を重み固定のTSFMへ直接入力し、翌日の全区間を一括予測・合算する。</li>
-              <li style="margin: 5px 0;"><strong>対照銘柄・段階的分解による比較</strong>：対照銘柄を同一日数・初日開始時刻に揃えて同日評価するとともに、日次RV入力・5分足2乗収益率入力TSFMとも比較しモデル・頻度・レンジの各効果を切り分ける。</li>
+              <li style="margin: 5px 0;"><strong>上場初期における同一5分足入力での公正な対決</strong>：日内季節調整を施した共通の5分足レンジ分散系列を用い、高頻度計量モデル（Pooled log-MIDAS）と重み固定の TSFM を同じ情報集合上で比較する。</li>
+              <li style="margin: 5px 0;"><strong>対照銘柄との同日・同一観測窓ペア評価</strong>：既上場の対照銘柄も上場初日の開始時刻・履歴日数に揃えて同日評価に含め、新規上場株に特有の改善幅を検証する。</li>
             </ol>
           </div>
         </div>
       </div>
       <div class="slide-source-row">
-        <div class="slide-source">出典：Andersen and Bollerslev (1997)；Corsi (2009)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。</div>
+        <div class="slide-source">出典：Andersen and Bollerslev (1997)；Ghysels et al. (2006)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。</div>
       </div>
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
@@ -757,14 +789,14 @@
         <div class="block">
           <div class="block-title">課題 1</div>
           <div class="block-body">
-            <strong>新規上場株の翌日の日次RV予測において、5分足系列を直接入力する TSFM は、日次 Pooled log-HAR（および日次入力 TSFM）より予測損失が小さいか。</strong>
+            <strong>新規上場株の同一5分足観測窓を用いた翌営業日の日次RV予測において、Pooled log-MIDAS と TSFM のどちらの予測損失が小さいか。</strong>
           </div>
         </div>
 
         <div class="block" style="margin-top: 22px;">
           <div class="block-title">課題 2</div>
           <div class="block-body">
-            <strong>日次 Pooled log-HAR から5分足直接入力 TSFM への切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。</strong>
+            <strong>Pooled log-MIDAS から TSFM への切り替えによる予測損失の改善幅は、同日・同一観測窓に揃えた対照銘柄（既上場株）よりも新規上場株のほうが大きいか。</strong>
           </div>
         </div>
       </div>
@@ -782,23 +814,23 @@
       <div class="slide-body" style="justify-content: center;">
         <div class="flow-grid" style="margin: 0;">
           <div class="flow-step">
-            <div class="flow-step-head">STEP 1<br>5分足データ整備</div>
-            <div class="flow-step-body">新規上場株と対照銘柄の5分足OHLCから、評価対象の日次RVと5分足レンジ分散を算出する。</div>
+            <div class="flow-step-head">STEP 1<br>共通5分足系列の整備</div>
+            <div class="flow-step-body">新規上場株と対照銘柄の5分足データから、日内季節調整済みの共通入力 <span class="math-inline">x</span> と日次RVを算出する。</div>
           </div>
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
-            <div class="flow-step-head">STEP 2<br>翌日のRVを予測</div>
-            <div class="flow-step-body">1・5・22日目等の引け時点で、日次HARと5分足直接入力TSFM（78区間一括予測・合算）で翌日を予測する。</div>
+            <div class="flow-step-head">STEP 2<br>翌営業日のRVを予測</div>
+            <div class="flow-step-body">1・5・22日目等の引け時点で、同一の5分足系列から Pooled log-MIDAS と TSFM により翌日を予測する。</div>
           </div>
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
             <div class="flow-step-head">STEP 3<br>予測精度を評価</div>
-            <div class="flow-step-body">翌日の実績日次RVと照合し、QLIKEで各モデルの予測損失を算出する。</div>
+            <div class="flow-step-body">翌営業日の実績RVと照合し、QLIKEで両モデルの予測損失を算出する。</div>
           </div>
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
-            <div class="flow-step-head">STEP 4<br>改善幅の比較</div>
-            <div class="flow-step-body">新規上場株と対照銘柄の改善幅（および日次入力TSFMとの差）を比較し、課題1・2を検証する。</div>
+            <div class="flow-step-head">STEP 4<br>ペア比較で検証</div>
+            <div class="flow-step-body">新規上場株と対照銘柄の損失差・相対改善幅を比較し、課題1・2を検証する。</div>
           </div>
         </div>
       </div>
@@ -810,37 +842,104 @@
       </div>
     </section>
 
-    <!-- Slide 8: 予測対象（日次RV）と5分足入力系列の定義 -->
+    <!-- Slide 8: 評価対象（日次RV）と共通5分足入力系列の定義 -->
     <section class="slide" data-slide="8">
-      <div class="slide-header">予測対象（日次RV）と5分足入力系列の定義</div>
-      <div class="slide-body" style="padding-top: 18px;">
-        <div class="block" style="margin: 0 0 14px;">
-          <div class="block-title">評価対象（日次実現分散）と5分足入力代理変数（Parkinson, 1980）</div>
-          <div class="block-body" style="padding: 14px 18px;">
-            <div class="math-display" style="margin: 2px 0; font-size: 22.5px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: nowrap;">
-              <span>RV<sub><em>t</em></sub> = <span style="font-size: 28px;">&sum;</span><sub><em>j</em>=1</sub><sup><em>M</em><sub><em>t</em></sub></sup> <em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup>, &ensp; <em>r</em><sub><em>t</em>,<em>j</em></sub> = 100(ln <em>P</em><sub><em>t</em>,<em>j</em></sub> &minus; ln <em>P</em><sub><em>t</em>,<em>j</em>&minus;1</sub>),</span>
-              <span style="display: inline-flex; align-items: center; gap: 6px;">
-                <span><em>v</em><sub><em>t</em>,<em>j</em></sub> =</span>
-                <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 18px;">
-                  <span style="border-bottom: 1.3px solid var(--ink); padding: 0 4px 1px;">100<sup>2</sup></span>
-                  <span style="padding: 1px 4px 0;">4 ln 2</span>
-                </span>
-                <span>(ln <em>H</em><sub><em>t</em>,<em>j</em></sub> &minus; ln <em>L</em><sub><em>t</em>,<em>j</em></sub>)<sup>2</sup></span>
-              </span>
+      <div class="slide-header">評価対象（日次RV）と共通5分足入力系列の定義</div>
+      <div class="slide-body" style="padding-top: 16px;">
+        <div class="block" style="margin: 0 0 12px;">
+          <div class="block-title">評価対象の日次実現分散と共通5分足入力（Parkinson, 1980；Andersen and Bollerslev, 1997）</div>
+          <div class="block-body" style="padding: 12px 16px;">
+            <div class="formula-pair" style="gap: 1.2em; margin-bottom: 10px;">
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub>
+                <mo>=</mo>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mi>t</mi></msub></mrow>
+                </munder>
+                <msubsup><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>=</mo>
+                <mn>100</mn>
+                <mo stretchy="false">(</mo>
+                <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>&minus;</mo>
+                <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi><mo>&minus;</mo><mn>1</mn></mrow></msub>
+                <mo stretchy="false">)</mo>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>=</mo>
+                <mfrac>
+                  <msup><mn>100</mn><mn>2</mn></msup>
+                  <mrow><mn>4</mn><mspace width="0.14em"/><mi mathvariant="normal">ln</mi><mspace width="0.12em"/><mn>2</mn></mrow>
+                </mfrac>
+                <msup>
+                  <mrow>
+                    <mo stretchy="false">(</mo>
+                    <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi>H</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                    <mo>&minus;</mo>
+                    <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi>L</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                    <mo stretchy="false">)</mo>
+                  </mrow>
+                  <mn>2</mn>
+                </msup>
+              </math>
+            </div>
+            <div class="formula-pair" style="gap: 1.5em; margin-bottom: 0;">
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mi>&#x2113;</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>=</mo>
+                <mi mathvariant="normal">ln</mi>
+                <mo stretchy="false">(</mo><msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub>
+                <mo>=</mo>
+                <mfrac>
+                  <mn>1</mn>
+                  <mrow><mo stretchy="false">|</mo><mi>&#x1D49F;</mi><mo stretchy="false">|</mo></mrow>
+                </mfrac>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo><mo>&isin;</mo><mi>&#x1D49F;</mi></mrow>
+                </munder>
+                <mrow>
+                  <mo>(</mo>
+                  <msub><mi>&#x2113;</mi><mrow><mi>i</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                  <mo>&minus;</mo>
+                  <mfrac><mn>1</mn><mn>78</mn></mfrac>
+                  <munderover>
+                    <mo>&sum;</mo>
+                    <mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow>
+                    <mn>78</mn>
+                  </munderover>
+                  <msub><mi>&#x2113;</mi><mrow><mi>i</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>r</mi></mrow></msub>
+                  <mo>)</mo>
+                </mrow>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 20.5px;">
+                <msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>=</mo>
+                <msub><mi>&#x2113;</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub>
+                <mo>&minus;</mo>
+                <msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub>
+              </math>
             </div>
           </div>
         </div>
 
-        <p style="margin: 2px 0 4px; font-weight: 700; font-size: 18.5px;">記号の定義</p>
-        <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44; margin-bottom: 12px;">
-          <li style="margin: 4px 0;"><span class="math-inline">t</span>：営業日（新規上場株では上場日を <span class="math-rm"><em>t</em> = 1</span> とする）、<span class="math-inline">j</span>：取引開始から通常取引終了までの5分間隔（通常日は <span class="math-rm"><em>M</em><sub><em>t</em></sub> = 78</span> 区間、上場初日や短縮取引日は該当区間数；夜間を除く）</li>
-          <li style="margin: 4px 0;"><span class="math-inline">P<sub>t,j</sub></span>：第 <span class="math-inline">j</span> 区間終値（<span class="math-inline">P<sub>t,0</sub></span> は当該観測窓の開始区間始値；対照銘柄の初日もIPO開始時刻に整合）、<span class="math-rm"><em>H</em><sub><em>t</em>,<em>j</em></sub>, <em>L</em><sub><em>t</em>,<em>j</em></sub></span>：第 <span class="math-inline">j</span> 区間の高値・安値</li>
-        </ul>
-
-        <p style="margin: 2px 0 4px; font-weight: 700; font-size: 18.5px;">5分足レンジ分散 <span class="math-inline">v<sub>t,j</sub></span> を TSFM 入力に用いる理由</p>
-        <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44;">
-          <li style="margin: 4px 0;">5分足収益率 <span class="math-inline">r<sub>t,j</sub></span> は平均ゼロ近傍の雑音に近く点予測がゼロ化する。無ドリフトの連続拡散モデルではレンジ分散 <span class="math-inline">v<sub>t,j</sub></span> は2乗収益率 <span class="math-rm"><em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup></span> より効率的であり（Parkinson, 1980）、IPO標本では <span class="math-rm"><em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup></span> 入力との比較で実効性を検証する。</li>
-          <li style="margin: 4px 0;">対数変換 <span class="math-rm"><em>v&#x0303;</em><sub><em>t</em>,<em>j</em></sub> = ln(<em>v</em><sub><em>t</em>,<em>j</em></sub> + <em>c</em>)</span>（<span class="math-rm"><em>c</em> &gt; 0</span> は既上場株から事前固定する微小下限）を TSFM に入力し、翌日の既知取引日暦に基づく <span class="math-rm"><em>M</em><sub><em>t</em>+1</sub></span> 区間予測を逆変換・合算して評価対象 <span class="math-rm">RV<sub><em>t</em>+1</sub></span> と照合する。</li>
+        <p style="margin: 2px 0 4px; font-weight: 700; font-size: 18px;">記号の定義と共通前処理</p>
+        <ul class="beamer-list" style="font-size: 16.8px; line-height: 1.44; margin: 0;">
+          <li style="margin: 4px 0;"><math><mi>t</mi></math>：営業日（上場日を <math><mi>t</mi><mo>=</mo><mn>1</mn></math>）、<math><mi>q</mi></math>：NY通常取引（09:30–16:00）の5分足時刻スロット（通常日 <math><mo stretchy="false">|</mo><msub><mi>&#x1D4A5;</mi><mi>t</mi></msub><mo stretchy="false">|</mo><mo>=</mo><mn>78</mn></math>；夜間除く）。<math><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub><mo>,</mo><msub><mi>H</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub><mo>,</mo><msub><mi>L</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> はスロット <math><mi>q</mi></math> の終値・高値・安値（<math><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mn>0</mn></mrow></msub></math> は開始スロット始値）。</li>
+          <li style="margin: 4px 0;"><math><msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> は無ドリフト連続拡散下で <math><msubsup><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup></math> より高効率な区間分散代理変数（<math><mi>c</mi><mo>&gt;</mo><mn>0</mn></math> は事前固定下限；<math><msubsup><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup></math> 入力との対称比較も頑健性で実施）。</li>
+          <li style="margin: 4px 0;">事前期間の既上場株の通常日集合 <math><mi>&#x1D49F;</mi></math> から日内U字周期 <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math>（<math><msub><mo>&sum;</mo><mi>q</mi></msub><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub><mo>=</mo><mn>0</mn></math>）を推定し、IPOの固有水準と初取引ショックを保ったまま両モデルへ<strong>同一系列 <math><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math></strong> を入力する（開始時刻が異なるIPO間の窓比較と重み解釈を確保；未調整 <math><mi>&#x2113;</mi></math> も頑健性で確認）。</li>
         </ul>
       </div>
       <div class="slide-source-row"></div>
@@ -851,14 +950,14 @@
       </div>
     </section>
 
-    <!-- Slide 9: 予測対象のイメージ（実データ3層図） -->
+    <!-- Slide 9: 実データ例（Anthropic 5分足実時刻配置3層図） -->
     <section class="slide" data-slide="9">
-      <div class="slide-header">実データ例：Anthropic（ANT）の5分足推移と日次RV</div>
-      <div class="slide-body" style="padding: 16px 54px 6px; justify-content: center; align-items: center;">
-        <img src="figures/rv_ant.svg" alt="Anthropic（Nasdaq: ANT）の5分足株価・5分足対数収益率・日次実現分散（RV）の3層図" style="width: 93%; max-height: 520px; object-fit: contain; display: block;" />
+      <div class="slide-header">実データ例：Anthropic（ANT）の5分足系列と日次RV</div>
+      <div class="slide-body" style="padding: 14px 54px 6px; justify-content: center; align-items: center;">
+        <img src="figures/rv_ant.svg" alt="Anthropic（Nasdaq: ANT）の実時刻配置5分足株価・5分足レンジ分散・日次実現分散（RV）の3層図" style="width: 93%; max-height: 515px; object-fit: contain; display: block;" />
       </div>
       <div class="slide-source-row">
-        <div class="slide-source">出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（51区間）〜5日目（78区間）。日次RVは5点だが、5分足系列なら363区間（11パッチ超）の情報が得られる。*6日目（11/27）は感謝祭翌日の短縮取引日（模式例）。</div>
+        <div class="slide-source">出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（11:45開始・51区間）〜5日目（78区間）の5分足データ。初日では <math><msub><mo>&sum;</mo><mi>q</mi></msub><msub><mi>v</mi><mrow><mn>1</mn><mo>,</mo><mi>q</mi></mrow></msub><mo>=</mo><mn>126.19</mn></math> に対し <math><msub><mi mathvariant="normal">RV</mi><mn>1</mn></msub><mo>=</mo><mn>139.68</mn></math>（単位：<math><msup><mo>%</mo><mn>2</mn></msup></math>）。*6日目（11/27）は感謝祭翌日の短縮取引日（42区間）のため別集計対象。</div>
       </div>
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
@@ -867,53 +966,92 @@
       </div>
     </section>
 
-    <!-- Slide 10: 従来モデル（日次主基準：Pooled log-HAR の設計） -->
+    <!-- Slide 10: 従来計量モデル（Pooled log-MIDAS の設計） -->
     <section class="slide" data-slide="10">
-      <div class="slide-header">従来モデル（日次主基準）：Pooled log-HAR の設計</div>
-      <div class="slide-body" style="padding-top: 20px;">
-        <div class="block" style="margin: 0 0 12px;">
-          <div class="block-title">Pooled log-HAR の推定式（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）</div>
-          <div class="block-body" style="padding: 15px 20px;">
-            <div class="math-display" style="margin: 0; font-size: 24px;">
-              ln RV<sub><em>i</em>,<em>t</em>+1</sub> &nbsp;=&nbsp;
-              &beta;<sub>0</sub>
-              + &beta;<sub><em>d</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub>
-              + &beta;<sub><em>w</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup>
-              + &beta;<sub><em>m</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup>
-              + &#x03B5;<sub><em>i</em>,<em>t</em>+1</sub>
+      <div class="slide-header">従来計量モデル：Pooled log-MIDAS の設計</div>
+      <div class="slide-body" style="padding-top: 16px;">
+        <div class="block" style="margin: 0 0 10px;">
+          <div class="block-title">正規化2次指数 Almon MIDAS（Ghysels et al., 2006）</div>
+          <div class="block-body" style="padding: 12px 16px;">
+            <div class="formula-pair" style="gap: 1.5em; margin: 0;">
+              <math display="block" style="font-size: 21px;">
+                <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>=</mo>
+                <msub><mi>&alpha;</mi><mi>h</mi></msub>
+                <mo>+</mo>
+                <msub><mi>&beta;</mi><mi>h</mi></msub>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mi>k</mi><mo>&isin;</mo><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></mrow>
+                </munder>
+                <msub><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>k</mi></mrow></msub>
+                <mo stretchy="false">(</mo><msub><mi>&#x1D73D;</mi><mi>h</mi></msub><mo stretchy="false">)</mo>
+                <mspace width="0.12em"/>
+                <msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub>
+                <mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo>
+                <mo>+</mo>
+                <msub><mi>&#x03B5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 21px;">
+                <msub><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>k</mi></mrow></msub>
+                <mo stretchy="false">(</mo><msub><mi>&#x1D73D;</mi><mi>h</mi></msub><mo stretchy="false">)</mo>
+                <mo>=</mo>
+                <mfrac>
+                  <mrow>
+                    <mi mathvariant="normal">exp</mi>
+                    <mo stretchy="false">(</mo>
+                    <msub><mi>&theta;</mi><mrow><mn>1</mn><mi>h</mi></mrow></msub><msub><mi>u</mi><mi>k</mi></msub>
+                    <mo>+</mo>
+                    <msub><mi>&theta;</mi><mrow><mn>2</mn><mi>h</mi></mrow></msub><msubsup><mi>u</mi><mi>k</mi><mn>2</mn></msubsup>
+                    <mo stretchy="false">)</mo>
+                  </mrow>
+                  <mrow>
+                    <msub>
+                      <mo>&sum;</mo>
+                      <mrow><mi>&#x2113;</mi><mo>&isin;</mo><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></mrow>
+                    </msub>
+                    <mi mathvariant="normal">exp</mi>
+                    <mo stretchy="false">(</mo>
+                    <msub><mi>&theta;</mi><mrow><mn>1</mn><mi>h</mi></mrow></msub><msub><mi>u</mi><mi>&#x2113;</mi></msub>
+                    <mo>+</mo>
+                    <msub><mi>&theta;</mi><mrow><mn>2</mn><mi>h</mi></mrow></msub><msubsup><mi>u</mi><mi>&#x2113;</mi><mn>2</mn></msubsup>
+                    <mo stretchy="false">)</mo>
+                  </mrow>
+                </mfrac>
+              </math>
             </div>
           </div>
         </div>
 
-        <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44; margin-bottom: 12px;">
-          <li style="margin: 4px 0;"><span class="math-rm">RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup>, RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup></span> は直近5・22営業日の平均実現分散、<span class="math-rm">&beta;<sub>0</sub>, &beta;<sub><em>d</em></sub>, &beta;<sub><em>w</em></sub>, &beta;<sub><em>m</em></sub></span> は共通係数、<span class="math-rm">&#x03B5;<sub><em>i</em>,<em>t</em>+1</sub></span> は誤差項。</li>
-          <li style="margin: 4px 0;">予測原点以前の既上場株 <span class="math-inline">i</span>（TSFM 校正と同一標本；初日相当日は同一開始時刻以降で再算出）から各履歴長に応じた縮小モデルをそれぞれ再推定し（共通切片 <span class="math-rm">&beta;<sub>0</sub></span> を採用）、原尺度へは分散補正で復元する（補足1）。</li>
+        <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.42; margin-bottom: 10px;">
+          <li style="margin: 4px 0;"><math><mi>h</mi><mo>&isin;</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>22</mn><mo stretchy="false">}</mo></math> は上場後の観測営業日数、<math><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></math> は直近 <math><mi>h</mi></math> 日内の有効5分足ラグ集合（引け直前を <math><mi>k</mi><mo>=</mo><mn>0</mn></math> とし、通常取引時間内を1スロットずつ遡る；夜間・休場除く）。<math><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mo>/</mo><mn>78</mn></math> により「引け30分前」等の実取引時間座標を全銘柄で統一し、利用可能区間で分母を正規化する。</li>
+          <li style="margin: 4px 0;">予測原点以前の既上場株「擬似IPO窓」（TSFM 校正と完全に同一標本）で履歴長 <math><mi>h</mi></math> 別に4パラメータ（<math><msub><mi>&alpha;</mi><mi>h</mi></msub><mo>,</mo><msub><mi>&beta;</mi><mi>h</mi></msub><mo>,</mo><msub><mi>&theta;</mi><mrow><mn>1</mn><mi>h</mi></mrow></msub><mo>,</mo><msub><mi>&theta;</mi><mrow><mn>2</mn><mi>h</mi></mrow></msub></math>）を非線形最小二乗法（Nonlinear Least Squares, NLS）推定し、原尺度へは <math><msubsup><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow><mi>M</mi></msubsup><mo>=</mo><mi mathvariant="normal">exp</mi><mo stretchy="false">(</mo><msubsup><mover accent="true"><mi>&mu;</mi><mo stretchy="false">^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>M</mi></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mover accent="true"><mi>&sigma;</mi><mo stretchy="false">^</mo></mover><mrow><mi>M</mi><mo>,</mo><mi>h</mi></mrow><mn>2</mn></msubsup><mo stretchy="false">)</mo></math> で復元する（補足1・2）。</li>
         </ul>
 
-        <p style="margin: 4px 0 6px; font-weight: 700; font-size: 18px;">履歴長に応じた変数構成と5分足コンテキスト長との対比</p>
-        <table class="booktabs" style="font-size: 16.5px; margin: 0;">
+        <table class="booktabs" style="font-size: 16px; margin: 0;">
           <thead>
             <tr>
-              <th style="width: 27%; padding: 7px 12px;">入力履歴（代表予測日）</th>
-              <th style="width: 27%; padding: 7px 12px;">HAR の説明変数</th>
-              <th style="padding: 7px 12px;">5分足直接入力 TSFM の入力長（例）</th>
+              <th style="width: 26%; padding: 6px 12px;">観測履歴 <math><mi>h</mi></math>（予測対象日）</th>
+              <th style="width: 26%; padding: 6px 12px;">5分足区間数（ANT例）</th>
+              <th style="padding: 6px 12px;">Pooled log-MIDAS の特徴</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="padding: 8px 12px;">1〜4日分（<strong>2日目</strong>等）</td>
-              <td style="padding: 8px 12px;">日次項のみ（<span class="math-rm">ln RV<sub><em>t</em></sub></span>）</td>
-              <td style="padding: 8px 12px;">約51〜285区間（初日から1パッチ＝32時点超）</td>
+              <td style="padding: 7px 12px;"><math><mi>h</mi><mo>=</mo><mn>1</mn></math>（<strong>2日目</strong>予測）</td>
+              <td style="padding: 7px 12px;">約30〜60区間（51区間）</td>
+              <td style="padding: 7px 12px;">4パラメータ固定のまま初日の減衰軌跡を直接捉える</td>
             </tr>
             <tr>
-              <td style="padding: 8px 12px;">5〜21日分（<strong>6日目</strong>等）</td>
-              <td style="padding: 8px 12px;">日次項 ＋ 週次項</td>
-              <td style="padding: 8px 12px;">約363〜1,611区間（日内周期を複数日観測）</td>
+              <td style="padding: 7px 12px;"><math><mi>h</mi><mo>=</mo><mn>5</mn></math>（<strong>6日目</strong>予測）</td>
+              <td style="padding: 7px 12px;">約363区間</td>
+              <td style="padding: 7px 12px;">5日分の全有効区間を切捨てなく指数 Almon 重みで統合</td>
             </tr>
             <tr>
-              <td style="padding: 8px 12px;">22日分以上（<strong>23日目</strong>以降）</td>
-              <td style="padding: 8px 12px;">完全3項（日次・週次・月次）</td>
-              <td style="padding: 8px 12px;">約1,689区間以上（従来モデルの追い上げ有無を確認）</td>
+              <td style="padding: 7px 12px;"><math><mi>h</mi><mo>=</mo><mn>22</mn></math>（<strong>23日目</strong>予測）</td>
+              <td style="padding: 7px 12px;">約1,689区間</td>
+              <td style="padding: 7px 12px;">長履歴でも係数膨張なく、履歴蓄積に伴う追い上げを検証</td>
             </tr>
           </tbody>
         </table>
@@ -926,45 +1064,92 @@
       </div>
     </section>
 
-    <!-- Slide 11: 時系列基盤モデル①（5分足直接入力・多段階予測の手順） -->
+    <!-- Slide 11: 時系列基盤モデル①（同一5分足入力・多段階予測の手順） -->
     <section class="slide" data-slide="11">
-      <div class="slide-header">時系列基盤モデル①：5分足直接入力と多段階予測の手順</div>
-      <div class="slide-body" style="padding-top: 18px;">
-        <div class="flow-grid" style="margin: 0 0 16px;">
-          <div class="flow-step" style="height: 226px;">
-            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">1. 5分足入力・時刻付与</div>
-            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">観測済みの対数レンジ分散 <span class="math-rm"><em>v&#x0303;</em><sub>1:<em>t</em></sub></span> を直接入力し、日内時刻スロットを既知共変量で付与する（日内U字周期の整合）。</div>
+      <div class="slide-header">時系列基盤モデル①：同一5分足入力と多段階予測の手順</div>
+      <div class="slide-body" style="padding-top: 16px;">
+        <div class="flow-grid" style="margin: 0 0 14px;">
+          <div class="flow-step" style="height: 220px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">1. 共通系列 <math><mi>x</mi></math> を入力</div>
+            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">MIDAS と全く同一の季節調整済み5分足系列 <math><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>h</mi></mrow></msub></math> を重み固定の TSFM へ入力する。</div>
           </div>
-          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
-          <div class="flow-step" style="height: 226px;">
-            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">2. 78区間を一括推論</div>
-            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">重み固定のまま、翌営業日の既知区間数（通常 <span class="math-rm"><em>M</em><sub><em>t</em>+1</sub> = 78</span>）の予測分布を一括出力する。</div>
+          <div class="flow-arrow" style="padding-top: 40px;">&rarr;</div>
+          <div class="flow-step" style="height: 220px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">2. 翌日の全区間を推論</div>
+            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">予測時点で既知の翌営業日スケジュール <math><msub><mi>&#x1D4A5;</mi><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math>（通常78区間）の中央値 <math><msubsup><mover accent="true"><mi>q</mi><mo stretchy="false">^</mo></mover><mrow><mn>0.5</mn><mo>,</mo><mi>q</mi></mrow><mi>x</mi></msubsup></math> を一括出力する。</div>
           </div>
-          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
-          <div class="flow-step" style="height: 226px;">
-            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">3. 区間復元・日次合算</div>
-            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">各区間の中央値 <span class="math-rm"><span class="widehat low"><em>q</em></span><sub>0.5</sub>(<em>v&#x0303;</em><sub><em>t</em>+1,<em>j</em></sub>)</span> を逆変換（<span class="math-rm"><em>e</em><sup><span class="widehat low"><em>q</em></span><sub>0.5</sub></sup> &minus; <em>c</em></span>）して合算し、日次集約信号 <span class="math-rm"><em>S</em><sub><em>t</em>+1</sub></span> を得る。</div>
+          <div class="flow-arrow" style="padding-top: 40px;">&rarr;</div>
+          <div class="flow-step" style="height: 220px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">3. 季節復元・日次合算</div>
+            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">各スロットに共通の <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math> を戻して逆変換・合算し、日次集約信号 <math><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> を構成する。</div>
           </div>
-          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
-          <div class="flow-step" style="height: 226px;">
-            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">4. ゼロショット／校正</div>
-            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">純粋ゼロショット <span class="math-rm"><em>S</em><sub><em>t</em>+1</sub></span> と、日次RV尺度へ線形・分散補正した校正版を分離して評価する。</div>
+          <div class="flow-arrow" style="padding-top: 40px;">&rarr;</div>
+          <div class="flow-step" style="height: 220px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">4. 日次校正と尺度復元</div>
+            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">MIDAS と同一の訓練行で日次RV尺度へ校正・分散補正し、日次校正なし版も参考併記する。</div>
           </div>
         </div>
 
         <div class="block" style="margin: 0;">
-          <div class="block-title">日次RVへの合算と校正の設計（<span class="math-rm"><em>c</em>, &#x03F5; &gt; 0</span> は事前固定）</div>
-          <div class="block-body" style="padding: 12px 16px;">
-            <div class="math-display" style="margin: 0 0 8px; font-size: 18px;">
-              <em>S</em><sub><em>t</em>+1</sub> = max{&#x03F5;, &sum;<sub><em>j</em>=1</sub><sup><em>M</em><sub><em>t</em>+1</sub></sup> max(0, <em>e</em><sup><span class="widehat low"><em>q</em></span><sub>0.5</sub>(<em>v&#x0303;</em><sub><em>t</em>+1,<em>j</em></sub>)</sup> &minus; <em>c</em>)},
-              &ensp;
-              <span class="widehat">RV</span><sub><em>t</em>+1</sub><sup>ZS</sup> = <em>S</em><sub><em>t</em>+1</sub>,
-              &ensp;
-              <span class="widehat">RV</span><sub><em>t</em>+1</sub><sup>cal</sup> = exp(<span class="widehat low"><em>a</em></span> + <span class="widehat low"><em>b</em></span>&thinsp;ln <em>S</em><sub><em>t</em>+1</sub> + &frac12;<span class="widehat low">&sigma;</span><sub><em>u</em></sub><sup>2</sup>)
+          <div class="block-title">日次合算信号と日次校正の設計（<math><mi>c</mi><mo>,</mo><mi>&#x03F5;</mi><mo>&gt;</mo><mn>0</mn></math> は事前固定；<math><msub><mrow><mo stretchy="false">[</mo><mi>z</mi><mo stretchy="false">]</mo></mrow><mo>+</mo></msub><mo>=</mo><mi mathvariant="normal">max</mi><mo stretchy="false">(</mo><mi>z</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></math>）</div>
+          <div class="block-body" style="padding: 11px 16px;">
+            <div class="formula-pair" style="gap: 1.4em; margin: 2px 0 8px;">
+              <math display="block" style="font-size: 21px;">
+                <msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>=</mo>
+                <mi mathvariant="normal">max</mi>
+                <mrow>
+                  <mo maxsize="2.6em">{</mo>
+                  <mi>&#x03F5;</mi><mo>,</mo>
+                  <munder>
+                    <mo>&sum;</mo>
+                    <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow>
+                  </munder>
+                  <msub>
+                    <mrow>
+                      <mo minsize="1.25em">[</mo>
+                      <mi mathvariant="normal">exp</mi>
+                      <mrow>
+                        <mo stretchy="false">(</mo>
+                        <msubsup><mover accent="true"><mi>q</mi><mo stretchy="false">^</mo></mover><mrow><mn>0.5</mn><mo>,</mo><mi>q</mi></mrow><mi>x</mi></msubsup>
+                        <mo>+</mo>
+                        <msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub>
+                        <mo stretchy="false">)</mo>
+                      </mrow>
+                      <mo>&minus;</mo><mi>c</mi>
+                      <mo minsize="1.25em">]</mo>
+                    </mrow>
+                    <mo>+</mo>
+                  </msub>
+                  <mo maxsize="2.6em">}</mo>
+                </mrow>
+                <mo>,</mo>
+              </math>
+              <math display="block" style="font-size: 21px;">
+                <msubsup>
+                  <mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover>
+                  <mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow>
+                  <mi>T</mi>
+                </msubsup>
+                <mo>=</mo>
+                <mi mathvariant="normal">exp</mi>
+                <mrow>
+                  <mo minsize="1.4em">(</mo>
+                  <msub><mover accent="true"><mi>a</mi><mo stretchy="false">^</mo></mover><mi>h</mi></msub>
+                  <mo>+</mo>
+                  <msub><mover accent="true"><mi>b</mi><mo stretchy="false">^</mo></mover><mi>h</mi></msub>
+                  <mspace width="0.12em"/>
+                  <mi mathvariant="normal">ln</mi><mspace width="0.12em"/><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                  <mo>+</mo>
+                  <mfrac><mn>1</mn><mn>2</mn></mfrac>
+                  <msubsup><mover accent="true"><mi>&sigma;</mi><mo stretchy="false">^</mo></mover><mrow><mi>T</mi><mo>,</mo><mi>h</mi></mrow><mn>2</mn></msubsup>
+                  <mo minsize="1.4em">)</mo>
+                </mrow>
+              </math>
             </div>
-            <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.42; margin: 0;">
-              <li style="margin: 3px 0;">純粋ゼロショット仕様 <span class="math-rm"><span class="widehat">RV</span><sub><em>t</em>+1</sub><sup>ZS</sup></span> は追加推定を行わない合算値であり、区間別の中央値バイアスとレンジ分散・RV間の尺度差を含む。</li>
-              <li style="margin: 3px 0;">校正仕様 <span class="math-rm"><span class="widehat">RV</span><sub><em>t</em>+1</sub><sup>cal</sup></span> では対照銘柄を除く既上場株（同一日数・初日開始時刻に制限、予測原点までに実績判明）で履歴長別に <span class="math-rm"><span class="widehat low"><em>a</em></span>, <span class="widehat low"><em>b</em></span>, <span class="widehat low">&sigma;</span><sub><em>u</em></sub><sup>2</sup></span> を推定し、尺度差と平均補正を一括処理する。</li>
+            <ul class="beamer-list" style="font-size: 16.2px; line-height: 1.42; margin: 0;">
+              <li style="margin: 3px 0;"><math><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math>（日次校正なし・重み固定）は区間別中央値の和であり、評価対象 <math><mi mathvariant="normal">RV</mi><mo>=</mo><mo>&sum;</mo><msup><mi>r</mi><mn>2</mn></msup></math> との尺度差・中央値バイアスを含むため参考併記とする。</li>
+              <li style="margin: 3px 0;">日次校正（<math><mi mathvariant="normal">ln</mi><mspace width="0.12em"/><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>a</mi><mi>h</mi></msub><mo>+</mo><msub><mi>b</mi><mi>h</mi></msub><mspace width="0.12em"/><mi mathvariant="normal">ln</mi><mspace width="0.12em"/><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math>）は MIDAS と<strong>同一の既上場株擬似IPO訓練行</strong>（評価IPO・対照銘柄を除外、予測原点までに実績判明）で推定し、両モデルとも同一の半分散補正則で原尺度へ復元する（補足2）。</li>
             </ul>
           </div>
         </div>
@@ -992,26 +1177,26 @@
           <tbody>
             <tr>
               <td><strong>TimesFM-3</strong><br>（Google；Jain and Sen, 2026）</td>
-              <td>約3.3億パラメータ、パッチ長32。78区間を一括出力でき、日内時刻スロットを将来既知共変量（past-future covariates）として直接組み込める。0.1〜0.9の9つの十分位点を出力。</td>
+              <td>約3.3億パラメータ、パッチ長32。通常78区間を一括出力でき、0.1〜0.9の9つの十分位点に対応。実装時はチェックポイントを固定し、<span class="math-rm"><em>h</em> = 22</span> の全区間が文脈に入ることを確認する。</td>
               <td>主候補<br>（2026年8月31日公開）</td>
             </tr>
             <tr>
               <td><strong>Chronos-2</strong><br>（Amazon；Ansari et al., 2025）</td>
-              <td>最大8,192時点の文脈長と既知共変量・欠損マスクに標準対応し、0.01〜0.99の21個の分位点を出力。</td>
+              <td>最大8,192時点の文脈長と欠損マスクに標準対応し、0.01〜0.99の21個の分位点を出力。</td>
               <td>補助候補<br>（複数モデル比較）</td>
             </tr>
             <tr>
               <td><strong>TTM</strong><br>（IBM；Ekambaram et al., 2024）</td>
-              <td>軽量設計（点予測を直接出力、分位点出力なし）。文脈長512時点以上を前提とするため、上場初期（51〜363区間）は適用に制約があり、条件を満たすチェックポイントで補助比較する。</td>
+              <td>軽量設計（点予測を直接出力、分位点出力なし）。文脈長512時点以上を前提とするため、上場初期（<span class="math-rm"><em>h</em> = 1, 5</span>）は適用に制約があり、条件を満たす設定で補助比較する。</td>
               <td>補助候補<br>（軽量モデル比較）</td>
             </tr>
           </tbody>
         </table>
 
         <div class="alert-block" style="margin-top: 16px;">
-          <div class="block-title">検証上の留意点：事前学習リークの回避と欠損処理</div>
+          <div class="block-title">検証上の留意点：リーク回避と変則区間の扱い</div>
           <div class="block-body" style="font-size: 18px; padding: 12px 18px;">
-            TimesFM-3 については事前学習データの締切日が未開示のため、<strong>公開翌日（2026年9月1日）以降の上場銘柄</strong>をリークのない厳密な検証サンプルとして主報告し、それ以前の銘柄は分離報告する。また上場初日の開場前区間は擬似補間を避け、観測済み区間＋日内時刻共変量で周期整合を図る。
+            TimesFM-3 は事前学習データの締切日が未開示のため、<strong>公開翌日（2026年9月1日）以降の上場銘柄</strong>を厳密なリーク回避サンプルとして主報告し、それ以前は分離報告する。また初日の初取引前区間はゼロ補間せず、盤中停止や欠損は時刻スロット位置を保持して事前規定のマスク規則を両モデルへ共通適用する。
           </div>
         </div>
       </div>
@@ -1029,19 +1214,29 @@
       <div class="slide-body" style="padding-top: 20px;">
         <div class="block" style="margin: 0 0 16px;">
           <div class="block-title">QLIKE の定義式</div>
-          <div class="block-body" style="padding: 16px 20px;">
-            <div class="math-display" style="margin: 0; font-size: 25px; display: flex; align-items: center; justify-content: center; gap: 10px;">
-              <span>QLIKE(RV<sub><em>t</em></sub>,&nbsp;<span class="widehat">RV</span><sub><em>t</em></sub>)&nbsp;=&nbsp;</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
-                <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
-                <span style="padding: 4px 4px 0;"><span class="widehat">RV</span><sub><em>t</em></sub></span>
-              </span>
-              <span>&minus;&nbsp;ln</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
-                <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
-                <span style="padding: 4px 4px 0;"><span class="widehat">RV</span><sub><em>t</em></sub></span>
-              </span>
-              <span>&minus;&nbsp;1</span>
+          <div class="block-body" style="padding: 14px 20px;">
+            <div class="formula-pair" style="margin: 0;">
+              <math display="block" style="font-size: 24px;">
+                <mi mathvariant="normal">QLIKE</mi>
+                <mo stretchy="false">(</mo>
+                <msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub>
+                <mo>,</mo>
+                <msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub>
+                <mo stretchy="false">)</mo>
+                <mo>=</mo>
+                <mfrac>
+                  <msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub>
+                  <msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub>
+                </mfrac>
+                <mo>&minus;</mo>
+                <mi mathvariant="normal">ln</mi><mspace width="0.14em"/>
+                <mfrac>
+                  <msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub>
+                  <msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub>
+                </mfrac>
+                <mo>&minus;</mo>
+                <mn>1</mn>
+              </math>
             </div>
           </div>
         </div>
@@ -1050,15 +1245,15 @@
           <div>
             <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">記号の定義</p>
             <ul class="beamer-list" style="font-size: 18px; line-height: 1.42; margin-bottom: 14px;">
-              <li style="margin: 5px 0;"><span class="math-rm">RV<sub><em>t</em></sub></span>：第 <span class="math-inline">t</span> 営業日の実現分散（実績値）</li>
-              <li style="margin: 5px 0;"><span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub></span>：モデルによる予測値</li>
+              <li style="margin: 5px 0;"><math><msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub></math>：第 <math><mi>t</mi></math> 営業日の実現分散（実績値）</li>
+              <li style="margin: 5px 0;"><math><msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub></math>：モデルによる予測値</li>
             </ul>
 
             <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">QLIKE を用いる理由</p>
             <ul class="beamer-list" style="font-size: 18px; line-height: 1.42;">
-              <li style="margin: 6px 0;"><span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub> = RV<sub><em>t</em></sub></span> で最小値 0、小さいほど高精度。</li>
-              <li style="margin: 6px 0;">代理変数 <span class="math-rm">RV<sub><em>t</em></sub></span> が真の条件付き分散に対し条件付き不偏であれば、期待損失による順位が保存される（Patton, 2011）。</li>
-              <li style="margin: 6px 0;">比 <span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub> / RV<sub><em>t</em></sub></span> のみに依存し、過小予測に重いペナルティを課す。</li>
+              <li style="margin: 6px 0;"><math><msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub></math> で最小値 0、小さいほど高精度。</li>
+              <li style="margin: 6px 0;">代理変数 <math><msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub></math> が真の条件付き分散に対し条件付き不偏であれば、期待損失による順位が保存される（Patton, 2011）。</li>
+              <li style="margin: 6px 0;">比 <math><msub><mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover><mi>t</mi></msub><mo>/</mo><msub><mi mathvariant="normal">RV</mi><mi>t</mi></msub></math> のみに依存し、過小予測に重いペナルティを課す。</li>
             </ul>
           </div>
 
@@ -1077,19 +1272,19 @@
 
     <!-- Slide 14: 検証設計と判定基準（2x2テーブル + 改善幅比較） -->
     <section class="slide" data-slide="14">
-      <div class="slide-header">検証設計と判定基準：対照銘柄との比較</div>
-      <div class="slide-body" style="padding-top: 18px;">
-        <ul class="beamer-list" style="font-size: 18px; line-height: 1.42; margin-bottom: 6px;">
-          <li style="margin: 4px 0;">各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、同一の履歴長・初日開始時刻（対照銘柄もIPO開始区間の始値を <span class="math-rm"><em>P</em><sub>1,0</sub></span> として日次RVを再算出）に揃える。</li>
-          <li style="margin: 4px 0;">表中の TSFM は重み固定の <strong>5分足直接入力 TimesFM-3</strong>（判定は校正版を主結果、純粋ゼロショットは参考併記）とし、各予測日（<strong>2・6・23日目</strong>等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。</li>
+      <div class="slide-header">検証設計と判定基準：対照銘柄とのペア比較</div>
+      <div class="slide-body" style="padding-top: 16px;">
+        <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.42; margin-bottom: 6px;">
+          <li style="margin: 4px 0;">各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、<strong>同日・同一観測窓</strong>（初日の開始時刻スロットも一致させ、中途約定時は両者とも次の完全スロットから開始）に揃える。</li>
+          <li style="margin: 4px 0;">各履歴長 <span class="math-rm"><em>h</em> &isin; {1, 5, 22}</span> で通常78区間の翌営業日を主表対象とし（短縮取引日は別集計）、4セルすべて評価可能な同一ペアの等ウェイト平均 QLIKE を比較する。</li>
         </ul>
 
-        <table class="booktabs compact" style="margin: 8px auto 12px; font-size: 18px;">
+        <table class="booktabs compact" style="margin: 8px auto 12px; font-size: 17.5px; width: 84%;">
           <thead>
             <tr>
-              <th style="width: 36%; padding: 7px 12px;">予測対象</th>
-              <th style="width: 32%; padding: 7px 12px;">主基準（日次 Pooled log-HAR）</th>
-              <th style="width: 32%; padding: 7px 12px;">5分足入力 TSFM（TimesFM-3）</th>
+              <th style="width: 42%; padding: 7px 12px;">予測対象（共通5分足入力 <span class="math-inline">x</span>）</th>
+              <th style="width: 26%; padding: 7px 12px;">Pooled log-MIDAS</th>
+              <th style="width: 32%; padding: 7px 12px;">TimesFM-3（日次校正あり）</th>
             </tr>
           </thead>
           <tbody>
@@ -1099,7 +1294,7 @@
               <td style="padding: 8px 12px;">損失 <span class="cnum">2</span></td>
             </tr>
             <tr>
-              <td style="padding: 8px 12px;"><strong>対照銘柄（同一日数に制限）</strong></td>
+              <td style="padding: 8px 12px;"><strong>対照銘柄（同日・同一観測窓）</strong></td>
               <td style="padding: 8px 12px;">損失 <span class="cnum">3</span></td>
               <td style="padding: 8px 12px;">損失 <span class="cnum">4</span></td>
             </tr>
@@ -1107,15 +1302,16 @@
         </table>
 
         <div class="block" style="margin: 2px 0 0;">
-          <div class="block-title">判定基準と今後の頑健性検証</div>
+          <div class="block-title">判定基準と頑健性検証</div>
           <div class="block-body" style="padding: 10px 20px;">
-            <div class="center-text" style="font-size: 21px; margin-bottom: 8px;">
-              <strong>相対改善幅 &nbsp;=&nbsp; (<span class="cnum">1</span> &minus; <span class="cnum">2</span>) &minus; (<span class="cnum">3</span> &minus; <span class="cnum">4</span>)</strong>
+            <div class="center-text" style="font-size: 20px; margin-bottom: 8px;">
+              <strong>IPOでの改善幅</strong> <span class="math-rm"><math><msub><mi>&Delta;</mi><mi>I</mi></msub></math> = <span class="cnum">1</span> &minus; <span class="cnum">2</span></span>&emsp;&emsp;
+              <strong>相対改善幅</strong> <span class="math-rm"><math><mi>&Gamma;</mi></math> = (<span class="cnum">1</span> &minus; <span class="cnum">2</span>) &minus; (<span class="cnum">3</span> &minus; <span class="cnum">4</span>)</span>
             </div>
-            <ul class="beamer-list" style="font-size: 17px; line-height: 1.42; margin: 0;">
-              <li style="margin: 3px 0;"><strong>新規上場株での優位性</strong>：<span class="cnum">1</span> &minus; <span class="cnum">2</span> &gt; 0 なら、5分足入力 TSFM が日次従来モデルを上回る。</li>
-              <li style="margin: 3px 0;"><strong>改善幅の群間差</strong>：相対改善幅 &gt; 0 なら、改善幅は対照銘柄より大きい（<span class="cnum">1</span> &minus; <span class="cnum">2</span> と併せて解釈）。</li>
-              <li style="margin: 3px 0;"><strong>段階的分解と頑健性検証</strong>：同一ペア・同一校正規則のもと <span class="cnum">1</span>&minus;<span class="cnum">2</span> をモデル効果（HAR&rarr;日次RV入力TSFM）、頻度効果（&rarr;5分足 <span class="math-rm"><em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup></span> 入力）、レンジ効果（&rarr;<span class="math-inline">v<sub>t,j</sub></span> 入力）に分解する。短縮取引日（<span class="math-rm"><em>M</em><sub><em>t</em>+1</sub> &lt; 78</span>）は主分析と分離報告し、イベント時間回帰等も今後検討する。</li>
+            <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.42; margin: 0;">
+              <li style="margin: 3px 0;"><strong>新規上場株での優位性</strong>：<math><msub><mi>&Delta;</mi><mi>I</mi></msub><mo>&gt;</mo><mn>0</mn></math> なら、TSFM が Pooled log-MIDAS を上回る。</li>
+              <li style="margin: 3px 0;"><strong>改善幅の群間差</strong>：<math><mi>&Gamma;</mi><mo>&gt;</mo><mn>0</mn></math> なら、改善幅は対照銘柄より大きい（両群悪化でも <math><mi>&Gamma;</mi><mo>&gt;</mo><mn>0</mn></math> になり得るため、必ず <math><msub><mi>&Delta;</mi><mi>I</mi></msub></math> と併せて解釈）。</li>
+              <li style="margin: 3px 0;"><strong>頑健性検証</strong>：両列の入力を同時に <math><msubsup><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup></math> や未調整 <math><msub><mi>&#x2113;</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> へ切替えた比較、通常2次 Almon 最小二乗法（Ordinary Least Squares, OLS；補足1）、および日次校正なし TSFM を併記し、各 <math><mi>h</mi></math> のペア数と暦日クラスタリングによる区間推定を報告する。</li>
             </ul>
           </div>
         </div>
@@ -1150,7 +1346,7 @@
             </tr>
             <tr>
               <td><strong>株価データ</strong></td>
-              <td>5分足OHLC株価データを用いる（評価対象RVと5分足レンジ分散を共通データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。</td>
+              <td>5分足OHLC株価データを用いる（評価対象の日次RVと共通5分足入力 <span class="math-rm"><em>v</em><sub><em>t</em>,<em>q</em></sub></span> を同一データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。</td>
             </tr>
             <tr>
               <td><strong>対象期間</strong></td>
@@ -1171,22 +1367,22 @@
     <section class="slide" data-slide="16">
       <div class="slide-header">ご助言いただきたい点</div>
       <div class="slide-body" style="justify-content: center;">
-        <ol class="beamer-enum" style="font-size: 20.5px; line-height: 1.5;">
-          <li style="margin: 14px 0;">
+        <ol class="beamer-enum" style="font-size: 20px; line-height: 1.5;">
+          <li style="margin: 13px 0;">
             <strong>最新 TSFM の性能とサンプル数のトレードオフ</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。</span>
+            <span style="font-size: 17.5px; color: var(--slate);">TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。</span>
           </li>
-          <li style="margin: 14px 0;">
-            <strong>5分足入力代理変数と日内周期の扱い</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">5分足入力として Parkinson レンジ分散と2乗収益率のどちらを主仕様とすべきか。また、日内U字周期の整合には時刻共変量付与と開場前欠損マスクのどちらが望ましいか。</span>
+          <li style="margin: 13px 0;">
+            <strong>既上場株の季節性・校正関係の上場初日への転移性</strong><br>
+            <span style="font-size: 17.5px; color: var(--slate);">既上場株から推定した日内季節形状 <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math> や日次校正関係は、初取引ショックが大きいIPO初日にどこまで有効に機能するか。過去IPOを用いたイベント時間回帰等での補強は必要か。</span>
           </li>
-          <li style="margin: 14px 0;">
-            <strong>対照銘柄のマッチング基準と高頻度ベンチマーク</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。また、日次 HAR に加え日内季節性調整付きの高頻度計量基準も置くべきか。</span>
+          <li style="margin: 13px 0;">
+            <strong>共通入力の代理変数と対照銘柄のマッチング基準</strong><br>
+            <span style="font-size: 17.5px; color: var(--slate);">共通入力として Parkinson レンジ分散 <math><msub><mi>v</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> と2乗収益率 <math><msubsup><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup></math> のどちらを主仕様とすべきか。また、対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。</span>
           </li>
-          <li style="margin: 14px 0;">
-            <strong>変則区間と統計的検定</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">上場初日の開始遅延（例：51区間）や短縮取引日（<span class="math-rm"><em>M</em><sub><em>t</em>+1</sub> &lt; 78</span>）の扱い、および断面ペアの相対改善幅の統計的検定として、暦日単位のクラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）をどう適用すべきか。</span>
+          <li style="margin: 13px 0;">
+            <strong>変則区間とペア損失差の統計的検定</strong><br>
+            <span style="font-size: 17.5px; color: var(--slate);">初日開始スロットの中途約定や短縮取引日の扱い、および断面ペアの損失差 <math><msub><mi>&Delta;</mi><mi>I</mi></msub><mo>,</mo><mi>&Gamma;</mi></math> に対する暦日クラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）の適用方法は適切か。</span>
           </li>
         </ol>
       </div>
@@ -1212,16 +1408,8 @@
             <a href="https://arxiv.org/abs/2510.15821" target="_blank" rel="noopener">https://arxiv.org/abs/2510.15821</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
           </p>
           <p>
-            Bollerslev, T., B. Hood, J. Huss and L. H. Pedersen (2018) “Risk Everywhere: Modeling and Managing Volatility,” <em>The Review of Financial Studies</em>, Vol. 31, No. 7, pp. 2729–2773.
-            <a href="https://doi.org/10.1093/rfs/hhy041" target="_blank" rel="noopener">https://doi.org/10.1093/rfs/hhy041</a>
-          </p>
-          <p>
             Brini, A. (2026) “Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks,” arXiv:2607.05291.
             <a href="https://arxiv.org/abs/2607.05291" target="_blank" rel="noopener">https://arxiv.org/abs/2607.05291</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
-          </p>
-          <p>
-            Corsi, F. (2009) “A Simple Approximate Long-Memory Model of Realized Volatility,” <em>Journal of Financial Econometrics</em>, Vol. 7, No. 2, pp. 174–196.
-            <a href="https://doi.org/10.1093/jjfinec/nbp001" target="_blank" rel="noopener">https://doi.org/10.1093/jjfinec/nbp001</a>
           </p>
           <p>
             Davies, R. J. and S. S. Kim (2009) “Using Matched Samples to Test for Differences in Trade Execution Costs,” <em>Journal of Financial Markets</em>, Vol. 12, No. 2, pp. 173–202.
@@ -1238,6 +1426,10 @@
           <p>
             Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) “Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,” <em>Advances in Neural Information Processing Systems</em>, Vol. 37 (NeurIPS 2024).
             <a href="https://arxiv.org/abs/2401.03955" target="_blank" rel="noopener">https://arxiv.org/abs/2401.03955</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
+          </p>
+          <p>
+            Ghysels, E., P. Santa-Clara and R. Valkanov (2006) “Predicting Volatility: Getting the Most Out of Return Data Sampled at Different Frequencies,” <em>Journal of Econometrics</em>, Vol. 131, No. 1–2, pp. 59–95.
+            <a href="https://doi.org/10.1016/j.jeconom.2005.01.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.jeconom.2005.01.004</a>
           </p>
         </div>
       </div>
@@ -1296,33 +1488,56 @@
       </div>
     </section>
 
-    <!-- Appendix 1: Pooled log-HAR の推定・復元に関する技術的補足 -->
+    <!-- Appendix 1: Pooled log-MIDAS の推定詳細と線形頑健性仕様 -->
     <section class="slide" data-slide="A1" data-label="補足 1 / 4">
-      <div class="slide-header">補足 1：Pooled log-HAR の推定・復元に関する技術的補足</div>
-      <div class="slide-body" style="padding-top: 22px;">
-        <div class="block" style="margin: 0 0 18px;">
-          <div class="block-title">説明変数の厳密な定義と原尺度への復元</div>
-          <div class="block-body" style="padding: 14px 20px;">
-            <div class="math-display" style="margin: 0 0 10px; font-size: 21px;">
-              RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup> = (1/5)&sum;<sub><em>k</em>=0</sub><sup>4</sup> RV<sub><em>i</em>,<em>t</em>&minus;<em>k</em></sub>,
-              &emsp;
-              RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup> = (1/22)&sum;<sub><em>k</em>=0</sub><sup>21</sup> RV<sub><em>i</em>,<em>t</em>&minus;<em>k</em></sub>,
-              &emsp;
-              <span class="widehat">RV</span><sub><em>t</em>+1</sub> = exp(<span class="widehat">ln RV</span><sub><em>t</em>+1</sub> + &frac12;<span class="widehat low">&sigma;</span><sub>&#x03B5;</sub><sup>2</sup>)
-            </div>
-            <ul class="beamer-list" style="font-size: 17px; line-height: 1.44; margin: 0;">
-              <li style="margin: 4px 0;">対数予測値をそのまま指数変換すると条件付き幾何平均（対称誤差下で条件付き中央値）となり QLIKE 評価で過小バイアスが生じるため、条件付き正規・等分散近似のもと残差分散推定値 <span class="math-rm"><span class="widehat low">&sigma;</span><sub>&#x03B5;</sub><sup>2</sup></span> で条件付き平均へ補正する。</li>
+      <div class="slide-header">補足 1：Pooled log-MIDAS の推定詳細と線形頑健性仕様</div>
+      <div class="slide-body" style="padding-top: 16px;">
+        <div class="block" style="margin: 0 0 12px;">
+          <div class="block-title">1. 正規化2次指数 Almon MIDAS の推定ルール（Ghysels et al., 2006）</div>
+          <div class="block-body" style="padding: 11px 18px;">
+            <ul class="beamer-list" style="font-size: 16px; line-height: 1.42; margin: 0;">
+              <li style="margin: 4px 0;"><strong>指数 Almon 重みの利点</strong>：<math><msub><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.2em"/><msub><mo>&sum;</mo><mi>k</mi></msub><msub><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mn>1</mn></math> によりラグ減衰形状 <math><msub><mi>&#x1D73D;</mi><mi>h</mi></msub></math> と予測強度 <math><msub><mi>&beta;</mi><mi>h</mi></msub></math> を分離でき、隣接スロットの正負相殺を避けつつ単調減衰を先験的に強制しない（<math><msub><mi>&beta;</mi><mi>h</mi></msub></math> は自由推定、多初期値で NLS の大域収束を確認）。</li>
+              <li style="margin: 4px 0;"><strong>同一訓練行と共通切片</strong>：各予測原点以前に実績判明済みの既上場株「擬似IPO窓」（評価IPO・対照銘柄を除外、同じ <math><mi>h</mi></math> と初日開始スロットに揃える）で共通切片 <math><msub><mi>&alpha;</mi><mi>h</mi></msub></math> を採用し、TSFM 日次校正と全く同一の訓練行で推定する。</li>
+              <li style="margin: 4px 0;"><strong>短縮取引日の扱い</strong>：短縮取引日が履歴窓に入る場合は短縮日用の季節表を用い、翌日が短縮日となる予測原点は主表から分離報告する。</li>
             </ul>
           </div>
         </div>
 
         <div class="block" style="margin: 0;">
-          <div class="block-title">パネル推定上の設計ルール</div>
-          <div class="block-body" style="padding: 14px 20px;">
-            <ul class="beamer-list" style="font-size: 17px; line-height: 1.46; margin: 0;">
-              <li style="margin: 5px 0;"><strong>個別固定効果（<span class="math-rm">&alpha;<sub><em>i</em></sub></span>）を置かない理由</strong>：Bollerslev et al. (2018) は各資産の基準水準を制御しつつ共通の動的係数を統合推定するが、新規上場株には固有水準 <span class="math-rm">&alpha;<sub><em>i</em></sub></span> を推定できないため共通切片 <span class="math-rm">&beta;<sub>0</sub></span> へ簡略化する（成熟株水準への下方バイアスは過去IPOのイベント時間回帰等で別途確認）。</li>
-              <li style="margin: 5px 0;"><strong>リーク防止と縮小モデルの再推定</strong>：予測原点時点で目的変数が観測済みの既上場株のみを用い、履歴長別（日次のみ／日次＋週次／完全3項）に縮小モデルをそれぞれ再推定する（対照銘柄自身は除外）。</li>
-              <li style="margin: 5px 0;"><strong>主基準としての利点</strong>：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）で広く用いられる HAR 型基準との対応関係が明確である。</li>
+          <div class="block-title">2. 線形頑健性仕様：通常2次 Almon OLS</div>
+          <div class="block-body" style="padding: 11px 18px;">
+            <div class="formula-pair" style="margin: 2px 0 8px;">
+              <math display="block" style="font-size: 20.5px;">
+                <mi mathvariant="normal">ln</mi><mspace width="0.14em"/><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>=</mo>
+                <msub><mi>&alpha;</mi><mi>h</mi></msub>
+                <mo>+</mo>
+                <msub><mi>&theta;</mi><mrow><mn>0</mn><mi>h</mi></mrow></msub>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mi>k</mi><mo>&isin;</mo><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></mrow>
+                </munder>
+                <msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo>
+                <mo>+</mo>
+                <msub><mi>&theta;</mi><mrow><mn>1</mn><mi>h</mi></mrow></msub>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mi>k</mi><mo>&isin;</mo><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></mrow>
+                </munder>
+                <msub><mi>u</mi><mi>k</mi></msub><mspace width="0.14em"/><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo>
+                <mo>+</mo>
+                <msub><mi>&theta;</mi><mrow><mn>2</mn><mi>h</mi></mrow></msub>
+                <munder>
+                  <mo>&sum;</mo>
+                  <mrow><mi>k</mi><mo>&isin;</mo><msub><mi>&#x1D4A6;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub></mrow>
+                </munder>
+                <msubsup><mi>u</mi><mi>k</mi><mn>2</mn></msubsup><mspace width="0.14em"/><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo>
+                <mo>+</mo>
+                <msub><mi>&#x03B5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub>
+              </math>
+            </div>
+            <ul class="beamer-list" style="font-size: 16px; line-height: 1.42; margin: 0;">
+              <li style="margin: 3px 0;">非線形最適化を要しない通常の OLS 仕様を頑健性検証として併記し、重み制約（正値・正規化）の有無や入力切替（<math><msubsup><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup></math>・未調整 <math><msub><mi>&#x2113;</mi><mrow><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math>）によって主結果が左右されないことを確認する。</li>
             </ul>
           </div>
         </div>
@@ -1335,47 +1550,85 @@
       </div>
     </section>
 
-    <!-- Appendix 2: QLIKE の最適予測と5分足集約信号の対数校正 -->
+    <!-- Appendix 2: QLIKE の最適予測と対数尺度からの復元・校正 -->
     <section class="slide" data-slide="A2" data-label="補足 2 / 4">
-      <div class="slide-header">補足 2：QLIKE の最適予測と5分足集約信号の対数校正</div>
+      <div class="slide-header">補足 2：QLIKE の最適予測と対数尺度からの復元・校正</div>
       <div class="slide-body" style="padding-top: 16px;">
         <div class="block" style="margin: 0 0 12px;">
-          <div class="block-title">1. QLIKE の最適予測 ＝ 条件付き平均（<span class="math-rm">E<sub><em>t</em></sub>[&middot;]</span> は第 <span class="math-inline">t</span> 営業日時点の条件付き期待値）</div>
+          <div class="block-title">1. QLIKE の最適予測 ＝ 条件付き平均（<math><msub><mi>&#x1D53C;</mi><mi>t</mi></msub><mo stretchy="false">[</mo><mo>&middot;</mo><mo stretchy="false">]</mo></math> は第 <math><mi>t</mi></math> 営業日時点の条件付き期待値）</div>
           <div class="block-body" style="padding: 11px 18px;">
-            <div class="math-display" style="margin: 0 0 8px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap;">
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 17px;">
-                <span style="border-bottom: 1.3px solid var(--ink); padding: 0 3px 1px;">&part;</span>
-                <span style="padding: 1px 3px 0;">&part;<em>f</em></span>
-              </span>
-              <span>E<sub><em>t</em></sub>[RV<sub><em>t</em>+1</sub>/<em>f</em> &minus; ln(RV<sub><em>t</em>+1</sub>/<em>f</em>) &minus; 1] &nbsp;=&nbsp; &minus;</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 17px;">
-                <span style="border-bottom: 1.3px solid var(--ink); padding: 0 3px 1px;">E<sub><em>t</em></sub>[RV<sub><em>t</em>+1</sub>]</span>
-                <span style="padding: 1px 3px 0;"><em>f</em><sup>2</sup></span>
-              </span>
-              <span>+</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 17px;">
-                <span style="border-bottom: 1.3px solid var(--ink); padding: 0 3px 1px;">1</span>
-                <span style="padding: 1px 3px 0;"><em>f</em></span>
-              </span>
-              <span>= 0 &emsp;&rArr;&emsp; <em>f</em><sup>*</sup> = E<sub><em>t</em></sub>[RV<sub><em>t</em>+1</sub>]</span>
+            <div class="formula-pair" style="margin: 0 0 8px;">
+              <math display="block" style="font-size: 20.5px;">
+                <mfrac><mo>&part;</mo><mrow><mo>&part;</mo><mi>f</mi></mrow></mfrac>
+                <mspace width="0.14em"/>
+                <msub><mi>&#x1D53C;</mi><mi>t</mi></msub>
+                <mrow>
+                  <mo>[</mo>
+                  <mfrac><msub><mi mathvariant="normal">RV</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>f</mi></mfrac>
+                  <mo>&minus;</mo>
+                  <mi mathvariant="normal">ln</mi><mspace width="0.12em"/>
+                  <mfrac><msub><mi mathvariant="normal">RV</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>f</mi></mfrac>
+                  <mo>&minus;</mo><mn>1</mn>
+                  <mo>]</mo>
+                </mrow>
+                <mo>=</mo>
+                <mrow>
+                  <mo>&minus;</mo>
+                  <mfrac>
+                    <mrow><msub><mi>&#x1D53C;</mi><mi>t</mi></msub><mo stretchy="false">[</mo><msub><mi mathvariant="normal">RV</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo></mrow>
+                    <msup><mi>f</mi><mn>2</mn></msup>
+                  </mfrac>
+                </mrow>
+                <mo>+</mo>
+                <mfrac><mn>1</mn><mi>f</mi></mfrac>
+                <mo>=</mo><mn>0</mn>
+                <mspace width="1.1em"/><mo>&rArr;</mo><mspace width="1.1em"/>
+                <msup><mi>f</mi><mo>*</mo></msup>
+                <mo>=</mo>
+                <msub><mi>&#x1D53C;</mi><mi>t</mi></msub>
+                <mo stretchy="false">[</mo><msub><mi mathvariant="normal">RV</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo>
+              </math>
             </div>
             <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.4; margin: 0;">
-              <li style="margin: 3px 0;"><span class="math-rm"><em>f</em> = <em>f</em><sup>*</sup></span> における2階微分は <span class="math-rm">1/(<em>f</em><sup>*</sup>)<sup>2</sup> &gt; 0</span> であり、条件付き平均が唯一の最小解となる（Patton, 2011）。</li>
+              <li style="margin: 3px 0;"><math><mi>f</mi><mo>=</mo><msup><mi>f</mi><mo>*</mo></msup></math> における2階微分は <math><mfrac><mn>1</mn><msup><mrow><mo stretchy="false">(</mo><msup><mi>f</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mfrac><mo>&gt;</mo><mn>0</mn></math> であり、条件付き平均が唯一の最小解となる（Patton, 2011）。</li>
             </ul>
           </div>
         </div>
 
         <div class="block" style="margin: 0;">
-          <div class="block-title">2. 対数尺度からの復元と5分足集約信号 <span class="math-rm"><em>S</em><sub><em>t</em>+1</sub></span> の日次校正（<span class="math-rm">ln RV<sub><em>t</em>+1</sub> = &mu;<sub><em>t</em></sub> + &#x03B5;<sub><em>t</em>+1</sub>, E<sub><em>t</em></sub>[&#x03B5;<sub><em>t</em>+1</sub>] = 0</span>）</div>
+          <div class="block-title">2. 両モデル共通の原尺度復元則（<math><mi mathvariant="normal">ln</mi><mspace width="0.12em"/><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msubsup><mi>&mu;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>m</mi></msubsup><mo>+</mo><msubsup><mi>&#x03B5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mo>,</mo><mspace width="0.2em"/><mi>m</mi><mo>&isin;</mo><mo stretchy="false">{</mo><mi>M</mi><mo>,</mo><mi>T</mi><mo stretchy="false">}</mo></math>）</div>
           <div class="block-body" style="padding: 11px 18px;">
-            <div class="math-display" style="margin: 0 0 8px; font-size: 19.2px;">
-              E<sub><em>t</em></sub>[RV<sub><em>t</em>+1</sub>] = <em>e</em><sup>&mu;<sub><em>t</em></sub></sup>&thinsp;E<sub><em>t</em></sub>[<em>e</em><sup>&#x03B5;<sub><em>t</em>+1</sub></sup>] &gt; <em>e</em><sup>&mu;<sub><em>t</em></sub></sup> <span style="font-size: 15px; font-family: inherit;">（Jensen の不等式）</span>,
-              &emsp;
-              &#x03B5;<sub><em>t</em>+1</sub>&thinsp;|&thinsp;&#x2131;<sub><em>t</em></sub> ~ <em>N</em>(0, &sigma;<sup>2</sup>) &rArr; E<sub><em>t</em></sub>[RV<sub><em>t</em>+1</sub>] = exp(&mu;<sub><em>t</em></sub> + &frac12;&sigma;<sup>2</sup>)
+            <div class="formula-pair" style="gap: 1.4em; margin: 2px 0 8px;">
+              <span style="display: inline-flex; align-items: baseline;">
+                <math display="block" style="font-size: 20.5px;">
+                  <msub><mi>&#x1D53C;</mi><mi>t</mi></msub>
+                  <mo stretchy="false">[</mo><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo>
+                  <mo>&gt;</mo>
+                  <msup><mi>e</mi><msubsup><mi>&mu;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>m</mi></msubsup></msup>
+                </math>
+                <span style="font-size: 16px; margin-left: 4px;">（Jensen の不等式）</span>
+              </span>
+              <math display="block" style="font-size: 20.5px;">
+                <msubsup>
+                  <mover accent="true"><mi mathvariant="normal">RV</mi><mo stretchy="true">&#x0302;</mo></mover>
+                  <mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow>
+                  <mi>m</mi>
+                </msubsup>
+                <mo>=</mo>
+                <mi mathvariant="normal">exp</mi>
+                <mrow>
+                  <mo minsize="1.4em">(</mo>
+                  <msubsup><mover accent="true"><mi>&mu;</mi><mo stretchy="false">^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>m</mi></msubsup>
+                  <mo>+</mo>
+                  <mfrac><mn>1</mn><mn>2</mn></mfrac>
+                  <msubsup><mover accent="true"><mi>&sigma;</mi><mo stretchy="false">^</mo></mover><mrow><mi>m</mi><mo>,</mo><mi>h</mi></mrow><mn>2</mn></msubsup>
+                  <mo minsize="1.4em">)</mo>
+                </mrow>
+              </math>
             </div>
-            <ul class="beamer-list" style="font-size: 15.8px; line-height: 1.4; margin: 0;">
-              <li style="margin: 4px 0;"><strong>条件付き正規近似と代替法</strong>：等分散近似のもと予測原点以前の残差分散 <span class="math-rm"><span class="widehat low">&sigma;</span><sup>2</sup></span> で <span class="math-rm">+&frac12;<span class="widehat low">&sigma;</span><sup>2</sup></span> を補正する。非正規時は標本平均 <span class="math-rm">(1/<em>n</em>)&sum;<sub><em>s</em>=1</sub><sup><em>n</em></sup> <em>e</em><sup><span class="widehat low">&#x03B5;</span><sub><em>s</em></sub></sup></span> による Smearing 推定量（Duan, 1983；<span class="math-rm">E<sub><em>t</em></sub>[<em>e</em><sup>&#x03B5;<sub><em>t</em>+1</sub></sup>]</span> が一定との近似）も利用可能。</li>
-              <li style="margin: 4px 0;"><strong>5分足集約信号の線形・分散校正</strong>：逆変換和 <span class="math-rm"><em>S</em><sub><em>t</em>+1</sub> = max{&#x03F5;, &sum;<sub><em>j</em>=1</sub><sup><em>M</em><sub><em>t</em>+1</sub></sup> max(0, <em>e</em><sup><span class="widehat low"><em>q</em></span><sub>0.5</sub>(<em>v&#x0303;</em><sub><em>t</em>+1,<em>j</em></sub>)</sup> &minus; <em>c</em>)}</span> は区間別の条件付き中央値バイアスとレンジ分散・RV間の尺度差を含む。対照銘柄を除く既上場株（同一日数・初日開始時刻に制限、予測原点までに実績判明）で履歴長別に <span class="math-rm">ln RV<sub><em>i</em>,<em>t</em>+1</sub> = <em>a</em> + <em>b</em>&thinsp;ln <em>S</em><sub><em>i</em>,<em>t</em>+1</sub> + <em>u</em><sub><em>i</em>,<em>t</em>+1</sub></span> を最小二乗法（OLS）推定し、尺度差と残差分散 <span class="math-rm"><span class="widehat low">&sigma;</span><sub><em>u</em></sub><sup>2</sup></span> を一括補正する。</li>
+            <ul class="beamer-list" style="font-size: 16px; line-height: 1.42; margin: 0;">
+              <li style="margin: 4px 0;"><strong>条件付き正規・等分散近似と Smearing 代替</strong>：<math><msubsup><mover accent="true"><mi>&mu;</mi><mo stretchy="false">^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>M</mi></msubsup></math> は MIDAS 予測値、<math><msubsup><mover accent="true"><mi>&mu;</mi><mo stretchy="false">^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>h</mi></mrow><mi>T</mi></msubsup><mo>=</mo><msub><mover accent="true"><mi>a</mi><mo stretchy="false">^</mo></mover><mi>h</mi></msub><mo>+</mo><msub><mover accent="true"><mi>b</mi><mo stretchy="false">^</mo></mover><mi>h</mi></msub><mspace width="0.12em"/><mi mathvariant="normal">ln</mi><mspace width="0.12em"/><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> は TSFM 日次校正値。各残差分散 <math><msubsup><mover accent="true"><mi>&sigma;</mi><mo stretchy="false">^</mo></mover><mrow><mi>m</mi><mo>,</mo><mi>h</mi></mrow><mn>2</mn></msubsup></math> を予測原点以前の同一訓練行から推定し、非正規頑健性として Smearing 推定量 <math><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>&sum;</mo><msup><mi>e</mi><msub><mover accent="true"><mi>&#x03B5;</mi><mo stretchy="false">^</mo></mover><mi>s</mi></msub></msup></math>（Duan, 1983；条件付き指数モーメント一定の近似）も確認する。</li>
+              <li style="margin: 4px 0;"><strong>日次校正の役割</strong>：<math><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> はレンジ分散の区間別中央値和である一方、評価対象は収益率2乗和 <math><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> であり尺度・分布が異なる。OLS による線形・分散校正で両モデルの復元条件を統一する。</li>
             </ul>
           </div>
         </div>
@@ -1405,21 +1658,34 @@
         <div class="block" style="margin: 0;">
           <div class="block-title">2. 多次元相対距離による最近傍マッチング（Davies and Kim, 2009）</div>
           <div class="block-body" style="padding: 12px 20px;">
-            <div class="math-display" style="margin: 0 0 10px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 4px;">
-              <span style="margin-right: 4px;"><em>d</em>(<em>i</em>, <em>j</em>) &nbsp;=&nbsp;</span>
-              <span style="font-size: 34px; font-weight: 300; line-height: 1;">(</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 16.5px;">
-                <span style="border-bottom: 1.3px solid var(--ink); padding: 0 4px 1px;">Cap<sub><em>i</em></sub> &minus; Cap<sub><em>j</em></sub></span>
-                <span style="padding: 1px 4px 0;">(Cap<sub><em>i</em></sub> + Cap<sub><em>j</em></sub>)/2</span>
-              </span>
-              <span style="display: inline-flex; align-items: flex-start;"><span style="font-size: 34px; font-weight: 300; line-height: 1;">)</span><span style="font-size: 14px; margin-top: -2px;">2</span></span>
-              <span style="margin: 0 6px;">+</span>
-              <span style="font-size: 34px; font-weight: 300; line-height: 1;">(</span>
-              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 16.5px;">
-                <span style="border-bottom: 1.3px solid var(--ink); padding: 0 4px 1px;">Price<sub><em>i</em></sub> &minus; Price<sub><em>j</em></sub></span>
-                <span style="padding: 1px 4px 0;">(Price<sub><em>i</em></sub> + Price<sub><em>j</em></sub>)/2</span>
-              </span>
-              <span style="display: inline-flex; align-items: flex-start;"><span style="font-size: 34px; font-weight: 300; line-height: 1;">)</span><span style="font-size: 14px; margin-top: -2px;">2</span></span>
+            <div class="formula-pair" style="margin: 2px 0 10px;">
+              <math display="block" style="font-size: 20.5px;">
+                <mi>d</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo>
+                <mo>=</mo>
+                <msup>
+                  <mrow>
+                    <mo>(</mo>
+                    <mfrac>
+                      <mrow><msub><mi mathvariant="normal">Cap</mi><mi>i</mi></msub><mo>&minus;</mo><msub><mi mathvariant="normal">Cap</mi><mi>j</mi></msub></mrow>
+                      <mrow><mo stretchy="false">(</mo><msub><mi mathvariant="normal">Cap</mi><mi>i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">Cap</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow>
+                    </mfrac>
+                    <mo>)</mo>
+                  </mrow>
+                  <mn>2</mn>
+                </msup>
+                <mo>+</mo>
+                <msup>
+                  <mrow>
+                    <mo>(</mo>
+                    <mfrac>
+                      <mrow><msub><mi mathvariant="normal">Price</mi><mi>i</mi></msub><mo>&minus;</mo><msub><mi mathvariant="normal">Price</mi><mi>j</mi></msub></mrow>
+                      <mrow><mo stretchy="false">(</mo><msub><mi mathvariant="normal">Price</mi><mi>i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">Price</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow>
+                    </mfrac>
+                    <mo>)</mo>
+                  </mrow>
+                  <mn>2</mn>
+                </msup>
+              </math>
             </div>
             <ul class="beamer-list" style="font-size: 17px; line-height: 1.44; margin: 0;">
               <li style="margin: 4px 0;">高頻度・市場マイクロストラクチャー実証では、時価総額 <span class="math-rm">Cap</span> と株価水準 <span class="math-rm">Price</span> の正規化距離を最小化する1対1マッチング（非復元）が推奨されている。</li>
@@ -1441,7 +1707,7 @@
       <div class="slide-header">補足 4：発展案（Teller et al., 2026 の類似部分系列転移学習）</div>
       <div class="slide-body" style="padding-top: 22px;">
         <ul class="beamer-list" style="font-size: 19px; line-height: 1.48; margin-bottom: 18px;">
-          <li style="margin: 5px 0;">主基準は既上場株を一括推定する <strong>Pooled log-HAR</strong> としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。</li>
+          <li style="margin: 5px 0;">主基準は5分足 <strong>Pooled log-MIDAS</strong> としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。</li>
         </ul>
 
         <p style="margin: 2px 0 10px; font-weight: 700; font-size: 18.5px;">類似部分系列によるマルチソース転移学習の手順（Teller et al., 2026）</p>
@@ -1463,7 +1729,7 @@
           <div class="flow-arrow" style="padding-top: 48px;">&rarr;</div>
           <div class="flow-step" style="height: 255px;">
             <div class="flow-step-head" style="padding: 9px 6px; font-size: 16px;">4. 統合推定</div>
-            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">抽出した部分系列と新規上場株の履歴を結合し、HAR 等の予測モデルの係数を推定する。</div>
+            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">抽出した部分系列と新規上場株の履歴を結合し、予測モデルの係数を推定する。</div>
           </div>
         </div>
       </div>

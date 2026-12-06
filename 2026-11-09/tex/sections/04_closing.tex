@@ -10,7 +10,7 @@
     \textbf{銘柄リスト} &
       SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。 \\
     \textbf{株価データ} &
-      5分足OHLC株価データを用いる（評価対象RVと5分足レンジ分散を共通データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
+      5分足OHLC株価データを用いる（評価対象の日次RVと共通5分足入力 $v_{t,q}$ を同一データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
     \textbf{対象期間} &
       データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開翌日（2026年9月1日）以降の上場銘柄をリークのない厳密な検証サンプルとし、それ以前の銘柄とは分離して集計する。 \\
     \bottomrule
@@ -23,12 +23,12 @@
     \setlength{\itemsep}{7.5pt}
     \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
       {\small\color{madridSlate} TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。}
-    \item \textbf{5分足入力代理変数と日内周期の扱い}\\
-      {\small\color{madridSlate} 5分足入力として Parkinson レンジ分散と2乗収益率のどちらを主仕様とすべきか。また、日内U字周期の整合には時刻共変量付与と開場前欠損マスクのどちらが望ましいか。}
-    \item \textbf{対照銘柄のマッチング基準と高頻度ベンチマーク}\\
-      {\small\color{madridSlate} 対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。また、日次 HAR に加え日内季節性調整付きの高頻度計量基準も置くべきか。}
-    \item \textbf{変則区間と統計的検定}\\
-      {\small\color{madridSlate} 上場初日の開始遅延（例：51区間）や短縮取引日（$M_{t+1}<78$）の扱い、および断面ペアの相対改善幅の統計的検定として、暦日単位のクラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）をどう適用すべきか。}
+    \item \textbf{既上場株の季節性・校正関係の上場初日への転移性}\\
+      {\small\color{madridSlate} 既上場株から推定した日内季節形状 $\hat{s}_q$ や日次校正関係は、初取引ショックが大きいIPO初日にどこまで有効に機能するか。過去IPOを用いたイベント時間回帰等での補強は必要か。}
+    \item \textbf{共通入力の代理変数と対照銘柄のマッチング基準}\\
+      {\small\color{madridSlate} 共通入力として Parkinson レンジ分散 $v_{t,q}$ と2乗収益率 $r_{t,q}^2$ のどちらを主仕様とすべきか。また、対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。}
+    \item \textbf{変則区間とペア損失差の統計的検定}\\
+      {\small\color{madridSlate} 初日開始スロットの中途約定や短縮取引日の扱い、および断面ペアの損失差 $\Delta_I,\,\Gamma$ に対する暦日クラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）の適用方法は適切か。}
   \end{enumerate}
 \end{frame}
 
@@ -40,11 +40,7 @@
 
   \kyotoref{Ansari, A. F., O. Shchur, J. Küken et al. (2025) ``Chronos-2: From Univariate to Universal Forecasting,'' arXiv:2510.15821. \href{https://arxiv.org/abs/2510.15821}{https://arxiv.org/abs/2510.15821} \mbox{（2026年12月6日閲覧）}}
 
-  \kyotoref{Bollerslev, T., B. Hood, J. Huss and L. H. Pedersen (2018) ``Risk Everywhere: Modeling and Managing Volatility,'' \textit{The Review of Financial Studies}, Vol.~31, No.~7, pp.~2729--2773. \href{https://doi.org/10.1093/rfs/hhy041}{https://doi.org/10.1093/rfs/hhy041}}
-
   \kyotoref{Brini, A. (2026) ``Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks,'' arXiv:2607.05291. \href{https://arxiv.org/abs/2607.05291}{https://arxiv.org/abs/2607.05291} \mbox{（2026年12月6日閲覧）}}
-
-  \kyotoref{Corsi, F. (2009) ``A Simple Approximate Long-Memory Model of Realized Volatility,'' \textit{Journal of Financial Econometrics}, Vol.~7, No.~2, pp.~174--196. \href{https://doi.org/10.1093/jjfinec/nbp001}{https://doi.org/10.1093/jjfinec/nbp001}}
 
   \kyotoref{Davies, R. J. and S. S. Kim (2009) ``Using Matched Samples to Test for Differences in Trade Execution Costs,'' \textit{Journal of Financial Markets}, Vol.~12, No.~2, pp.~173--202. \href{https://doi.org/10.1016/j.finmar.2008.06.001}{https://doi.org/10.1016/j.finmar.2008.06.001}}
 
@@ -53,6 +49,8 @@
   \kyotoref{Duan, N. (1983) ``Smearing Estimate: A Nonparametric Retransformation Method,'' \textit{Journal of the American Statistical Association}, Vol.~78, No.~383, pp.~605--610. \href{https://doi.org/10.1080/01621459.1983.10478017}{https://doi.org/10.1080/01621459.1983.10478017}}
 
   \kyotoref{Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) ``Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,'' \textit{Advances in Neural Information Processing Systems}, Vol.~37 (NeurIPS 2024). \href{https://arxiv.org/abs/2401.03955}{https://arxiv.org/abs/2401.03955} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Ghysels, E., P. Santa-Clara and R. Valkanov (2006) ``Predicting Volatility: Getting the Most Out of Return Data Sampled at Different Frequencies,'' \textit{Journal of Econometrics}, Vol.~131, No.~1--2, pp.~59--95. \href{https://doi.org/10.1016/j.jeconom.2005.01.004}{https://doi.org/10.1016/j.jeconom.2005.01.004}}
 \end{frame}
 
 % Slide 18: 参考文献・データ（2 / 2）

@@ -18,36 +18,39 @@
   \vskip0pt%
 }
 
-% Appendix 1: Pooled log-HAR の推定・復元に関する技術的補足
+% Appendix 1: Pooled log-MIDAS の推定詳細と線形頑健性仕様
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 1：Pooled log-HAR の推定・復元に関する技術的補足}
-  \begin{block}{説明変数の厳密な定義と原尺度への復元}
-    \vspace{1mm}
-    \[
-      \mathrm{RV}_{i,t}^{(w)} = \frac{1}{5}\sum_{k=0}^{4}\mathrm{RV}_{i,t-k}, \qquad
-      \mathrm{RV}_{i,t}^{(m)} = \frac{1}{22}\sum_{k=0}^{21}\mathrm{RV}_{i,t-k}, \qquad
-      \widehat{\mathrm{RV}}_{t+1} = \exp\Bigl(\widehat{\ln\mathrm{RV}}_{t+1} + \tfrac{1}{2}\hat{\sigma}_\varepsilon^2\Bigr)
-    \]
-    \begin{itemize}
+\begin{frame}[noframenumbering]{補足 1：Pooled log-MIDAS の推定詳細と線形頑健性仕様}
+  \begin{block}{1. 正規化2次指数 Almon MIDAS の推定ルール（Ghysels et al., 2006）}
+    \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
-      \item 対数予測値をそのまま指数変換すると条件付き幾何平均（対称誤差下で条件付き中央値）となり QLIKE 評価で過小バイアスが生じるため、条件付き正規・等分散近似のもと残差分散推定値 $\hat{\sigma}_\varepsilon^2$ で条件付き平均へ補正する。
+      \item \textbf{指数 Almon 重みの利点}：$w_{i,h,k}>0,\,\sum_k w_{i,h,k}=1$ によりラグ減衰形状 $\boldsymbol{\theta}_h$ と予測強度 $\beta_h$ を分離でき、隣接スロットの正負相殺を避けつつ単調減衰を先験的に強制しない（$\beta_h$ は自由推定、多初期値で NLS の大域収束を確認）。
+      \item \textbf{同一訓練行と共通切片}：各予測原点以前に実績判明済みの既上場株「擬似IPO窓」（評価IPO・対照銘柄を除外、同じ $h$ と初日開始スロットに揃える）で共通切片 $\alpha_h$ を採用し、TSFM 日次校正と全く同一の訓練行で推定する。
+      \item \textbf{短縮取引日の扱い}：短縮取引日が履歴窓に入る場合は短縮日用の季節表を用い、翌日が短縮日となる予測原点は主表から分離報告する。
     \end{itemize}
   \end{block}
 
-  \vspace{2mm}
-  \begin{block}{パネル推定上の設計ルール}
-    \begin{itemize}
-      \setlength{\itemsep}{2pt}
-      \item \textbf{個別固定効果（$\alpha_i$）を置かない理由}：Bollerslev et al. (2018) は各資産の基準水準を制御しつつ共通の動的係数を統合推定するが、新規上場株には固有水準 $\alpha_i$ を推定できないため共通切片 $\beta_0$ へ簡略化する（成熟株水準への下方バイアスは過去IPOのイベント時間回帰等で別途確認）。
-      \item \textbf{リーク防止と縮小モデルの再推定}：予測原点時点で目的変数が観測済みの既上場株のみを用い、履歴長別（日次のみ／日次＋週次／完全3項）に縮小モデルをそれぞれ再推定する（対照銘柄自身は除外）。
-      \item \textbf{主基準としての利点}：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）で広く用いられる HAR 型基準との対応関係が明確である。
+  \vspace{0.8mm}
+  \begin{block}{2. 線形頑健性仕様：通常2次 Almon OLS}
+    \setlength{\abovedisplayskip}{2.5pt}
+    \setlength{\belowdisplayskip}{2.5pt}
+    \[
+      \ln \mathrm{RV}_{i,h+1}
+      = \alpha_h + \theta_{0h}\sum_{k\in\mathcal{K}_{i,h}} x_{i,h}[k]
+        + \theta_{1h}\sum_{k\in\mathcal{K}_{i,h}} u_k\,x_{i,h}[k]
+        + \theta_{2h}\sum_{k\in\mathcal{K}_{i,h}} u_k^2\,x_{i,h}[k]
+        + \varepsilon_{i,h+1}
+    \]
+    \begin{itemize}\small
+      \setlength{\itemsep}{1.2pt}
+      \item 非線形最適化を要しない通常の OLS 仕様を頑健性検証として併記し、重み制約（正値・正規化）の有無や入力切替（$r_{t,q}^2$・未調整 $\ell_{t,q}$）によって主結果が左右されないことを確認する。
     \end{itemize}
   \end{block}
 \end{frame}
 
-% Appendix 2: QLIKE の最適予測と5分足集約信号の対数校正
+% Appendix 2: QLIKE の最適予測と対数尺度からの復元・日次校正
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と5分足集約信号の対数校正}
+\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と対数尺度からの復元・校正}
   \setlength{\abovedisplayskip}{4pt}
   \setlength{\belowdisplayskip}{4pt}
   \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_t[\cdot]$ は第 $t$ 営業日時点の条件付き期待値）}
@@ -64,19 +67,16 @@
   \end{block}
 
   \vspace{0.8mm}
-  \begin{block}{2. 対数尺度からの復元と5分足集約信号 $S_{t+1}$ の日次校正（$\ln \mathrm{RV}_{t+1} = \mu_t + \varepsilon_{t+1},\;\mathbb{E}_t[\varepsilon_{t+1}]=0$）}
+  \begin{block}{2. 両モデル共通の原尺度復元則（$\ln \mathrm{RV}_{i,h+1} = \mu_{i,h}^m + \varepsilon_{i,h+1}^m,\; m \in \{M, T\}$）}
     \[
-      \mathbb{E}_t[\mathrm{RV}_{t+1}]
-      = e^{\mu_t}\,\mathbb{E}_t\!\left[e^{\varepsilon_{t+1}}\right] > e^{\mu_t}\;\;(\text{Jensen の不等式}),
+      \mathbb{E}_t[\mathrm{RV}_{i,h+1}] > e^{\mu_{i,h}^m}\,\text{（Jensen の不等式）}
       \quad
-      \varepsilon_{t+1}\!\mid\!\mathcal{F}_t \sim \mathcal{N}(0,\,\sigma^2)
-      \;\Longrightarrow\;
-      \mathbb{E}_t[\mathrm{RV}_{t+1}] = \exp\!\Bigl(\mu_t + \tfrac{1}{2}\sigma^2\Bigr)
+      \widehat{\mathrm{RV}}_{i,h+1}^{m} = \exp\Bigl(\hat{\mu}_{i,h}^{m} + \tfrac{1}{2}\hat{\sigma}_{m,h}^2\Bigr)
     \]
     \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{条件付き正規近似と代替法}：等分散近似のもと予測原点以前の残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983；$\mathbb{E}_t[e^{\varepsilon_{t+1}}]$ が一定との近似）も利用可能。
-      \item \textbf{5分足集約信号の線形・分散校正}：逆変換和 $S_{t+1}=\max\{\epsilon,\,\sum_{j=1}^{M_{t+1}}\max(0,\,e^{\hat{q}_{0.5}(\tilde{v}_{t+1,j})}-c)\}$ は区間別の条件付き中央値バイアスとレンジ分散・RV間の尺度差を含む。対照銘柄を除く既上場株（同一日数・初日開始時刻に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\ln S_{i,t+1} + u_{i,t+1}$ を最小二乗法（OLS）推定し、尺度差と残差分散 $\hat{\sigma}_u^2$ を一括補正する。
+      \item \textbf{条件付き正規・等分散近似と Smearing 代替}：$\hat{\mu}_{i,h}^{M}$ は MIDAS 予測値、$\hat{\mu}_{i,h}^{T} = \hat{a}_h + \hat{b}_h \ln S_{i,h+1}$ は TSFM 日次校正値。各残差分散 $\hat{\sigma}_{m,h}^2$ を予測原点以前の同一訓練行から推定し、非正規頑健性として Smearing 推定量 $\frac{1}{n}\sum e^{\hat{\varepsilon}_s}$（Duan, 1983；条件付き指数モーメント一定の近似）も確認する。
+      \item \textbf{日次校正の役割}：$S_{i,h+1}$ はレンジ分散の区間別中央値和である一方、評価対象は収益率2乗和 $\mathrm{RV}_{i,h+1}$ であり尺度・分布が異なる。OLS による線形・分散校正で両モデルの復元条件を統一する。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -113,7 +113,7 @@
 \begin{frame}[noframenumbering]{補足 4：発展案（Teller et al., 2026 の類似部分系列転移学習）}
   \begin{itemize}
     \setlength{\itemsep}{3pt}
-    \item 主基準は既上場株を一括推定する \textbf{Pooled log-HAR} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
+    \item 主基準は5分足 \textbf{Pooled log-MIDAS} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
   \end{itemize}
 
   \vspace{3mm}
@@ -144,7 +144,7 @@
     \node[stepbody] (b3) at ([yshift=-1.3mm]h3.south) {全距離分布の下位 $q$\% に入る類似部分系列のみを抽出する（原論文は 25・50・75\% を比較；本研究では過去の検証期間で選定可）。};
 
     \node[stephead] (h4) at (10.62, 0) {4. 統合推定};
-    \node[stepbody] (b4) at ([yshift=-1.3mm]h4.south) {抽出した部分系列と新規上場株の履歴を結合し、HAR 等の予測モデルの係数を推定する。};
+    \node[stepbody] (b4) at ([yshift=-1.3mm]h4.south) {抽出した部分系列と新規上場株の履歴を結合し、予測モデルの係数を推定する。};
 
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
     \draw[flowarrow] ([xshift=0.8mm]b2.east) -- ([xshift=-0.8mm]b3.west);

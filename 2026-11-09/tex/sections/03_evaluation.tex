@@ -3,7 +3,7 @@
   \begin{block}{QLIKE の定義式}
     \vspace{1mm}
     \[
-      \mathrm{QLIKE}\bigl(\mathrm{RV}_t,\,\widehat{\mathrm{RV}}_t\bigr)
+      \operatorname{QLIKE}\bigl(\mathrm{RV}_t, \widehat{\mathrm{RV}}_t\bigr)
       = \frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t}
         - \ln\frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t} - 1
     \]
@@ -37,11 +37,11 @@
 \end{frame}
 
 % Slide 14: 検証設計と判定基準（2x2テーブル + 改善幅比較）
-\begin{frame}{検証設計と判定基準：対照銘柄との比較}
+\begin{frame}{検証設計と判定基準：対照銘柄とのペア比較}
   \begin{itemize}
     \setlength{\itemsep}{2pt}
-    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、同一の履歴長・初日開始時刻（対照銘柄もIPO開始区間の始値を $P_{1,0}$ として日次RVを再算出）に揃える。
-    \item 表中の TSFM は重み固定の \textbf{5分足直接入力 TimesFM-3}（判定は校正版を主結果、純粋ゼロショットは参考併記）とし、各予測日（\textbf{2・6・23日目}等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。
+    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、\textbf{同日・同一観測窓}（初日の開始時刻スロットも一致させ、中途約定時は両者とも次の完全スロットから開始）に揃える。
+    \item 各履歴長 $h \in \{1, 5, 22\}$ で通常78区間の翌営業日を主表対象とし（短縮取引日は別集計）、4セルすべて評価可能な同一ペアの等ウェイト平均 QLIKE を比較する。
   \end{itemize}
 
   \vspace{0.8mm}
@@ -49,23 +49,23 @@
     \renewcommand{\arraystretch}{1.24}
     \begin{tabular}{@{}lcc@{}}
       \toprule
-      \textbf{予測対象} & \textbf{主基準（日次 Pooled log-HAR）} & \textbf{5分足入力 TSFM（TimesFM-3）} \\
+      \textbf{予測対象（共通5分足入力 $x$）} & \textbf{Pooled log-MIDAS} & \textbf{TimesFM-3（日次校正あり）} \\
       \midrule
       \textbf{新規上場株} & 損失 \cnum{1} & 損失 \cnum{2} \\
-      \textbf{対照銘柄（同一日数に制限）} & 損失 \cnum{3} & 損失 \cnum{4} \\
+      \textbf{対照銘柄（同日・同一観測窓）} & 損失 \cnum{3} & 損失 \cnum{4} \\
       \bottomrule
     \end{tabular}
   \end{center}
 
   \vspace{0.8mm}
-  \begin{block}{判定基準と今後の頑健性検証}
-    {\centering\textbf{相対改善幅 \;=\; (\cnum{1} $-$ \cnum{2}) $-$ (\cnum{3} $-$ \cnum{4})}\par}
+  \begin{block}{判定基準と頑健性検証}
+    {\centering\textbf{IPOでの改善幅} $\Delta_I = \cnum{1} - \cnum{2}$\qquad\textbf{相対改善幅} $\Gamma = (\cnum{1} - \cnum{2}) - (\cnum{3} - \cnum{4})$\par}
     \vspace{0.8mm}
     \begin{itemize}\small
       \setlength{\itemsep}{1.2pt}
-      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、5分足入力 TSFM が日次従来モデルを上回る。
-      \item \textbf{改善幅の群間差}：相対改善幅 $> 0$ なら、改善幅は対照銘柄より大きい（\cnum{1} $-$ \cnum{2} と併せて解釈）。
-      \item \textbf{段階的分解と頑健性検証}：同一ペア・同一校正規則のもと \cnum{1}$-$\cnum{2} をモデル効果（HAR$\to$日次RV入力TSFM）、頻度効果（$\to$5分足 $r_{t,j}^2$ 入力）、レンジ効果（$\to v_{t,j}$ 入力）に分解する。短縮取引日（$M_{t+1}<78$）は主分析と分離報告し、イベント時間回帰等も今後検討する。
+      \item \textbf{新規上場株での優位性}：$\Delta_I > 0$ なら、TSFM が Pooled log-MIDAS を上回る。
+      \item \textbf{改善幅の群間差}：$\Gamma > 0$ なら、改善幅は対照銘柄より大きい（両群悪化でも $\Gamma>0$ になり得るため、必ず $\Delta_I$ と併せて解釈）。
+      \item \textbf{頑健性検証}：両列の入力を同時に $r_{t,q}^2$ や未調整 $\ell_{t,q}$ へ切替えた比較、通常2次 Almon 最小二乗法（Ordinary Least Squares, OLS；補足1）、および日次校正なし TSFM を併記し、各 $h$ のペア数と暦日クラスタリングによる区間推定を報告する。
     \end{itemize}
   \end{block}
 \end{frame}
