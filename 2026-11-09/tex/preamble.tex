@@ -2,11 +2,13 @@
 % Classic LaTeX Beamer theme: Madrid
 % ------------------------------------------------------------
 \usetheme{Madrid}
+\usefonttheme{professionalfonts}
 \setbeamertemplate{navigation symbols}{}
 
 % ------------------------------------------------------------
 % Japanese typography (LuaLaTeX + HaranoAji Gothic)
 % ------------------------------------------------------------
+\PassOptionsToPackage{no-math}{fontspec}
 \usepackage{luatexja}
 \usepackage{luatexja-fontspec}
 \usepackage{amsmath,amssymb}
@@ -68,7 +70,7 @@
 % Clean hanging-indent bibliography entry
 \newcommand{\kyotoref}[1]{%
   \par\noindent\hangindent=1.5em\hangafter=1
-  #1\par\vspace*{0.65mm}%
+  #1\par\vspace*{1.4mm}%
 }
 
 % Vector circled numbers for Table & Formula on Slide 14

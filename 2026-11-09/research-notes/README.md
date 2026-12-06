@@ -1,6 +1,8 @@
 # 波动率与风险预测模型笔记
 
-给小组后面写方法部分、做实证时查公式用。每个文件写三件事：模型的式子、怎么估计和预测、放到"IPO 上市 5 天 → 预测第 6 天"这个设定里能不能用、要怎么改。
+给小组后面写方法部分、做实证时查公式用。每个文件写三件事：模型的式子、怎么估计和预测、放到"新股只有几天历史时预测下一天"这个设定里能不能用、要怎么改。
+
+幻灯片（`tex/sections/`）的设定是：在上市后的多个时点逐日预测下一天，代表时点为**第 2、6、23 天**（历史分别为 1、5、22 天），主基准是用成熟股票合并估计的 Pooled log-HAR（09），对照股票也截取成同样天数。笔记里的例子大多用"上市 5 天 → 预测第 6 天"。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -12,6 +14,7 @@
 | [`06-foundation-models.md`](06-foundation-models.md) | 时间序列基础模型（TSFM）的用法、校准、组合，以及文件夹里几篇论文的结论。 |
 | [`07-var-es.md`](07-var-es.md) | VaR / ES 的各种做法和回测：HS、FHS、GARCH-t、HAR 型、CAViaR、TSFM 分位数；Kupiec、Christoffersen、DQ、tick 损失、FZ0 损失。 |
 | [`08-evaluation.md`](08-evaluation.md) | 预测评价：稳健损失函数（MSE、QLIKE 及 Patton 族）、Mincer-Zarnowitz、DM 检验、MCS，在 IPO 截面上怎么汇总，以及 2×2 设计中"相对改善幅度"的显著性检验。 |
+| [`09-pooled-log-har.md`](09-pooled-log-har.md) | 幻灯片主基准 Pooled log-HAR 的具体估计步骤、为什么要按历史长度重新估计、上市日期不同的新股怎么处理、成熟股票截距的隐患，以及按事件时间合并过去新股的替代做法。 |
 
 ## 记号
 
@@ -37,6 +40,6 @@
 
 ## 来源与可信度
 
-- 标 📁 的论文列在 [`reference/paper-index.md`](../../reference/paper-index.md) 里，有原站链接；PDF 只在本地的 `reference/papers/`，不进 git。下面几处是对照原文核对过的：Corsi（2009）的 HAR 原文写在标准差尺度上；Bollerslev（1986）的实证例子用的是季度通胀；Teller 等人（2025）的迁移学习步骤；Zeri（2026）的 VaR 结果；以及各篇基础模型论文的结论。
+- 标 📁 的论文列在 [`reference/paper-index.md`](../../reference/paper-index.md) 里，有原站链接；PDF 只在本地的 `reference/papers/`，不进 git。下面几处是对照原文核对过的：Corsi（2009）的 HAR 原文写在标准差尺度上；Bollerslev（1986）的实证例子用的是季度通胀；Teller 等人（2026；核对的是 arXiv 预印本 v1）的迁移学习步骤；Zeri（2026）的 VaR 结果；以及各篇基础模型论文的结论。
 - 其余公式按教科书和原论文的标准写法整理，没有逐条对照原文。正式写进论文前，请对照原文再核一遍，尤其是常数项和标准化系数。
 - 全部参考文献集中列在 [`08-evaluation.md`](08-evaluation.md) 末尾。只写了姓、没写名字缩写的作者，是因为我不确定其全名，引用前请补全。

@@ -111,13 +111,13 @@ $$
 
 ### 为什么不能直接套用标准的 DM 检验
 
-DM 检验（第 4 节）是给**一条时间序列**设计的：同一资产在很多天上的损失差求平均，再用 Newey–West 处理序列相关。这里每只 IPO 只在"第 6 天"贡献一个 $d_i$，是**截面数据**。要检验的是截面均值 $\bar d = \frac{1}{n}\sum_i d_i$ 是否大于 0，可以叫"DM 型检验"，但标准误不能照搬 Newey–West。
+DM 检验（第 4 节）是给**一条时间序列**设计的：同一资产在很多天上的损失差求平均，再用 Newey–West 处理序列相关。这里每只 IPO 在一个评价时点（例如第 6 天）只贡献一个 $d_i$，是**截面数据**。要检验的是截面均值 $\bar d = \frac{1}{n}\sum_i d_i$ 是否大于 0，可以叫"DM 型检验"，但标准误不能照搬 Newey–West。
 
 ### 要处理的四个问题
 
 **(1) 截面相关：按日历时期聚类**
 
-同一周、同一个月上市的 IPO，第 6 天受相同的市场冲击，$d_i$ 相关；同一只对照股票配给多只 IPO 时也会相关。用按日历时期（例如月）聚类的标准误：
+同一周、同一个月上市的 IPO，第 6 天受相同的市场冲击，$d_i$ 相关；同一只对照股票配给多只 IPO 时也会相关（幻灯片补足 3 的 Davies & Kim 式 1 对 1 非复元匹配可以避免这一点，但 1 对 $K$ 的稳健性检验里仍可能出现）。用按日历时期（例如月）聚类的标准误：
 
 $$
 t = \frac{\bar d}{\widehat{\mathrm{SE}}_{\text{cl}}}, \qquad
@@ -147,9 +147,9 @@ TimesFM-3 发布（2026-08-31）之后的 IPO 只有十几到二十几只，检�
 
 **(4) 多重比较：事先指定主检验**
 
-同时看多个上市天数（K = 1、5、10、22）、多个模型、多个损失函数，碰巧显著的概率会上升。
+同时看多个时点（幻灯片为第 2、6、23 天等，即历史 1、5、22 天）、多个模型、多个损失函数，碰巧显著的概率会上升。
 
-- 事先指定**一个主检验**（例如"5 天 → 第 6 天、QLIKE、截面回归的 log-HAR 对 TimesFM-3、发布日后子样本"），其余作为探索性结果报告；
+- 事先指定**一个主检验**（例如"5 天 → 第 6 天、QLIKE、成熟股票 Pooled log-HAR 对 TimesFM-3、发布日后子样本"），其余作为探索性结果报告；
 - 或者用 Holm 法（控制总体错误率）、Benjamini–Hochberg 法（控制错误发现率）调整 p 值。
 
 ### 扩展：每只 IPO 有多个预测日时
@@ -188,6 +188,7 @@ TimesFM-3 发布（2026-08-31）之后的 IPO 只有十几到二十几只，检�
 - Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate. *Journal of the Royal Statistical Society: Series B*, 57.
 - 📁 Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics*, 31.
 - Bollerslev, T., & Wooldridge, J. M. (1992). Quasi-maximum likelihood estimation and inference in dynamic models with time-varying covariances. *Econometric Reviews*, 11.
+- Bollerslev, T., Hood, B., Huss, J., & Pedersen, L. H. (2018). Risk everywhere: Modeling and managing volatility. *Review of Financial Studies*, 31(7), 2729–2773.
 - Bollerslev, T., Patton, A. J., & Quaedvlieg, R. (2016). Exploiting the errors: A simple approach for improved volatility forecasting. *Journal of Econometrics*, 192.
 - Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2011). Robust inference with multiway clustering. *Journal of Business & Economic Statistics*, 29.
 - 📁 Brini (2026). Forecasting realized volatility with time series foundation models. arXiv:2607.05291v2.
@@ -226,6 +227,6 @@ TimesFM-3 发布（2026-08-31）之后的 IPO 只有十几到二十几只，检�
 - 📁 Rahimikia, Ni & Wang (2026). Re(Visiting) time series foundation models in finance. arXiv:2511.18578v2.
 - Rogers, L. C. G., & Satchell, S. E. (1991). Estimating variance from high, low and closing prices. *Annals of Applied Probability*, 1.
 - Shephard, N., & Sheppard, K. (2010). Realising the future: Forecasting with high-frequency-based volatility (HEAVY) models. *Journal of Applied Econometrics*, 25.
-- 📁 Teller, A., Pigorsch, U., & Pigorsch, C. (2025). Realized volatility forecasting for new issues and spin-offs using multi-source transfer learning. arXiv:2503.12648v1.
+- 📁 Teller, A., Pigorsch, U., & Pigorsch, C. (2026). Realized volatility forecasting for new issues and spin-offs using multi-source transfer learning. *International Journal of Forecasting*, 42(3), 1069–1103.（期刊信息照幻灯片和 `tex/references.bib`；笔记内容对照的是作者预印本 arXiv:2503.12648v1）
 - 📁 Zeri, T. (2026a). Time series foundation models for commodity futures: Prices, risk and volatility. 作者网站研究报告。
 - 📁 Zeri, T. (2026b). Time series foundation models and the realized volatility of Bitcoin and Ether. 作者网站研究报告。

@@ -4,7 +4,7 @@
 
 | 文件 / 目录 | 用途 |
 | --- | --- |
-| [`slides.pdf`](slides.pdf) | 最终发表用 PDF（本编 17 页 + 补足 2 页，LuaLaTeX 编译）。 |
+| [`slides.pdf`](slides.pdf) | 最终发表用 PDF（本编 18 页 + 补足 4 页，LuaLaTeX 编译）。 |
 | [`slides.html`](slides.html) | 同步离线 HTML 幻灯片（支持方向键、`G` 总览、`F` 全屏）。 |
 | [`tex/`](tex/) | `slides.tex` 主入口、`preamble.tex` 导言区、`sections/` 分章源码与 `references.bib` 参考文献库。 |
 | [`python/`](python/) | 绘图脚本：`plot_rv_ant.py`（Anthropic 5 分钟实数据 RV 图）与 `plot_qlike.py`（QLIKE 损失曲线）。 |

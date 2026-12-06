@@ -13,7 +13,7 @@
   \end{beamercolorbox}%
   \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
     \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
-    補足 \arabic{appframe} / 2\hspace*{2ex}
+    補足 \arabic{appframe} / 4\hspace*{2ex}
   \end{beamercolorbox}}%
   \vskip0pt%
 }
@@ -45,9 +45,70 @@
   \end{block}
 \end{frame}
 
-% Appendix 2: 発展案（Teller et al., 2026 の類似部分系列転移学習）
+% Appendix 2: QLIKE の最適予測と対数変換バイアス補正の導出
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 2：発展案（Teller et al., 2026 の類似部分系列転移学習）}
+\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と対数変換バイアス補正の導出}
+  \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_t[\cdot]$ は第 $t$ 営業日時点の条件付き期待値）}
+    \[
+      \frac{\partial}{\partial f}\,\mathbb{E}_t\!\left[\frac{\mathrm{RV}_{t+1}}{f} - \ln\frac{\mathrm{RV}_{t+1}}{f} - 1\right]
+      = -\frac{\mathbb{E}_t[\mathrm{RV}_{t+1}]}{f^2} + \frac{1}{f} = 0
+      \quad\Longrightarrow\quad
+      f^* = \mathbb{E}_t[\mathrm{RV}_{t+1}]
+    \]
+    \begin{itemize}
+      \setlength{\itemsep}{1pt}
+      \item $f = f^*$ における2階微分は $\frac{1}{(f^*)^2} > 0$ であり、条件付き平均が唯一の最小解となる（Patton, 2011）。
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.8mm}
+  \begin{block}{2. 対数尺度からの復元とバイアス補正（$\ln \mathrm{RV}_{t+1} = \mu_t + \varepsilon_{t+1},\;\mathbb{E}_t[\varepsilon_{t+1}]=0$）}
+    \[
+      \mathbb{E}_t[\mathrm{RV}_{t+1}]
+      = e^{\mu_t}\,\mathbb{E}_t\!\left[e^{\varepsilon_{t+1}}\right] > e^{\mu_t}\;\;(\text{Jensen の不等式}),
+      \qquad
+      \varepsilon_{t+1} \sim \mathcal{N}(0,\,\sigma^2)
+      \;\Longrightarrow\;
+      \mathbb{E}_t[\mathrm{RV}_{t+1}] = \exp\!\Bigl(\mu_t + \tfrac{1}{2}\sigma^2\Bigr)
+    \]
+    \begin{itemize}
+      \setlength{\itemsep}{1.5pt}
+      \item \textbf{正規誤差近似と代替法}：残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983）も利用可能。
+      \item \textbf{TSFM の中央値出力と線形校正}：$\exp\bigl(\hat{q}_{0.5}(\ln\mathrm{RV}_{t+1})\bigr) = \hat{q}_{0.5}(\mathrm{RV}_{t+1})$ は条件付き中央値であり、右偏分布では条件付き平均を下回る。予測日以前の既上場株で $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5}(\ln\mathrm{RV}_{i,t+1}) + u_{i,t+1}$ を OLS 推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% Appendix 3: 対照銘柄のマッチング手法
+\stepcounter{appframe}
+\begin{frame}[noframenumbering]{補足 3：対照銘柄のマッチング手法}
+  \begin{block}{1. 同業種＋時価総額による最近傍マッチング（Ritter, 1991）}
+    \begin{itemize}
+      \setlength{\itemsep}{2pt}
+      \item 上場から一定期間（例：3〜5年以上）を経た同業種（SIC／GICS）の既上場株から、時価総額が最も近い1銘柄を選定する（IPO 実証研究の標準手法）。
+      \item 頑健性検証では上位 $K$ 銘柄の平均（1対 $K$ マッチング）も併用し、単一対照銘柄による偶然のノイズを抑える。
+    \end{itemize}
+  \end{block}
+
+  \vspace{1.5mm}
+  \begin{block}{2. 多次元相対距離による最近傍マッチング（Davies and Kim, 2009）}
+    \vspace{0.5mm}
+    \[
+      d(i, j)
+      = \left(\frac{\mathrm{Cap}_i - \mathrm{Cap}_j}{(\mathrm{Cap}_i + \mathrm{Cap}_j)/2}\right)^2
+      + \left(\frac{\mathrm{Price}_i - \mathrm{Price}_j}{(\mathrm{Price}_i + \mathrm{Price}_j)/2}\right)^2
+    \]
+    \begin{itemize}
+      \setlength{\itemsep}{2pt}
+      \item 高頻度・市場マイクロストラクチャー実証では、時価総額 $\mathrm{Cap}$ と株価水準 $\mathrm{Price}$ の正規化距離を最小化する1対1マッチング（非復元）が推奨されている。
+      \item \textbf{先読みバイアスの回避}：マッチングには上場時点で観測可能な情報（業種・取引所・時価総額・初値水準等）のみを用い、上場後の出来高やボラティリティは使用しない。
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% Appendix 4: 発展案（Teller et al., 2026 の類似部分系列転移学習）
+\stepcounter{appframe}
+\begin{frame}[noframenumbering]{補足 4：発展案（Teller et al., 2026 の類似部分系列転移学習）}
   \begin{itemize}
     \setlength{\itemsep}{3pt}
     \item 主基準は既上場株を一括推定する \textbf{Pooled log-HAR} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
