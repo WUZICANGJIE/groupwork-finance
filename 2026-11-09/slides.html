@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新規上場株のボラティリティ予測｜研究計画</title>
+<style>
+  :root {
+    --madrid-dark: #191959;
+    --madrid-blue: #262686;
+    --madrid-mid: #3333B3;
+    --madrid-light: #E9E9F7;
+    --madrid-pale: #F2F2FA;
+    --madrid-alert-head: #B31B1B;
+    --madrid-alert-body: #FBF0F0;
+    --madrid-bar: #6676C4;
+    --slate: #4A5568;
+    --ink: #111111;
+    --page-bg: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #1C2026;
+    font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .deck-viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 18px 54px;
+  }
+
+  .slide-stage {
+    position: relative;
+    flex: 0 0 auto;
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    background: var(--page-bg);
+    overflow: hidden;
+  }
+
+  section.slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--page-bg);
+    width: 1280px;
+    height: 720px;
+  }
+
+  section.slide.active {
+    display: flex;
+  }
+
+  /* Madrid Title Slide */
+  section.slide.title-slide {
+    justify-content: center;
+    align-items: center;
+    padding: 0 76px;
+    text-align: center;
+  }
+
+  .madrid-title-box {
+    width: 100%;
+    background: var(--madrid-mid);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 28px 36px 26px;
+    box-shadow: 4px 5px 10px rgba(0, 0, 0, 0.28);
+    margin-bottom: 44px;
+  }
+
+  .madrid-title-box h1 {
+    margin: 0 0 14px;
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .madrid-title-box .subtitle {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.5;
+    opacity: 0.96;
+  }
+
+  .title-slide .meta-author {
+    font-size: 23px;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+
+  .title-slide .meta-inst {
+    font-size: 18px;
+    margin: 0 0 24px;
+    color: var(--slate);
+  }
+
+  .title-slide .meta-date {
+    font-size: 20px;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  /* Madrid Content Header */
+  .slide-header {
+    background: var(--madrid-blue);
+    color: #FFFFFF;
+    padding: 16px 46px 15px;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.22;
+    flex: 0 0 auto;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  }
+
+  .slide-body {
+    flex: 1 1 auto;
+    padding: 34px 62px 14px;
+    display: flex;
+    flex-direction: column;
+    font-size: 21px;
+    line-height: 1.55;
+  }
+
+  .slide-source-row {
+    flex: 0 0 auto;
+    padding: 0 58px 10px;
+    min-height: 26px;
+  }
+
+  .slide-source {
+    font-size: 16px;
+    color: var(--slate);
+    line-height: 1.35;
+  }
+
+  /* Madrid 3-column infolines footline */
+  .madrid-footline {
+    flex: 0 0 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 15px;
+    line-height: 32px;
+    color: #FFFFFF;
+  }
+
+  .madrid-footline .f-left {
+    background: var(--madrid-dark);
+    text-align: center;
+    padding: 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .madrid-footline .f-mid {
+    background: var(--madrid-blue);
+    text-align: center;
+    padding: 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .madrid-footline .f-right {
+    background: var(--madrid-mid);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 18px 0 36px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lists */
+  ul.beamer-list {
+    margin: 4px 0;
+    padding-left: 1.25em;
+  }
+
+  ul.beamer-list li {
+    margin: 12px 0;
+  }
+
+  ul.beamer-list li::marker {
+    color: var(--madrid-mid);
+  }
+
+  ol.beamer-enum {
+    margin: 8px 0;
+    padding-left: 1.4em;
+  }
+
+  ol.beamer-enum li {
+    margin: 13px 0;
+  }
+
+  ol.beamer-enum li::marker {
+    color: var(--madrid-blue);
+    font-weight: 700;
+  }
+
+  .sub-note {
+    font-size: 18px;
+    color: var(--slate);
+  }
+
+  /* Madrid rounded shadowed blocks */
+  .block, .alert-block {
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 12px 0;
+    box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.16);
+  }
+
+  .block-title {
+    background: var(--madrid-blue);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 19.5px;
+    padding: 7px 16px;
+  }
+
+  .block-body {
+    background: var(--madrid-pale);
+    padding: 13px 18px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  .alert-block .block-title {
+    background: var(--madrid-alert-head);
+    color: #FFFFFF;
+  }
+
+  .alert-block .block-body {
+    background: var(--madrid-alert-body);
+  }
+
+  .center-text {
+    text-align: center;
+  }
+
+  /* Two-column layouts */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .two-col-6 {
+    display: grid;
+    grid-template-columns: 0.78fr 1.15fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .two-col .block {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .two-col .block-body {
+    flex: 1 1 auto;
+    font-size: 18.5px;
+  }
+
+  .two-col .block-body ul.beamer-list li {
+    margin: 9px 0;
+  }
+
+  /* 4-step workflow roadmap (Slide 7) */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr;
+    align-items: center;
+    margin: 18px 0 34px;
+  }
+
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    height: 270px;
+  }
+
+  .flow-step-head {
+    background: var(--madrid-blue);
+    color: #FFFFFF;
+    border-radius: 7px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  .flow-step-body {
+    flex: 1 1 auto;
+    background: var(--madrid-pale);
+    border: 1.5px solid var(--madrid-bar);
+    border-radius: 7px;
+    padding: 16px 14px;
+    font-size: 17.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .flow-arrow {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--madrid-blue);
+    padding-top: 60px;
+  }
+
+  /* Booktabs academic tables */
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2.2px solid var(--ink);
+    border-bottom: 2.2px solid var(--ink);
+    margin: 4px 0 10px;
+    font-size: 19.5px;
+    line-height: 1.48;
+  }
+
+  table.booktabs th {
+    text-align: left;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-bottom: 1.2px solid var(--ink);
+  }
+
+  table.booktabs td {
+    padding: 11px 14px;
+    vertical-align: top;
+  }
+
+  table.booktabs.compact {
+    width: 78%;
+    margin: 12px auto;
+  }
+
+  table.booktabs.compact th:not(:first-child),
+  table.booktabs.compact td:not(:first-child) {
+    text-align: center;
+  }
+
+  /* Circled numbers */
+  .cnum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.28em;
+    height: 1.28em;
+    border-radius: 50%;
+    border: 1.8px solid var(--madrid-blue);
+    color: var(--madrid-blue);
+    font-size: 0.8em;
+    font-weight: 700;
+    vertical-align: 0.06em;
+    margin: 0 2px;
+  }
+
+  .cnum.lg {
+    width: 1.32em;
+    height: 1.32em;
+    border-width: 2px;
+    font-size: 0.86em;
+  }
+
+  .math-display {
+    text-align: center;
+    font-family: "Times New Roman", "Cambria Math", "STIX Two Math", serif;
+    font-size: 28px;
+    margin: 14px 0 16px;
+    color: var(--ink);
+  }
+
+  .math-inline {
+    font-family: "Times New Roman", "Cambria Math", "STIX Two Math", serif;
+    font-style: italic;
+  }
+
+  .diff-lines {
+    margin: 6px auto 12px;
+    border-collapse: collapse;
+    font-size: 20px;
+  }
+
+  .diff-lines td {
+    padding: 6px 14px;
+  }
+
+  /* References slide (Kyoto University norm) */
+  .refs-list {
+    font-size: 15.8px;
+    line-height: 1.46;
+  }
+
+  .refs-list p {
+    margin: 0 0 11px;
+    padding-left: 2em;
+    text-indent: -2em;
+  }
+
+  .refs-list a {
+    color: var(--madrid-blue);
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+
+  .refs-list a:hover {
+    text-decoration: underline;
+  }
+
+  /* Navigation HUD */
+  .hud {
+    position: fixed;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(20, 24, 31, 0.86);
+    color: #E2E8F0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    user-select: none;
+  }
+
+  .hud button {
+    background: transparent;
+    color: #E2E8F0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .hud button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hud .counter {
+    min-width: 56px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Overview grid mode (press G) */
+  body.overview {
+    overflow-y: auto;
+    background: #1C2026;
+  }
+
+  body.overview .deck-viewport {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+    padding: 24px 24px 72px;
+    align-items: start;
+  }
+
+  body.overview .slide-stage {
+    width: auto;
+    height: auto;
+    transform: none !important;
+    box-shadow: none;
+    background: transparent;
+    display: contents;
+  }
+
+  body.overview section.slide {
+    position: relative;
+    display: flex !important;
+    width: 1280px;
+    height: 720px;
+    transform-origin: top left;
+    cursor: pointer;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .overview-cell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    outline: 2px solid transparent;
+  }
+
+  .overview-cell.current {
+    outline-color: var(--madrid-mid);
+  }
+
+  @media print {
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+    html, body {
+      background: #fff;
+      overflow: visible;
+      height: auto;
+    }
+    .hud { display: none !important; }
+    .deck-viewport {
+      position: static;
+      display: block;
+      padding: 0;
+    }
+    .slide-stage {
+      width: 1280px;
+      height: auto;
+      transform: none !important;
+      box-shadow: none;
+    }
+    section.slide {
+      position: relative;
+      display: flex !important;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck-viewport" id="viewport">
+  <div class="slide-stage" id="stage">
+
+    <!-- Slide 1: Title -->
+    <section class="slide title-slide active" data-slide="1">
+      <div class="madrid-title-box">
+        <h1>新規上場株のボラティリティ予測</h1>
+        <p class="subtitle">
+          価格履歴が数日分しかない状況における<br>
+          従来モデルと時系列基盤モデルの予測精度比較
+        </p>
+      </div>
+      <p class="meta-author">研究計画</p>
+      <p class="meta-inst">グループワーク</p>
+      <p class="meta-date">2026年12月9日</p>
+    </section>
+
+    <!-- Slide 2: 問題意識 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">問題意識：価格履歴が数日分しかない</div>
+      <div class="slide-body">
+        <ul class="beamer-list" style="margin-top: 18px;">
+          <li>新規上場株には、上場直後の数日分の価格データしか存在しない。</li>
+          <li>一方で、投資家は損失リスクの見積もりや売買判断のため、翌日の価格変動の大きさを把握する必要がある。</li>
+          <li>従来の統計モデルは長期の過去データを用いてパラメータを推定するため、数日分の履歴では推定が不安定になりやすい。</li>
+        </ul>
+
+        <div class="block" style="margin-top: 42px;">
+          <div class="block-title">研究の問い</div>
+          <div class="block-body center-text">
+            <strong>価格履歴が数日分しかない状況で、有効に機能する予測手法はどれか</strong>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>2 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 3: 比較する2つの手法 -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">比較する2つの手法</div>
+      <div class="slide-body">
+        <div class="two-col" style="margin-top: 4px;">
+          <div class="block">
+            <div class="block-title">従来モデル</div>
+            <div class="block-body">
+              <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">例：Heterogeneous Autoregressive（HAR）モデル<br>（Corsi, 2009）</div>
+              <ul class="beamer-list">
+                <li>前日・過去1週間などのラグ構造をあらかじめ指定する</li>
+                <li>各項のパラメータは、他の既上場銘柄の過去データから推定する</li>
+                <li>推定したモデルに新規上場株の数日分のデータを入力して予測する</li>
+              </ul>
+            </div>
+          </div>
+          <div class="block">
+            <div class="block-title">時系列基盤モデル</div>
+            <div class="block-body">
+              <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">Time Series Foundation Model（TSFM）<br>例：TimesFM-3（Jain and Sen, 2026）</div>
+              <ul class="beamer-list">
+                <li>大規模な時系列データで事前学習されている</li>
+                <li>追加学習を行わずに予測できる（ゼロショット予測）</li>
+                <li>数日分のデータをそのまま入力し、翌日の値を予測する</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <p class="center-text" style="margin-top: 32px; font-size: 21.5px;">
+          <strong>両手法に同一日数の価格履歴のみを与えて予測精度を比較する</strong>
+        </p>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>3 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 先行研究 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header">先行研究</div>
+      <div class="slide-body">
+        <table class="booktabs" style="font-size: 17px; line-height: 1.42;">
+          <thead>
+            <tr>
+              <th style="width: 17%;">分類</th>
+              <th style="width: 20%;">研究</th>
+              <th>主な内容・知見</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>新規上場・<br>短期データ</td>
+              <td>Teller et al. (2026)</td>
+              <td>他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足実現分散（Realized Variance, RV）を上場初日から予測（上場5・22日目に週次・月次項を追加）。</td>
+            </tr>
+            <tr>
+              <td>TSFM比較<br>（長期データ）</td>
+              <td>Brini (2026)</td>
+              <td>株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。全体では従来モデルを上回らず、Tiny Time Mixers（TTM）のみ平均 Quasi-Likelihood（QLIKE）がlog-HARをわずかに下回る。</td>
+            </tr>
+            <tr>
+              <td>TSFM比較<br>（長期データ）</td>
+              <td>Zeri (2026)</td>
+              <td>商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独ではlog-HARに及ばないが、両予測の等ウェイト平均はlog-HAR単独をわずかに上回る。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="block" style="margin-top: 14px;">
+          <div class="block-title">先行研究の整理</div>
+          <div class="block-body" style="font-size: 19.5px;">
+            新規上場株の短期データ予測（Teller et al., 2026）と、TSFMによるボラティリティ予測（Brini, 2026；Zeri, 2026）は、これまで別個に検証されてきた。
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>4 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 5: 先行研究の限界と本研究の切り口 -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header">先行研究の限界と本研究の切り口</div>
+      <div class="slide-body">
+        <table class="booktabs" style="font-size: 18px;">
+          <thead>
+            <tr>
+              <th style="width: 41%;">観点</th>
+              <th style="text-align: center; width: 21%;">Teller et al. (2026)</th>
+              <th style="text-align: center; width: 25%;">Brini / Zeri (2026)</th>
+              <th style="text-align: center; width: 13%; color: var(--madrid-blue);">本研究</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>数日分の短期データ</td>
+              <td style="text-align: center;">○</td>
+              <td style="text-align: center;">×（長期データ）</td>
+              <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
+            </tr>
+            <tr>
+              <td>ゼロショットTSFMの評価</td>
+              <td style="text-align: center;">×</td>
+              <td style="text-align: center;">○</td>
+              <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
+            </tr>
+            <tr>
+              <td>対照銘柄を同日数に切り揃えて評価</td>
+              <td style="text-align: center;">×</td>
+              <td style="text-align: center;">—</td>
+              <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
+            </tr>
+            <tr>
+              <td>モデル公開後の上場銘柄によるリーク回避</td>
+              <td style="text-align: center;">—</td>
+              <td style="text-align: center;">一部のみ</td>
+              <td style="text-align: center; color: var(--madrid-blue);"><strong>○</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="alert-block" style="margin-top: 14px;">
+          <div class="block-title">本研究が埋める2つの空白</div>
+          <div class="block-body" style="font-size: 19px;">
+            <ol class="beamer-enum" style="margin: 2px 0;">
+              <li style="margin: 6px 0;"><strong>短期データ×TSFMの直接比較</strong>：他銘柄から推定する従来モデルとゼロショットTSFMを、<strong>履歴が数日分しかない新規上場株</strong>で直接比較する。</li>
+              <li style="margin: 6px 0;"><strong>対照銘柄を用いた要因分離</strong>：既上場の対照銘柄も<strong>同じ日数分に制限して評価対象に含め</strong>、「データ期間の短さによる影響」と「新規上場株特有の要因」を分離する。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row">
+        <div class="slide-source">出典：Teller, Pigorsch and Pigorsch (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。</div>
+      </div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>5 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 6: 研究課題 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header">研究課題</div>
+      <div class="slide-body" style="justify-content: center;">
+        <div class="block">
+          <div class="block-title">課題 1</div>
+          <div class="block-body">
+            <strong>新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測誤差が小さいか。</strong>
+          </div>
+        </div>
+
+        <div class="block" style="margin-top: 22px;">
+          <div class="block-title">課題 2</div>
+          <div class="block-body">
+            <strong>TSFMへの切り替えによる予測誤差の改善幅は、既上場株よりも新規上場株のほうが大きいか。</strong>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>6 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 7: 分析の全体像（検証の流れ） -->
+    <section class="slide" data-slide="7">
+      <div class="slide-header">分析の全体像：検証の流れ</div>
+      <div class="slide-body" style="justify-content: center;">
+        <div class="flow-grid" style="margin: 0;">
+          <div class="flow-step">
+            <div class="flow-step-head">STEP 1<br>データ整備・RV算出</div>
+            <div class="flow-step-body">米国の新規上場株と既上場の対照銘柄を揃え、5分足株価から日次RVを計算する。</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-step-head">STEP 2<br>翌日のRVを予測</div>
+            <div class="flow-step-body">両銘柄に同一日数の短期履歴のみを入力し、従来モデルとTSFMで翌日を予測する。</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-step-head">STEP 3<br>予測精度を評価</div>
+            <div class="flow-step-body">翌日の実績値と照合し、QLIKEで各モデルの予測誤差を算出する。</div>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-step">
+            <div class="flow-step-head">STEP 4<br>差の差で判定</div>
+            <div class="flow-step-body">新規上場株と対照銘柄の改善幅を比較し、課題1・2を検証する。</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>7 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 8: 予測対象（定義） -->
+    <section class="slide" data-slide="8">
+      <div class="slide-header">予測対象：日次実現分散（RV）の定義</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <div class="block" style="margin: 0 0 18px;">
+          <div class="block-title">RV の定義式</div>
+          <div class="block-body" style="padding: 18px 20px;">
+            <div class="math-display" style="margin: 2px 0; font-size: 27px;">
+              <em>r</em><sub><em>t</em>,<em>j</em></sub> &nbsp;=&nbsp; ln <em>P</em><sub><em>t</em>,<em>j</em></sub> &minus; ln <em>P</em><sub><em>t</em>,<em>j</em>&minus;1</sub>,
+              &emsp;&emsp;
+              RV<sub><em>t</em></sub> &nbsp;=&nbsp; <span style="font-size: 34px;">&sum;</span><sub><em>j</em>=1</sub><sup><em>M</em></sup>&nbsp;<em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin: 2px 0 4px; font-weight: 700; font-size: 19.5px;">記号の定義</p>
+        <ul class="beamer-list" style="font-size: 19px; line-height: 1.45; margin-bottom: 14px;">
+          <li style="margin: 6px 0;"><span class="math-inline">t</span>：上場からの取引日</li>
+          <li style="margin: 6px 0;"><span class="math-inline">j</span>：第 <span class="math-inline">t</span> 営業日内の5分間隔（米国市場は <span class="math-inline">M</span> = 78 区間）</li>
+          <li style="margin: 6px 0;"><span class="math-inline">P<sub>t,j</sub></span>：第 <span class="math-inline">t</span> 営業日・第 <span class="math-inline">j</span> 区間末の株価、<span class="math-inline">r<sub>t,j</sub></span>：5分足対数収益率</li>
+        </ul>
+
+        <p style="margin: 2px 0 4px; font-weight: 700; font-size: 19.5px;">特徴と評価手順</p>
+        <ul class="beamer-list" style="font-size: 19px; line-height: 1.45;">
+          <li style="margin: 6px 0;">非定常な元の株価 <span class="math-inline">P<sub>t,j</sub></span> を対数収益率 <span class="math-inline">r<sub>t,j</sub></span> に変換し、2乗和で当日の価格変動の大きさを測る</li>
+          <li style="margin: 6px 0;">日内変動が激しい日ほど値が大きくなり、騰落方向には依存しない</li>
+          <li style="margin: 6px 0;">取引終了時点で翌日の RV<sub><span class="math-inline">t</span>+1</sub> を予測し、翌日の実績値と照合して評価する</li>
+        </ul>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>8 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 9: 予測対象のイメージ（実データ3層図） -->
+    <section class="slide" data-slide="9">
+      <div class="slide-header">実データ例：Anthropic（ANT）の株価から日次RVへ</div>
+      <div class="slide-body" style="padding: 16px 54px 6px; justify-content: center; align-items: center;">
+        <img src="figures/rv_ant.svg" alt="Anthropic（Nasdaq: ANT）の5分足株価・5分足対数収益率・日次実現分散（RV）の3層図" style="width: 94%; max-height: 530px; object-fit: contain; display: block;" />
+      </div>
+      <div class="slide-source-row">
+        <div class="slide-source">出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日〜5日目の取引時間内5分足データ。</div>
+      </div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>9 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 10: 評価指標（QLIKE） -->
+    <section class="slide" data-slide="10">
+      <div class="slide-header">評価指標：QLIKE 損失関数</div>
+      <div class="slide-body" style="padding-top: 20px;">
+        <div class="block" style="margin: 0 0 16px;">
+          <div class="block-title">QLIKE の定義式</div>
+          <div class="block-body" style="padding: 16px 20px;">
+            <div class="math-display" style="margin: 0; font-size: 25px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+              <span>QLIKE(RV<sub><em>t</em></sub>,&nbsp;RV&#x0302;<sub><em>t</em></sub>)&nbsp;=&nbsp;</span>
+              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
+                <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
+                <span style="padding: 2px 4px 0;">RV&#x0302;<sub><em>t</em></sub></span>
+              </span>
+              <span>&minus;&nbsp;ln</span>
+              <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
+                <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
+                <span style="padding: 2px 4px 0;">RV&#x0302;<sub><em>t</em></sub></span>
+              </span>
+              <span>&minus;&nbsp;1</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 0.98fr 1.02fr; gap: 28px; align-items: center; flex: 1 1 auto;">
+          <div>
+            <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">記号の定義</p>
+            <ul class="beamer-list" style="font-size: 18px; line-height: 1.42; margin-bottom: 14px;">
+              <li style="margin: 5px 0;">RV<sub><span class="math-inline">t</span></sub>：第 <span class="math-inline">t</span> 営業日の実現分散（実績値）</li>
+              <li style="margin: 5px 0;">RV&#x0302;<sub><span class="math-inline">t</span></sub>：モデルによる予測値</li>
+            </ul>
+
+            <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">QLIKE を用いる理由</p>
+            <ul class="beamer-list" style="font-size: 18px; line-height: 1.42;">
+              <li style="margin: 6px 0;">RV&#x0302;<sub><span class="math-inline">t</span></sub> = RV<sub><span class="math-inline">t</span></sub> で最小値 0、小さいほど高精度</li>
+              <li style="margin: 6px 0;">ノイズを含む代理変数 RV<sub><span class="math-inline">t</span></sub> でもモデル間の順位が歪まない（Patton, 2011）</li>
+              <li style="margin: 6px 0;">比 RV&#x0302;<sub><span class="math-inline">t</span></sub> / RV<sub><span class="math-inline">t</span></sub> のみに依存し、過小予測に重いペナルティを課す</li>
+            </ul>
+          </div>
+
+          <div>
+            <img src="figures/qlike_curve.svg" alt="予測倍率に対するQLIKE損失関数の非対称なペナルティ構造" style="width: 100%; height: auto; display: block;" />
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>10 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 11: 検証設計と判定基準（2x2テーブル + DiD） -->
+    <section class="slide" data-slide="11">
+      <div class="slide-header">検証設計と判定基準：対照銘柄との比較</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <ul class="beamer-list" style="font-size: 19.5px; line-height: 1.45; margin-bottom: 6px;">
+          <li style="margin: 6px 0;">各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし、対照銘柄も同一期間の直近数日分のみを入力する。</li>
+          <li style="margin: 6px 0;">各セルの予測誤差を QLIKE で算出し、「データ期間の短さ」と「新規上場株特有の要因」を分離する。</li>
+        </ul>
+
+        <table class="booktabs compact" style="margin: 10px auto 16px; font-size: 19px;">
+          <thead>
+            <tr>
+              <th style="width: 44%; padding: 8px 14px;">予測対象</th>
+              <th style="width: 28%; padding: 8px 14px;">従来モデル（HAR）</th>
+              <th style="width: 28%; padding: 8px 14px;">TSFM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 9px 14px;"><strong>新規上場株</strong></td>
+              <td style="padding: 9px 14px;">誤差 <span class="cnum">1</span></td>
+              <td style="padding: 9px 14px;">誤差 <span class="cnum">2</span></td>
+            </tr>
+            <tr>
+              <td style="padding: 9px 14px;"><strong>対照銘柄（同一日数に制限）</strong></td>
+              <td style="padding: 9px 14px;">誤差 <span class="cnum">3</span></td>
+              <td style="padding: 9px 14px;">誤差 <span class="cnum">4</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="block" style="margin: 4px 0 0;">
+          <div class="block-title">判定基準</div>
+          <div class="block-body" style="padding: 12px 22px;">
+            <div class="center-text" style="font-size: 22.5px; margin-bottom: 10px;">
+              <strong>相対改善幅 &nbsp;=&nbsp; (<span class="cnum">1</span> &minus; <span class="cnum">2</span>) &minus; (<span class="cnum">3</span> &minus; <span class="cnum">4</span>)</strong>
+            </div>
+            <ul class="beamer-list" style="font-size: 18.5px; line-height: 1.45; margin: 0;">
+              <li style="margin: 5px 0;"><strong>新規上場株での優位性</strong>：<span class="cnum">1</span> &minus; <span class="cnum">2</span> &gt; 0 なら、TSFM が従来モデルを上回る</li>
+              <li style="margin: 5px 0;"><strong>新規上場株特有の効果</strong>：相対改善幅 &gt; 0 なら、TSFM の改善幅は対照銘柄より大きい</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>11 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 12: 使用データ -->
+    <section class="slide" data-slide="12">
+      <div class="slide-header">使用データ</div>
+      <div class="slide-body">
+        <table class="booktabs" style="margin-top: 6px;">
+          <thead>
+            <tr>
+              <th style="width: 18%;">項目</th>
+              <th>方針</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>対象</strong></td>
+              <td>米国の NYSE・Nasdaq に通常IPOで新規上場した事業会社の普通株。</td>
+            </tr>
+            <tr>
+              <td><strong>銘柄リスト</strong></td>
+              <td>SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認。</td>
+            </tr>
+            <tr>
+              <td><strong>株価データ</strong></td>
+              <td>5分足株価データ。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討。</td>
+            </tr>
+            <tr>
+              <td><strong>対象期間</strong></td>
+              <td>データ取得可能範囲を確認のうえ決定。事前学習データへの混入を避けるため、TimesFM-3公開（2026年8月31日）以降の上場銘柄も含める。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>12 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 13: ご助言いただきたい点 -->
+    <section class="slide" data-slide="13">
+      <div class="slide-header">ご助言いただきたい点</div>
+      <div class="slide-body" style="justify-content: center;">
+        <ol class="beamer-enum" style="font-size: 20.5px; line-height: 1.5;">
+          <li style="margin: 14px 0;">
+            <strong>最新 TSFM の性能とサンプル数のトレードオフ</strong><br>
+            <span style="font-size: 18px; color: var(--slate);">TimesFM-3（2026年8月公開）以降の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。</span>
+          </li>
+          <li style="margin: 14px 0;">
+            <strong>比較対象モデルとリスク指標の範囲</strong><br>
+            <span style="font-size: 18px; color: var(--slate);">RV 予測の比較基準として HAR 以外に ARFIMA や Realized GARCH 等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。</span>
+          </li>
+          <li style="margin: 14px 0;">
+            <strong>対照銘柄のマッチング基準</strong><br>
+            <span style="font-size: 18px; color: var(--slate);">既上場株とのペアリングでは、業種・時価総額・取引所・出来高のうちどの基準を優先すべきか。</span>
+          </li>
+          <li style="margin: 14px 0;">
+            <strong>上場初日の変則区間と統計的検定</strong><br>
+            <span style="font-size: 18px; color: var(--slate);">上場初日の取引開始遅延（例：51区間）による RV の補正方針や、相対改善幅の有意性検定（Diebold–Mariano 検定等）の適切な扱いについて。</span>
+          </li>
+        </ol>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>13 / 14</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 14: 参考文献・データ -->
+    <section class="slide" data-slide="14">
+      <div class="slide-header">参考文献・データ</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <div class="refs-list">
+          <p>
+            Brini, A. (2026) “Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks,” arXiv:2607.05291.
+            <a href="https://arxiv.org/abs/2607.05291" target="_blank" rel="noopener">https://arxiv.org/abs/2607.05291</a> （2026年12月6日閲覧）.
+          </p>
+          <p>
+            Corsi, F. (2009) “A Simple Approximate Long-Memory Model of Realized Volatility,” <em>Journal of Financial Econometrics</em>, Vol. 7, No. 2, pp. 174–196.
+            <a href="https://doi.org/10.1093/jjfinec/nbp001" target="_blank" rel="noopener">https://doi.org/10.1093/jjfinec/nbp001</a>
+          </p>
+          <p>
+            Jain, A. and R. Sen (2026) “TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,” <em>Google Research Blog</em>, 31 August 2026.
+            <a href="https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/" target="_blank" rel="noopener">https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/</a> （2026年12月6日閲覧）.
+          </p>
+          <p>
+            Patton, A. J. (2011) “Volatility Forecast Comparison Using Imperfect Volatility Proxies,” <em>Journal of Econometrics</em>, Vol. 160, No. 1, pp. 246–256.
+            <a href="https://doi.org/10.1016/j.jeconom.2010.03.034" target="_blank" rel="noopener">https://doi.org/10.1016/j.jeconom.2010.03.034</a>
+          </p>
+          <p>
+            SkyIPO (n.d.) “IPO Data.”
+            <a href="https://skyipo.com/data/" target="_blank" rel="noopener">https://skyipo.com/data/</a> （2026年12月6日閲覧）.
+          </p>
+          <p>
+            Teller, A., U. Pigorsch and C. Pigorsch (2026) “Realized Volatility Forecasting for New Issues and Spin-Offs using Multi-Source Transfer Learning,” <em>International Journal of Forecasting</em>, Vol. 42, No. 3, pp. 1069–1103.
+            <a href="https://doi.org/10.1016/j.ijforecast.2026.02.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.ijforecast.2026.02.004</a>
+          </p>
+          <p>
+            Yahoo Finance (2026) “Anthropic (ANT) Historical Intraday Data.”
+            <a href="https://finance.yahoo.com/quote/ANT/" target="_blank" rel="noopener">https://finance.yahoo.com/quote/ANT/</a> （2026年12月6日取得）.
+          </p>
+          <p>
+            Zeri, T. (2026) “Time Series Foundation Models for Commodity Futures: Prices, Risk and Volatility,” Research Report.
+            <a href="https://tommasozeri.github.io/research/foundation-models-commodity-futures/" target="_blank" rel="noopener">https://tommasozeri.github.io/research/foundation-models-commodity-futures/</a> （2026年12月6日閲覧）.
+          </p>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>14 / 14</span></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="hud" role="toolbar" aria-label="スライド操作">
+  <button id="btn-prev" title="前のスライド (←)">◀</button>
+  <span class="counter" id="counter">1 / 14</span>
+  <button id="btn-next" title="次のスライド (→)">▶</button>
+  <button id="btn-overview" title="一覧表示 (G)">一覧</button>
+  <button id="btn-fullscreen" title="全画面 (F)">全画面</button>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(stage.querySelectorAll('section.slide'));
+  const counter = document.getElementById('counter');
+  let index = 0;
+  let overview = false;
+
+  function parseHash() {
+    const m = location.hash.match(/#(\d+)/);
+    if (m) {
+      const n = parseInt(m[1], 10) - 1;
+      if (n >= 0 && n < slides.length) return n;
+    }
+    return 0;
+  }
+
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === index));
+    counter.textContent = `${index + 1} / ${slides.length}`;
+    if (location.hash !== `#${index + 1}`) {
+      history.replaceState(null, '', `#${index + 1}`);
+    }
+  }
+
+  function fitStage() {
+    if (overview) {
+      document.querySelectorAll('.overview-cell').forEach((cell) => {
+        const s = cell.querySelector('section.slide');
+        const scale = cell.clientWidth / 1280;
+        s.style.transform = `scale(${scale})`;
+      });
+      return;
+    }
+    const vw = window.innerWidth - 36;
+    const vh = window.innerHeight - 72;
+    const scale = Math.min(vw / 1280, vh / 720);
+    stage.style.transform = `scale(${Math.max(0.2, scale)})`;
+  }
+
+  function toggleOverview(force) {
+    const next = typeof force === 'boolean' ? force : !overview;
+    if (next === overview) return;
+    overview = next;
+    document.body.classList.toggle('overview', overview);
+
+    if (overview) {
+      slides.forEach((s, k) => {
+        const cell = document.createElement('div');
+        cell.className = 'overview-cell' + (k === index ? ' current' : '');
+        cell.addEventListener('click', () => {
+          show(k);
+          toggleOverview(false);
+        });
+        stage.appendChild(cell);
+        cell.appendChild(s);
+      });
+    } else {
+      const cells = Array.from(stage.querySelectorAll('.overview-cell'));
+      slides.forEach((s) => {
+        s.style.transform = '';
+        stage.appendChild(s);
+      });
+      cells.forEach((c) => c.remove());
+    }
+    fitStage();
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => show(index - 1));
+  document.getElementById('btn-next').addEventListener('click', () => show(index + 1));
+  document.getElementById('btn-overview').addEventListener('click', () => toggleOverview());
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      if (!overview) { e.preventDefault(); show(index + 1); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (!overview) { e.preventDefault(); show(index - 1); }
+    } else if (e.key === 'Home') {
+      show(0);
+    } else if (e.key === 'End') {
+      show(slides.length - 1);
+    } else if (e.key === 'g' || e.key === 'G' || (e.key === 'Escape' && overview)) {
+      toggleOverview();
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  window.addEventListener('hashchange', () => show(parseHash()));
+  window.addEventListener('resize', fitStage);
+
+  show(parseHash());
+  fitStage();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# 2026-11-09 · 研究计划发表幻灯片
+
+基于 LaTeX Beamer（`Madrid` 主题）制作的日文发表幻灯片，并同步提供离线交互式 HTML 版本。
+
+| 文件 / 目录 | 用途 |
+| --- | --- |
+| [`slides.pdf`](slides.pdf) | 最终发表用 PDF（14 页，LuaLaTeX 编译）。 |
+| [`slides.html`](slides.html) | 同步离线 HTML 幻灯片（支持方向键、`G` 总览、`F` 全屏）。 |
+| [`tex/`](tex/) | `slides.tex` 主源码与 `references.bib` 参考文献库。 |
+| [`python/`](python/) | 绘图脚本：`plot_rv_ant.py`（Anthropic 5 分钟实数据 RV 图）与 `plot_qlike.py`（QLIKE 损失曲线）。 |
+| [`data/`](data/) | Yahoo Finance 拉取的 `ant_5m.csv` 本地缓存（防止 60 天接口过期）。 |
+| [`figures/`](figures/) | Python 导出的矢量图（`.pdf` 供 LaTeX、`.svg` 供 HTML 共用）。 |
+| [`research-notes/`](research-notes/README.md) | 波动率与风险预测模型笔记（RV、HAR、GARCH、TSFM、VaR/ES 与评价方法）。 |
+| [`Makefile`](Makefile) | 一键重生成图表与编译 PDF。 |
+
+## 构建
+
+```bash
+make all   # 重新生成图表并编译 slides.pdf（无系统 python3 时自动通过 nix-shell 运行）
+make pdf   # 仅重新编译 slides.pdf
+make clean # 清理 tex/ 下的 LaTeX 中间产物
+```

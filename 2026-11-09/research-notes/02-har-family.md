@@ -1,0 +1,142 @@
+# 02 HAR 模型族
+
+## 1. HAR-RV（Corsi 2009）📁
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta_d\,\mathrm{RV}_t + \beta_w\,\mathrm{RV}_t^{(w)} + \beta_m\,\mathrm{RV}_t^{(m)} + \varepsilon_{t+1}
+$$
+
+$$
+\mathrm{RV}_t^{(w)} = \frac{1}{5}\sum_{i=0}^{4}\mathrm{RV}_{t-i}, \qquad
+\mathrm{RV}_t^{(m)} = \frac{1}{22}\sum_{i=0}^{21}\mathrm{RV}_{t-i}
+$$
+
+- **直观意义**：市场上有日内交易者、周度调仓者、月度调仓者三类人，各自对不同时间尺度的波动做反应，三个分量叠加起来，近似出波动率的长记忆。
+- **尺度**：Corsi 原文写在已实现**标准差** $\sqrt{\mathrm{RV}}$ 上，并说明同样的式子也可以写在方差或对数上。实证里方差、标准差、对数三种都有人用。
+- **HAR 是受约束的 AR(22)**：把三个均值展开，第 1 阶滞后的系数是 $\beta_d + \beta_w/5 + \beta_m/22$，第 2–5 阶是 $\beta_w/5 + \beta_m/22$，第 6–22 阶是 $\beta_m/22$。22 个滞后系数只用 3 个参数描述，所以好估计、不容易过拟合。
+
+### 估计
+
+- **OLS** 即可。
+- **标准误**：$h > 1$ 时目标值重叠，残差自相关，要用 Newey–West（HAC）标准误，滞后阶数至少 $h-1$。
+- **WLS**：RV 的误差方差随水平升高，大波动日会主导 OLS。可以用 $1/\hat{\mathrm{RV}}_{t+1}$ 加权（先用 OLS 拟合值，再做一次 WLS）。Patton & Sheppard（2015）等文献用过类似做法。
+- **负的预测值**：水平尺度的 HAR 偶尔会预测出负数。可以截到一个下限（例如样本最小值），或者改用 log-HAR。
+- **滚动或扩展窗口**：通常每天（或每周）用截止到当天的数据重估一次。
+
+### 多步预测：直接法
+
+预测未来 $h$ 天的平均方差：
+
+$$
+\mathrm{RV}_{t+1:t+h} \equiv \frac{1}{h}\sum_{i=1}^{h}\mathrm{RV}_{t+i}
+= \beta_0^{(h)} + \beta_d^{(h)}\mathrm{RV}_t + \beta_w^{(h)}\mathrm{RV}_t^{(w)} + \beta_m^{(h)}\mathrm{RV}_t^{(m)} + \varepsilon_{t+h}
+$$
+
+每个 $h$ 单独回归一次。文献里常用 $h = 1, 5, 22$。
+
+## 2. log-HAR
+
+$$
+\ln\mathrm{RV}_{t+1} = \beta_0 + \beta_d\ln\mathrm{RV}_t + \beta_w\ln\mathrm{RV}_t^{(w)} + \beta_m\ln\mathrm{RV}_t^{(m)} + \varepsilon_{t+1}
+$$
+
+- 周、月分量有两种写法：对 RV 平均后取对数（上式），或对 $\ln\mathrm{RV}$ 取平均。要在文中写明选的是哪种。
+- **优点**：$\ln\mathrm{RV}$ 接近正态，残差更接近同方差；预测值恒为正；跨股票的尺度差异变小，适合合并估计（05）。Brini（2026）📁 和 Zeri（2026）📁 都把 log-HAR 当主基准。
+- **回到原尺度时要修正偏差**：$\exp(\widehat{\ln\mathrm{RV}})$ 估计的是条件**中位数**，不是均值，会系统性低估。QLIKE 和 MSE 的最优预测都是条件均值，所以必须修正：
+
+$$
+\hat{\mathrm{RV}}_{t+1} = \exp\!\left(\widehat{\ln\mathrm{RV}}_{t+1} + \tfrac{1}{2}\hat\sigma_\varepsilon^2\right)
+\quad\text{（假设残差正态）}
+$$
+
+$$
+\hat{\mathrm{RV}}_{t+1} = \exp\!\left(\widehat{\ln\mathrm{RV}}_{t+1}\right)\cdot\frac{1}{T}\sum_{s}\exp(\hat\varepsilon_s)
+\quad\text{（Duan 1983 的 smearing，不需要正态假设）}
+$$
+
+## 3. 加跳跃：HAR-J 与 HAR-CJ（Andersen、Bollerslev & Diebold 2007）
+
+$J_t$、$C_t$ 的定义见 01 第 3 节。
+
+**HAR-J**：在 HAR-RV 上加当天的跳跃。
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta_d\mathrm{RV}_t + \beta_w\mathrm{RV}_t^{(w)} + \beta_m\mathrm{RV}_t^{(m)} + \beta_J J_t + \varepsilon_{t+1}
+$$
+
+**HAR-CJ**：把连续部分和跳跃部分拆开，各自有日、周、月分量。
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta_{Cd}C_t + \beta_{Cw}C_t^{(w)} + \beta_{Cm}C_t^{(m)} + \beta_{Jd}J_t + \beta_{Jw}J_t^{(w)} + \beta_{Jm}J_t^{(m)} + \varepsilon_{t+1}
+$$
+
+常见结论：连续部分的持续性很强，跳跃部分对未来波动率的贡献小，往往不显著。
+
+## 4. 加符号：SHAR（Patton & Sheppard 2015）
+
+把日分量拆成正、负半方差（01 第 4 节）：
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta^{+}\mathrm{RS}_t^{+} + \beta^{-}\mathrm{RS}_t^{-} + \beta_w\mathrm{RV}_t^{(w)} + \beta_m\mathrm{RV}_t^{(m)} + \varepsilon_{t+1}
+$$
+
+常见结论：$\beta^{-}$ 明显大于 $\beta^{+}$，即下跌带来的波动对未来波动率影响更大。
+
+## 5. 加测量误差：HARQ（Bollerslev、Patton & Quaedvlieg 2016）
+
+RV 是有噪声的估计。某天 RV 的测量误差大时，应该少相信它。HARQ 让日分量的系数随 $\mathrm{RQ}_t$ 变化：
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \left(\beta_1 + \beta_{1Q}\,\mathrm{RQ}_t^{1/2}\right)\mathrm{RV}_t + \beta_2\mathrm{RV}_t^{(w)} + \beta_3\mathrm{RV}_t^{(m)} + \varepsilon_{t+1}
+$$
+
+- 估出来 $\beta_{1Q} < 0$：测量误差越大，昨天 RV 的权重越低。
+- 原文还对极端预测做了"insanity filter"：预测值超出样本内 RV 的范围时，换成样本均值。
+- 对 IPO 有意义：上市头几天成交可能不连续，测量误差大，HARQ 的想法正好适用。但 $\beta_{1Q}$ 同样只能从别的股票借。
+
+## 6. 加杠杆效应：LHAR（Corsi & Renò 2012）
+
+加入过去负收益的日、周、月分量：
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta_d\mathrm{RV}_t + \beta_w\mathrm{RV}_t^{(w)} + \beta_m\mathrm{RV}_t^{(m)}
++ \gamma_d r_t^{-} + \gamma_w r_t^{-(w)} + \gamma_m r_t^{-(m)} + \varepsilon_{t+1}
+$$
+
+其中 $r_t^{-} = \min(r_t, 0)$，$r_t^{-(w)}$ 和 $r_t^{-(m)}$ 是过去 5 天和 22 天日收益率的均值再取负部，即 $\min\big(\tfrac{1}{5}\sum_{i=0}^{4} r_{t-i},\,0\big)$ 等。这是按我的记忆整理的 Corsi & Renò 写法，没有对照原文，使用前请核对。预期 $\gamma < 0$：跌得越多，后面波动越大。
+
+## 7. 加外生变量：HAR-X
+
+$$
+\mathrm{RV}_{t+1} = \beta_0 + \beta_d\mathrm{RV}_t + \beta_w\mathrm{RV}_t^{(w)} + \beta_m\mathrm{RV}_t^{(m)} + \boldsymbol\gamma'\mathbf{x}_t + \varepsilon_{t+1}
+$$
+
+$\mathbf{x}_t$ 的常见选择：
+
+- **隐含波动率**：VIX、个股期权隐含波动率。Zeri（2026）发现商品自身的隐含波动率指数有帮助。
+- **市场 RV**：用 SPY 或行业 ETF 的 RV。对 IPO 特别有用，因为市场波动有很长的历史，可以补上个股历史不足（见 05）。
+- **成交量**：对数美元成交额的变化（Teller 等人 2025 📁 的扩展变量集里有）。
+- **隔夜收益平方**。
+
+## 8. 历史只有几天时怎么办
+
+以"上市 5 天 → 预测第 6 天"为例。
+
+**变量能算出来的部分**：
+
+- 日分量 $\mathrm{RV}_5$：有。
+- 周分量：$\frac{1}{5}\sum_{k=1}^{5}\mathrm{RV}_k$，刚好可以算出 1 个完整值。
+- 月分量：没有。**截断版**用现有天数的均值代替，$\mathrm{RV}_k^{(m)} \approx \frac{1}{k}\sum_{l=1}^{k}\mathrm{RV}_l$。但在 $k \le 5$ 时，它和周分量是同一个数，模型里只能留一个。
+
+**系数估不出来**：用这只股票自己的数据，能拿来回归的完整"(今天特征, 明天 RV)"对是 0 个。所以系数必须从别处来，做法见 [05](05-short-history-methods.md)。其中最直接的一种是**按上市天数做截面回归**，在过去的 IPO 上估计：
+
+$$
+\ln\mathrm{RV}_{i,6} = \alpha + \beta_1\ln\mathrm{RV}_{i,5} + \beta_2\ln\!\Big(\tfrac{1}{5}\textstyle\sum_{k=1}^{5}\mathrm{RV}_{i,k}\Big) + \beta_3\ln\mathrm{RV}_{i,1} + \gamma\ln\mathrm{RV}_{m,5} + \varepsilon_i
+$$
+
+- $i$ 是过去的 IPO，每只股票贡献一个观测。
+- $\ln\mathrm{RV}_{i,1}$ 单独放进来，是因为上市首日特殊（时段不完整、开盘极端），让模型自己决定首日信息要打几折。
+- $\ln\mathrm{RV}_{m,5}$ 是同一天的市场 RV，用来控制大盘波动。
+- **避免前视偏差**：只能用"第 6 天在预测日之前就已经发生"的 IPO 来估计。
+
+这其实就是事件时间上的 HAR：滞后结构照用，系数在 IPO 截面上估计。
