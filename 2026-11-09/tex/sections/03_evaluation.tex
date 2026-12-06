@@ -40,16 +40,16 @@
 \begin{frame}{検証設計と判定基準：対照銘柄との比較}
   \begin{itemize}
     \setlength{\itemsep}{2pt}
-    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、同一の履歴長（上場初日は開始時刻も整合）に揃えて入力する。
-    \item 表中の TSFM は重み固定の \textbf{TimesFM-3}（純粋ゼロショット・校正版を分離報告）とし、各予測日（\textbf{2・6・23日目}等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。
+    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、同一の履歴長・初日開始時刻（対照銘柄もIPO開始区間の始値を $P_{1,0}$ として日次RVを再算出）に揃える。
+    \item 表中の TSFM は重み固定の \textbf{5分足直接入力 TimesFM-3}（判定は校正版を主結果、純粋ゼロショットは参考併記）とし、各予測日（\textbf{2・6・23日目}等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。
   \end{itemize}
 
-  \vspace{1.2mm}
+  \vspace{0.8mm}
   \begin{center}
-    \renewcommand{\arraystretch}{1.32}
+    \renewcommand{\arraystretch}{1.24}
     \begin{tabular}{@{}lcc@{}}
       \toprule
-      \textbf{予測対象} & \textbf{主基準（Pooled log-HAR）} & \textbf{TSFM（TimesFM-3）} \\
+      \textbf{予測対象} & \textbf{主基準（日次 Pooled log-HAR）} & \textbf{5分足入力 TSFM（TimesFM-3）} \\
       \midrule
       \textbf{新規上場株} & 損失 \cnum{1} & 損失 \cnum{2} \\
       \textbf{対照銘柄（同一日数に制限）} & 損失 \cnum{3} & 損失 \cnum{4} \\
@@ -57,15 +57,15 @@
     \end{tabular}
   \end{center}
 
-  \vspace{1.5mm}
+  \vspace{0.8mm}
   \begin{block}{判定基準と今後の頑健性検証}
     {\centering\textbf{相対改善幅 \;=\; (\cnum{1} $-$ \cnum{2}) $-$ (\cnum{3} $-$ \cnum{4})}\par}
-    \vspace{1mm}
-    \begin{itemize}
-      \setlength{\itemsep}{1.5pt}
-      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、TSFM が従来モデルを上回る。
-      \item \textbf{改善幅の群間差}：相対改善幅 $> 0$ なら、TSFM の改善幅は対照銘柄より大きい（\cnum{1} $-$ \cnum{2} と併せて解釈）。
-      \item \textbf{頑健性検証の予定}：短縮取引日の分離、ランダムウォーク基準（$\widehat{\mathrm{RV}}_{t+1}=\mathrm{RV}_t$）、および過去IPO標本によるイベント時間回帰を追加基準とした比較等を今後検討する。
+    \vspace{0.8mm}
+    \begin{itemize}\small
+      \setlength{\itemsep}{1.2pt}
+      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、5分足入力 TSFM が日次従来モデルを上回る。
+      \item \textbf{改善幅の群間差}：相対改善幅 $> 0$ なら、改善幅は対照銘柄より大きい（\cnum{1} $-$ \cnum{2} と併せて解釈）。
+      \item \textbf{段階的分解と頑健性検証}：同一ペア・同一校正規則のもと \cnum{1}$-$\cnum{2} をモデル効果（HAR$\to$日次RV入力TSFM）、頻度効果（$\to$5分足 $r_{t,j}^2$ 入力）、レンジ効果（$\to v_{t,j}$ 入力）に分解する。短縮取引日（$M_{t+1}<78$）は主分析と分離報告し、イベント時間回帰等も今後検討する。
     \end{itemize}
   \end{block}
 \end{frame}

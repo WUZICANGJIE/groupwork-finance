@@ -4,17 +4,17 @@
 \end{frame}
 
 % Slide 2: 問題意識
-\begin{frame}{問題意識：価格履歴が数日分しかない}
+\begin{frame}{問題意識：日次集約では数点しか残らない}
   \begin{itemize}
-    \setlength{\itemsep}{8pt}
-    \item 新規上場株には、上場直後の数日分の価格データしか存在しない。
-    \item 一方で、投資家は損失リスクの見積もりや売買判断のため、翌日の価格変動の大きさを把握する必要がある。
-    \item 従来の統計モデルは長期の過去データを用いてパラメータを推定するため、数日分の履歴では推定が不安定になりやすい。
+    \setlength{\itemsep}{7.5pt}
+    \item 新規上場株には上場直後の数日分の価格データしか存在せず、日次実現分散（RV）に集約すると初日はわずか1点、5日目でも5点しか得られない。
+    \item 一方で、同じ期間の5分足データには上場初日だけで約50区間、5日間で360区間超の価格推移が含まれており、日次集約では日内の減衰や周期性が失われる。
+    \item 時系列基盤モデル（TSFM）は一定長のパッチ（例：32時点）単位で文脈を処理するため、5分足系列を直接入力することで極短履歴でも本来の表現力を活かせる可能性がある。
   \end{itemize}
 
-  \vspace{5mm}
+  \vspace{4.5mm}
   \begin{block}{研究の問い}
-    \centering\textbf{価格履歴が数日分しかない状況で、有効に機能する予測手法はどれか}
+    \centering\textbf{上場直後の数日間において、5分足系列を直接入力する TSFM は日次従来モデルを上回るか}
   \end{block}
 \end{frame}
 
@@ -22,101 +22,101 @@
 \begin{frame}{比較する2つの手法}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{従来モデル（主基準）}
+      \begin{block}{従来モデル（主基準・日次RV）}
         {\footnotesize\color{madridSlate} Heterogeneous Autoregressive（HAR）モデル\\主基準：Pooled log-HAR（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
         \vspace{1.5mm}
         \begin{itemize}
-          \setlength{\itemsep}{4.5pt}
-          \item 前日・過去1週間などのラグ構造をあらかじめ指定する。
-          \item 他の既上場株を統合して共通パラメータを一括推定する。
-          \item 新規上場株の履歴長に応じた仕様にデータを入力して予測する。
+          \setlength{\itemsep}{4pt}
+          \item 日次RVのラグ構造（日次・週次・月次）をあらかじめ指定する。
+          \item 他の既上場株を統合して共通係数を一括推定する。
+          \item 新規上場株の履歴長に応じた縮小仕様へ日次RVを入力して予測する。
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{時系列基盤モデル}
-        {\footnotesize\color{madridSlate} Time Series Foundation Model（TSFM）\\例：TimesFM-3（Jain and Sen, 2026）}
+      \begin{block}{5分足直接入力 TSFM（主提案）}
+        {\footnotesize\color{madridSlate} Time Series Foundation Model（TSFM）\\主候補：TimesFM-3（Jain and Sen, 2026）}
         \vspace{1.5mm}
         \begin{itemize}
-          \setlength{\itemsep}{4.5pt}
-          \item 大規模な時系列データで事前学習されている。
-          \item 追加学習を行わずに予測できる（ゼロショット予測）。
-          \item 数日分のデータをそのまま入力し、翌日の値を予測する。
+          \setlength{\itemsep}{4pt}
+          \item 日次へ集約せず、5分足ボラティリティ系列を直接入力する（5日分で約360時点）。
+          \item 事前学習済みの重みを固定し、翌営業日の全5分区間（通常78区間）を一括予測して合算する。
+          \item 日次RV入力TSFMおよび5分足 $r_{t,j}^2$ 入力TSFMとも併せて比較し、モデル・頻度・レンジの効果を切り分ける。
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{3.5mm}
+  \vspace{3mm}
   \begin{center}
-    \textbf{予測対象の銘柄には、両手法とも同一日数の履歴を入力して予測精度を比較する}
+    \textbf{予測対象銘柄には同一日数の市場観測を与え、翌営業日の日次RV予測精度を比較する}
   \end{center}
 \end{frame}
 
 % Slide 4: 先行研究
 \begin{frame}{先行研究}
   \footnotesize
-  \renewcommand{\arraystretch}{1.24}
-  \begin{tabular}{@{}p{0.16\textwidth}p{0.18\textwidth}p{0.59\textwidth}@{}}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}p{0.16\textwidth}p{0.19\textwidth}p{0.58\textwidth}@{}}
     \toprule
     \textbf{分類} & \textbf{研究} & \textbf{主な内容・知見} \\
     \midrule
     新規上場・\newline 短期データ &
       Teller et al. (2026) &
-      他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.2mm]
-    TSFM比較\newline（既上場資産） &
+      他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.1mm]
+    TSFM比較\newline（日次集約） &
       Brini (2026) &
-      株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.2mm]
-    TSFM比較\newline（既上場資産） &
+      株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.1mm]
+    TSFM比較\newline（日次集約） &
       Zeri (2026) &
       商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。先行き5日間・20日間の平均分散ではTSFM単独はlog-HARに及ばず等ウェイト結合で改善（1日先ではTimesFM-3がlog-HARを僅差で上回る）。 \\
     \bottomrule
   \end{tabular}
 
-  \vspace{2mm}
+  \vspace{1.8mm}
   \normalsize
   \begin{block}{先行研究の整理}
-    調査した範囲では、新規上場株の上場初期（数日分）のRV予測（Teller et al., 2026）と、既上場資産でのゼロショットTSFM検証（Brini, 2026；Zeri, 2026）は別個に扱われてきた。
+    高頻度ボラティリティには強い日内周期性がある（Andersen and Bollerslev, 1997）が、調査した範囲では、新規上場株の初期数日間の5分足ボラティリティ系列を直接ゼロショットTSFMへ入力し、翌日の日次RVを予測・評価する実証は見当たらない。
   \end{block}
 \end{frame}
 
 % Slide 5: 先行研究の限界と本研究の切り口
 \begin{frame}{先行研究の限界と本研究の切り口}
-  \renewcommand{\arraystretch}{1.28}
+  \renewcommand{\arraystretch}{1.26}
   \begin{center}
-  \begin{tabular}{@{}p{0.42\textwidth}ccc@{}}
+  \begin{tabular}{@{}p{0.44\textwidth}ccc@{}}
     \toprule
     \textbf{観点} & \textbf{Teller et al. (2026)} & \textbf{Brini / Zeri (2026)} & \textbf{\color{madridBlue}本研究} \\
     \midrule
     新規上場直後（数日分）の日次RV予測 & ○ & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
-    重み固定のゼロショットTSFM評価 & × & ○ & \textbf{\color{madridBlue}○} \\
-    対照銘柄を同日数に切り揃え同日評価 & × & — & \textbf{\color{madridBlue}○} \\
+    5分足系列の直接入力による多段階TSFM予測 & × & ×（日次入力） & \textbf{\color{madridBlue}○} \\
+    対照銘柄を同日数・同開始時刻に揃え同日評価 & × & — & \textbf{\color{madridBlue}○} \\
     TSFM公開後のIPOによるリーク回避 & — & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
     \bottomrule
   \end{tabular}
   \end{center}
 
-  \vspace{2.5mm}
+  \vspace{2mm}
   \begin{alertblock}{本研究が埋める2つの空白}
     \begin{enumerate}
-      \setlength{\itemsep}{3pt}
-      \item \textbf{上場直後の数日履歴での直接比較}：新規上場株の初期数日間において、他銘柄から推定する Pooled log-HAR と重み固定のゼロショットTSFMを同一履歴長で直接比較する。
-      \item \textbf{対照銘柄との同一履歴長・同日比較}：既上場の対照銘柄も同じ日数分に切り揃えて同日評価に含め、新規上場株での改善幅を対照銘柄と比較する。
+      \setlength{\itemsep}{2.5pt}
+      \item \textbf{5分足直接入力による極短履歴の克服}：日次では1〜5点しか得られない上場初期に、5分足レンジ分散系列（51〜363区間）を重み固定のTSFMへ直接入力し、翌日の全区間を一括予測・合算する。
+      \item \textbf{対照銘柄・段階的分解による比較}：対照銘柄を同一日数・初日開始時刻に揃えて同日評価するとともに、日次RV入力・5分足2乗収益率入力TSFMとも比較しモデル・頻度・レンジの各効果を切り分ける。
     \end{enumerate}
   \end{alertblock}
 
-  \slidesource{出典：Corsi (2009)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
+  \slidesource{出典：Andersen and Bollerslev (1997)；Corsi (2009)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
 \end{frame}
 
 % Slide 6: 研究課題
 \begin{frame}{研究課題}
   \begin{block}{課題 1}
-    \textbf{新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測損失が小さいか。}
+    \textbf{新規上場株の翌日の日次RV予測において、5分足系列を直接入力する TSFM は、日次 Pooled log-HAR（および日次入力 TSFM）より予測損失が小さいか。}
   \end{block}
 
   \vspace{3mm}
 
   \begin{block}{課題 2}
-    \textbf{TSFMへの切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。}
+    \textbf{日次 Pooled log-HAR から5分足直接入力 TSFM への切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。}
   \end{block}
 \end{frame}

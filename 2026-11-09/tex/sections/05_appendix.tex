@@ -45,9 +45,9 @@
   \end{block}
 \end{frame}
 
-% Appendix 2: QLIKE の最適予測と対数変換バイアス補正の導出
+% Appendix 2: QLIKE の最適予測と5分足集約信号の対数校正
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と対数変換バイアス補正の導出}
+\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と5分足集約信号の対数校正}
   \setlength{\abovedisplayskip}{4pt}
   \setlength{\belowdisplayskip}{4pt}
   \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_t[\cdot]$ は第 $t$ 営業日時点の条件付き期待値）}
@@ -64,7 +64,7 @@
   \end{block}
 
   \vspace{0.8mm}
-  \begin{block}{2. 対数尺度からの復元とバイアス補正（$\ln \mathrm{RV}_{t+1} = \mu_t + \varepsilon_{t+1},\;\mathbb{E}_t[\varepsilon_{t+1}]=0$）}
+  \begin{block}{2. 対数尺度からの復元と5分足集約信号 $S_{t+1}$ の日次校正（$\ln \mathrm{RV}_{t+1} = \mu_t + \varepsilon_{t+1},\;\mathbb{E}_t[\varepsilon_{t+1}]=0$）}
     \[
       \mathbb{E}_t[\mathrm{RV}_{t+1}]
       = e^{\mu_t}\,\mathbb{E}_t\!\left[e^{\varepsilon_{t+1}}\right] > e^{\mu_t}\;\;(\text{Jensen の不等式}),
@@ -76,7 +76,7 @@
     \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
       \item \textbf{条件付き正規近似と代替法}：等分散近似のもと予測原点以前の残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983；$\mathbb{E}_t[e^{\varepsilon_{t+1}}]$ が一定との近似）も利用可能。
-      \item \textbf{TSFM の中央値出力と線形校正}：$\exp\bigl(\hat{q}_{0.5}(\ln\mathrm{RV}_{t+1})\bigr) = \hat{q}_{0.5}(\mathrm{RV}_{t+1})$ は条件付き中央値であり、条件付き対数正規近似のもとでは条件付き平均を下回る。対照銘柄を除く既上場株（同一履歴長に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5}(\ln\mathrm{RV}_{i,t+1}) + u_{i,t+1}$ を最小二乗法（OLS）推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
+      \item \textbf{5分足集約信号の線形・分散校正}：逆変換和 $S_{t+1}=\max\{\epsilon,\,\sum_{j=1}^{M_{t+1}}\max(0,\,e^{\hat{q}_{0.5}(\tilde{v}_{t+1,j})}-c)\}$ は区間別の条件付き中央値バイアスとレンジ分散・RV間の尺度差を含む。対照銘柄を除く既上場株（同一日数・初日開始時刻に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\ln S_{i,t+1} + u_{i,t+1}$ を最小二乗法（OLS）推定し、尺度差と残差分散 $\hat{\sigma}_u^2$ を一括補正する。
     \end{itemize}
   \end{block}
 \end{frame}

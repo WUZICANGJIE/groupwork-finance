@@ -10,7 +10,7 @@
     \textbf{銘柄リスト} &
       SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。 \\
     \textbf{株価データ} &
-      5分足株価データを用いる。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
+      5分足OHLC株価データを用いる（評価対象RVと5分足レンジ分散を共通データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
     \textbf{対象期間} &
       データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開翌日（2026年9月1日）以降の上場銘柄をリークのない厳密な検証サンプルとし、それ以前の銘柄とは分離して集計する。 \\
     \bottomrule
@@ -20,21 +20,23 @@
 % Slide 16: ご助言いただきたい点（議論・確認事項）
 \begin{frame}{ご助言いただきたい点}
   \begin{enumerate}
-    \setlength{\itemsep}{8pt}
+    \setlength{\itemsep}{7.5pt}
     \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
       {\small\color{madridSlate} TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。}
-    \item \textbf{比較対象モデルとリスク指標の範囲}\\
-      {\small\color{madridSlate} RV 予測の比較基準として HAR 以外に長期記憶モデル（ARFIMA）や GARCH 系モデル（Realized GARCH）等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。}
-    \item \textbf{対照銘柄のマッチング基準}\\
-      {\small\color{madridSlate} 既上場株とのマッチングでは、上場時点で観測可能な業種・時価総額・取引所・株価水準のうちどの基準を優先すべきか。}
-    \item \textbf{上場初日の変則区間と統計的検定}\\
-      {\small\color{madridSlate} 上場初日の取引開始遅延（例：51区間）や短縮取引日の扱い、および断面ペアの相対改善幅の統計的検定として、暦日単位のクラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）をどう適用すべきか。}
+    \item \textbf{5分足入力代理変数と日内周期の扱い}\\
+      {\small\color{madridSlate} 5分足入力として Parkinson レンジ分散と2乗収益率のどちらを主仕様とすべきか。また、日内U字周期の整合には時刻共変量付与と開場前欠損マスクのどちらが望ましいか。}
+    \item \textbf{対照銘柄のマッチング基準と高頻度ベンチマーク}\\
+      {\small\color{madridSlate} 対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。また、日次 HAR に加え日内季節性調整付きの高頻度計量基準も置くべきか。}
+    \item \textbf{変則区間と統計的検定}\\
+      {\small\color{madridSlate} 上場初日の開始遅延（例：51区間）や短縮取引日（$M_{t+1}<78$）の扱い、および断面ペアの相対改善幅の統計的検定として、暦日単位のクラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）をどう適用すべきか。}
   \end{enumerate}
 \end{frame}
 
 % Slide 17: 参考文献・データ（1 / 2）
 \begin{frame}{参考文献・データ（1 / 2）}
-  \fontsize{7.2pt}{10.0pt}\selectfont
+  \fontsize{6.8pt}{9.3pt}\selectfont
+
+  \kyotoref{Andersen, T. G. and T. Bollerslev (1997) ``Intraday Periodicity and Volatility Persistence in Financial Markets,'' \textit{Journal of Empirical Finance}, Vol.~4, No.~2--3, pp.~115--158. \href{https://doi.org/10.1016/S0927-5398(97)00004-2}{https://doi.org/10.1016/S0927-5398(97)00004-2}}
 
   \kyotoref{Ansari, A. F., O. Shchur, J. Küken et al. (2025) ``Chronos-2: From Univariate to Universal Forecasting,'' arXiv:2510.15821. \href{https://arxiv.org/abs/2510.15821}{https://arxiv.org/abs/2510.15821} \mbox{（2026年12月6日閲覧）}}
 
@@ -55,9 +57,11 @@
 
 % Slide 18: 参考文献・データ（2 / 2）
 \begin{frame}{参考文献・データ（2 / 2）}
-  \fontsize{7.2pt}{10.0pt}\selectfont
+  \fontsize{6.8pt}{9.3pt}\selectfont
 
   \kyotoref{Jain, A. and R. Sen (2026) ``TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,'' \textit{Google Research Blog}, 31 August 2026. \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Parkinson, M. (1980) ``The Extreme Value Method for Estimating the Variance of the Rate of Return,'' \textit{The Journal of Business}, Vol.~53, No.~1, pp.~61--65. \href{https://doi.org/10.1086/296071}{https://doi.org/10.1086/296071}}
 
   \kyotoref{Patton, A. J. (2011) ``Volatility Forecast Comparison Using Imperfect Volatility Proxies,'' \textit{Journal of Econometrics}, Vol.~160, No.~1, pp.~246--256. \href{https://doi.org/10.1016/j.jeconom.2010.03.034}{https://doi.org/10.1016/j.jeconom.2010.03.034}}
 
