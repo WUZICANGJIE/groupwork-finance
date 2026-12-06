@@ -1,29 +1,30 @@
-% Slide 13: 評価指標（QLIKE）
+% Slide 12: 評価指標（QLIKE）
 \begin{frame}{評価指標：QLIKE 損失関数}
   \begin{block}{QLIKE の定義式}
-    \vspace{1mm}
+    \setlength{\abovedisplayskip}{2pt}
+    \setlength{\belowdisplayskip}{2pt}
     \[
       \operatorname{QLIKE}\bigl(\mathrm{RV}_t, \widehat{\mathrm{RV}}_t\bigr)
       = \frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t}
         - \ln\frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t} - 1
+      \qquad \bigl(\mathrm{RV}_t > 0,\; \widehat{\mathrm{RV}}_t > 0\bigr)
     \]
-    \vspace{0.5mm}
   \end{block}
 
-  \vspace{2mm}
+  \vspace{1mm}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{記号の定義}
       \begin{itemize}
-        \setlength{\itemsep}{2.5pt}
+        \setlength{\itemsep}{2pt}
         \item $\mathrm{RV}_t$：第 $t$ 営業日の実現分散（実績値）
         \item $\widehat{\mathrm{RV}}_t$：モデルによる予測値
       \end{itemize}
 
-      \vspace{2.5mm}
+      \vspace{1.8mm}
       \textbf{QLIKE を用いる理由}
       \begin{itemize}
-        \setlength{\itemsep}{3pt}
+        \setlength{\itemsep}{2.5pt}
         \item $\widehat{\mathrm{RV}}_t = \mathrm{RV}_t$ で最小値 $0$、小さいほど高精度。
         \item 代理変数 $\mathrm{RV}_t$ が真の条件付き分散に対し条件付き不偏であれば、期待損失による順位が保存される（Patton, 2011）。
         \item 比 $\widehat{\mathrm{RV}}_t / \mathrm{RV}_t$ のみに依存し、過小予測に重いペナルティを課す。
@@ -31,25 +32,27 @@
     \end{column}
     \begin{column}{0.49\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{../figures/qlike_curve.pdf}
+      \includegraphics[width=0.96\linewidth]{../figures/qlike_curve.pdf}
     \end{column}
   \end{columns}
+
+  \slidesource{※ QLIKE の最適予測の導出と対数復元の詳細は付録 3 を参照。}
 \end{frame}
 
-% Slide 14: 検証設計と判定基準（2x2テーブル + 改善幅比較）
+% Slide 13: 検証設計と判定基準（2x2テーブル + 改善幅比較）
 \begin{frame}{検証設計と判定基準：対照銘柄とのペア比較}
   \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、\textbf{同日・同一観測窓}（初日の開始時刻スロットも一致させ、中途約定時は両者とも次の完全スロットから開始）に揃える。
-    \item 各履歴長 $h \in \{1, 5, 22\}$ で通常78区間の翌営業日を主表対象とし（短縮取引日は別集計）、4セルすべて評価可能な同一ペアの等ウェイト平均 QLIKE を比較する。
+    \setlength{\itemsep}{1.5pt}
+    \item 各IPOに業種・時価総額等で選んだ既上場株を1対1で対応づけ、初日の取引開始時刻を含めて\textbf{同日・同一観測窓}に揃える。
+    \item 各観測日数 $h \in \{1, 5, 22\}$ について、予測対象の翌営業日が通常取引日（78区間）なら主な評価対象とし、短縮取引日は別に集計する。下表の4セルがすべて揃うペアで平均 QLIKE を比較する。
   \end{itemize}
 
-  \vspace{0.8mm}
+  \vspace{0.4mm}
   \begin{center}
-    \renewcommand{\arraystretch}{1.24}
+    \renewcommand{\arraystretch}{1.18}
     \begin{tabular}{@{}lcc@{}}
       \toprule
-      \textbf{予測対象（共通5分足入力 $x$）} & \textbf{Pooled log-MIDAS} & \textbf{TimesFM-3（日次校正あり）} \\
+      \textbf{予測対象} & \textbf{従来モデル} & \textbf{TimesFM-3（校正あり）} \\
       \midrule
       \textbf{新規上場株} & 損失 \cnum{1} & 損失 \cnum{2} \\
       \textbf{対照銘柄（同日・同一観測窓）} & 損失 \cnum{3} & 損失 \cnum{4} \\
@@ -57,15 +60,17 @@
     \end{tabular}
   \end{center}
 
-  \vspace{0.8mm}
+  \vspace{0.4mm}
   \begin{block}{判定基準と頑健性検証}
     {\centering\textbf{IPOでの改善幅} $\Delta_I = \cnum{1} - \cnum{2}$\qquad\textbf{相対改善幅} $\Gamma = (\cnum{1} - \cnum{2}) - (\cnum{3} - \cnum{4})$\par}
     \vspace{0.8mm}
     \begin{itemize}\small
-      \setlength{\itemsep}{1.2pt}
-      \item \textbf{新規上場株での優位性}：$\Delta_I > 0$ なら、TSFM が Pooled log-MIDAS を上回る。
-      \item \textbf{改善幅の群間差}：$\Gamma > 0$ なら、改善幅は対照銘柄より大きい（両群悪化でも $\Gamma>0$ になり得るため、必ず $\Delta_I$ と併せて解釈）。
-      \item \textbf{頑健性検証}：両列の入力を同時に $r_{t,q}^2$ や未調整 $\ell_{t,q}$ へ切替えた比較、通常2次 Almon 最小二乗法（Ordinary Least Squares, OLS；補足1）、および日次校正なし TSFM を併記し、各 $h$ のペア数と暦日クラスタリングによる区間推定を報告する。
+      \setlength{\itemsep}{1.5pt}
+      \item \textbf{IPOでの優位性}：$\Delta_I > 0$ なら、TSFM が従来モデルを上回る。
+      \item \textbf{群間差}：$\Gamma > 0$ なら改善幅は対照銘柄より大きい。ただし、両群とも予測精度が悪化した場合でも $\Gamma>0$ となり得るため、必ず $\Delta_I$ と併せて解釈する。
+      \item \textbf{頑健性検証と統計的推測}：入力を $r_{t,q}^2$ や季節未調整系列に変えた場合、および未校正 TSFM の結果を併記し、各 $h$ のペア数と暦日クラスタリングに基づく区間推定も報告する。
     \end{itemize}
   \end{block}
+
+  \slidesource{※ 対照銘柄のマッチング手法の詳細は付録 4 を参照。}
 \end{frame}

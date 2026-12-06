@@ -1,5 +1,5 @@
 % ============================================================
-% Appendix (補足スライド：本文ページ数に含めない)
+% Appendix (付録スライド：本文ページ数に含めない)
 % ============================================================
 \newcounter{appframe}
 \setbeamertemplate{footline}{%
@@ -13,52 +13,88 @@
   \end{beamercolorbox}%
   \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
     \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
-    補足 \arabic{appframe} / 4\hspace*{2ex}
+    付録 \arabic{appframe} / 4\hspace*{2ex}
   \end{beamercolorbox}}%
   \vskip0pt%
 }
 
-% Appendix 1: Pooled log-MIDAS の推定詳細と線形頑健性仕様
+% Appendix 1: 5分足レンジ分散と日内季節調整の詳細
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 1：Pooled log-MIDAS の推定詳細と線形頑健性仕様}
-  \begin{block}{1. 正規化2次指数 Almon MIDAS の推定ルール（Ghysels et al., 2006）}
-    \begin{itemize}\small
+\begin{frame}[noframenumbering]{付録 1：5分足レンジ分散と日内季節調整の詳細}
+  \setlength{\abovedisplayskip}{2.5pt}
+  \setlength{\belowdisplayskip}{2.5pt}
+  \begin{block}{1. 5分足レンジ分散 $v_{i,t,q}$ を用いる理由（Parkinson, 1980）}
+    \[
+      v_{i,t,q} = \frac{100^2}{4\ln 2}\bigl(\ln H_{i,t,q} - \ln L_{i,t,q}\bigr)^2
+    \]
+    \begin{itemize}\footnotesize
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{指数 Almon 重みの利点}：$w_{i,h,k}>0,\,\sum_k w_{i,h,k}=1$ によりラグ減衰形状 $\boldsymbol{\theta}_h$ と予測強度 $\beta_h$ を分離でき、隣接スロットの正負相殺を避けつつ単調減衰を先験的に強制しない（$\beta_h$ は自由推定、多初期値で NLS の大域収束を確認）。
-      \item \textbf{同一訓練行と共通切片}：各予測原点以前に実績判明済みの既上場株「擬似IPO窓」（評価IPO・対照銘柄を除外、同じ $h$ と初日開始スロットに揃える）で共通切片 $\alpha_h$ を採用し、TSFM 日次校正と全く同一の訓練行で推定する。
-      \item \textbf{短縮取引日の扱い}：短縮取引日が履歴窓に入る場合は短縮日用の季節表を用い、翌日が短縮日となる予測原点は主表から分離報告する。
+      \item \textbf{高い推定効率}：高値 $H_{i,t,q}$ と安値 $L_{i,t,q}$ の幅を用いるレンジ分散は、終値のみの2乗収益率 $r_{i,t,q}^2$ に比べ推定分散が小さく、ドリフトなし・一定ボラティリティの連続拡散過程のもとで約5倍の推定効率をもち、5分足1区間ごとの推定誤差を抑えられる。
+      \item \textbf{中央値予測との相性}：5分足 $r_{i,t,q}^2$ は右裾が極めて重く中央値が平均を大きく下回るため、区間中央値の合算で過小バイアスが生じやすい。頑健性検証では $r_{i,t,q}^2$ 入力も併せて比較する。
     \end{itemize}
   \end{block}
 
-  \vspace{0.8mm}
-  \begin{block}{2. 線形頑健性仕様：通常2次 Almon OLS}
-    \setlength{\abovedisplayskip}{2.5pt}
-    \setlength{\belowdisplayskip}{2.5pt}
+  \vspace{0.5mm}
+  \begin{block}{2. 日内U字パターン $\hat{s}_q$ の推定手順と微小定数 $c$（Andersen and Bollerslev, 1997）}
     \[
-      \ln \mathrm{RV}_{i,h+1}
-      = \alpha_h + \theta_{0h}\sum_{k\in\mathcal{K}_{i,h}} x_{i,h}[k]
-        + \theta_{1h}\sum_{k\in\mathcal{K}_{i,h}} u_k\,x_{i,h}[k]
-        + \theta_{2h}\sum_{k\in\mathcal{K}_{i,h}} u_k^2\,x_{i,h}[k]
-        + \varepsilon_{i,h+1}
+      x_{i,t,q} = \ln(v_{i,t,q} + c) - \hat{s}_q,
+      \qquad
+      \hat{s}_q = \overline{\ln(v_{j,\tau,q} + c)} - \frac{1}{78}\sum_{m=1}^{78}\overline{\ln(v_{j,\tau,m} + c)}
     \]
-    \begin{itemize}\small
-      \setlength{\itemsep}{1.2pt}
-      \item 非線形最適化を要しない通常の OLS 仕様を頑健性検証として併記し、重み制約（正値・正規化）の有無や入力切替（$r_{t,q}^2$・未調整 $\ell_{t,q}$）によって主結果が左右されないことを確認する。
+    \begin{itemize}\footnotesize
+      \setlength{\itemsep}{1.5pt}
+      \item \textbf{先読みなしの推定と中心化}：評価対象のIPO・対照銘柄を除く既上場株の過去データから、各5分区間 $q \in \{1,\dots,78\}$ の対数レンジ分散の平均を算出し、日内平均が0となるよう中心化して $\hat{s}_q$ を得る。
+      \item \textbf{微小定数 $c>0$ とIPO初日の扱い}：値動きがゼロの区間でも対数が発散しないよう $c>0$ を事前に固定する。上場初日の取引開始前は0で埋めず、取引が始まった後の時刻に対応する $\hat{s}_q$ のみを差し引く。
     \end{itemize}
   \end{block}
 \end{frame}
 
-% Appendix 2: QLIKE の最適予測と対数尺度からの復元・日次校正
+% Appendix 2: TSFM の日次合算値と日次校正の詳細
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 2：QLIKE の最適予測と対数尺度からの復元・校正}
+\begin{frame}[noframenumbering]{付録 2：TSFM の日次合算値と日次校正の詳細}
+  \setlength{\abovedisplayskip}{2.5pt}
+  \setlength{\belowdisplayskip}{2.5pt}
+  \begin{block}{1. 日次合算値 $S_{i,h+1}$ の構成（$c, \epsilon>0$ は事前に固定、$[z]_+=\max(z,0)$）}
+    \[
+      S_{i,h+1}
+      = \max\Biggl\{\epsilon,
+        \sum_{q \in \mathcal{J}_{h+1}}
+        \bigl[\exp\bigl(\hat{q}_{0.5,q}^{x} + \hat{s}_q\bigr) - c\bigr]_{+}\Biggr\}
+    \]
+    \begin{itemize}\footnotesize
+      \setlength{\itemsep}{1.5pt}
+      \item \textbf{逆変換と日次合算}：8ページの変換を逆にたどり、TSFM の区間中央値予測 $\hat{q}_{0.5,q}^{x}$ に $\hat{s}_q$ を戻して $\exp(\cdot)-c$ でレンジ分散尺度へ復元し、翌営業日の全区間 $q \in \mathcal{J}_{h+1}$ で合算する。
+      \item \textbf{数値下限と未校正版の併記}：$[\cdot]_+$ と $\epsilon$ は、予測値側の負値やゼロによる対数変換・QLIKE の発散を防ぐ下限である。$S_{i,h+1}$ 単体は「レンジ分散の区間別中央値の和」にあたるため、日次校正を行わない参考値として併記する。
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.5mm}
+  \begin{block}{2. 既上場株「擬似IPO窓」による日次校正と水準復元}
+    \[
+      \ln \mathrm{RV}_{i,h+1} = a_h + b_h \ln S_{i,h+1} + u_{i,h+1},
+      \qquad
+      \widehat{\mathrm{RV}}_{i,h+1}^{T}
+      = \exp\Bigl(\hat{a}_h + \hat{b}_h \ln S_{i,h+1} + \tfrac{1}{2}\hat{\sigma}_{T,h}^{2}\Bigr)
+    \]
+    \begin{itemize}\footnotesize
+      \setlength{\itemsep}{1.5pt}
+      \item \textbf{先読みなしの推定}：評価対象のIPO・対照銘柄を除く既上場株に、同じ観測日数 $h$ と初日の取引開始時刻を当てはめた「擬似IPO窓」を作る。予測時点までに観測されたデータのみを用い、最小二乗法（Ordinary Least Squares, OLS）で $(\hat{a}_h, \hat{b}_h, \hat{\sigma}_{T,h}^2)$ を推定する。
+      \item \textbf{校正の役割と縮小リスクの確認}：$S_{i,h+1}$ と $\mathrm{RV}_{i,h+1}$ の尺度や分布の違いを線形校正で調整し、付録3の $\tfrac{1}{2}\hat{\sigma}^2$ 補正で条件付き平均へ復元する。既上場株で推定した傾き $\hat{b}_h$ により、変動の大きいIPOの予測値が過度に小さく見積もられないかも未校正版との比較で確認する。
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% Appendix 3: QLIKE の最適予測と対数尺度からの水準復元
+\stepcounter{appframe}
+\begin{frame}[noframenumbering]{付録 3：QLIKE の最適予測と対数尺度からの水準復元}
   \setlength{\abovedisplayskip}{4pt}
   \setlength{\belowdisplayskip}{4pt}
-  \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_t[\cdot]$ は第 $t$ 営業日時点の条件付き期待値）}
+  \begin{block}{1. QLIKE の最適予測 ＝ 条件付き平均（$\mathbb{E}_h[\cdot]$ は上場 $h$ 日目引け時点の条件付き期待値）}
     \[
-      \frac{\partial}{\partial f}\,\mathbb{E}_t\!\left[\frac{\mathrm{RV}_{t+1}}{f} - \ln\frac{\mathrm{RV}_{t+1}}{f} - 1\right]
-      = -\frac{\mathbb{E}_t[\mathrm{RV}_{t+1}]}{f^2} + \frac{1}{f} = 0
+      \frac{\partial}{\partial f}\,\mathbb{E}_h\!\left[\frac{\mathrm{RV}_{i,h+1}}{f} - \ln\frac{\mathrm{RV}_{i,h+1}}{f} - 1\right]
+      = -\frac{\mathbb{E}_h[\mathrm{RV}_{i,h+1}]}{f^2} + \frac{1}{f} = 0
       \quad\Longrightarrow\quad
-      f^* = \mathbb{E}_t[\mathrm{RV}_{t+1}]
+      f^* = \mathbb{E}_h[\mathrm{RV}_{i,h+1}]
     \]
     \begin{itemize}
       \setlength{\itemsep}{1pt}
@@ -67,28 +103,28 @@
   \end{block}
 
   \vspace{0.8mm}
-  \begin{block}{2. 両モデル共通の原尺度復元則（$\ln \mathrm{RV}_{i,h+1} = \mu_{i,h}^m + \varepsilon_{i,h+1}^m,\; m \in \{M, T\}$）}
+  \begin{block}{2. 対数尺度から元の水準への復元（$\ln \mathrm{RV}_{i,h+1} = \mu_{i,h} + \varepsilon_{i,h+1},\; \mathbb{E}_h[\varepsilon_{i,h+1}] = 0$）}
     \[
-      \mathbb{E}_t[\mathrm{RV}_{i,h+1}] > e^{\mu_{i,h}^m}\,\text{（Jensen の不等式）}
+      \mathbb{E}_h[\mathrm{RV}_{i,h+1}] \ge e^{\mu_{i,h}}\,\text{（Jensen の不等式）}
       \quad
-      \widehat{\mathrm{RV}}_{i,h+1}^{m} = \exp\Bigl(\hat{\mu}_{i,h}^{m} + \tfrac{1}{2}\hat{\sigma}_{m,h}^2\Bigr)
+      \widehat{\mathrm{RV}}_{i,h+1} = \exp\Bigl(\hat{\mu}_{i,h} + \tfrac{1}{2}\hat{\sigma}_{h}^2\Bigr)
     \]
     \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{条件付き正規・等分散近似と Smearing 代替}：$\hat{\mu}_{i,h}^{M}$ は MIDAS 予測値、$\hat{\mu}_{i,h}^{T} = \hat{a}_h + \hat{b}_h \ln S_{i,h+1}$ は TSFM 日次校正値。各残差分散 $\hat{\sigma}_{m,h}^2$ を予測原点以前の同一訓練行から推定し、非正規頑健性として Smearing 推定量 $\frac{1}{n}\sum e^{\hat{\varepsilon}_s}$（Duan, 1983；条件付き指数モーメント一定の近似）も確認する。
-      \item \textbf{日次校正の役割}：$S_{i,h+1}$ はレンジ分散の区間別中央値和である一方、評価対象は収益率2乗和 $\mathrm{RV}_{i,h+1}$ であり尺度・分布が異なる。OLS による線形・分散校正で両モデルの復元条件を統一する。
+      \item \textbf{条件付き正規・等分散近似}：付録2の TSFM 日次校正値 $\hat{\mu}_{i,h}^{T} = \hat{a}_h + \hat{b}_h \ln S_{i,h+1}$ および対数尺度で予測する従来モデルに対し、予測時点以前の訓練データから残差分散 $\hat{\sigma}_h^2$ を推定して元の水準の条件付き平均へ復元する。
+      \item \textbf{非正規性への対応：Smearing 推定量}：誤差分布の歪みや裾の重さに対する頑健性検証として、条件付き指数モーメント一定の近似に基づく Smearing 推定量 $\widehat{\mathrm{RV}}_{i,h+1} = \exp(\hat{\mu}_{i,h})\cdot\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$（Duan, 1983）も確認する。
     \end{itemize}
   \end{block}
 \end{frame}
 
-% Appendix 3: 対照銘柄のマッチング手法
+% Appendix 4: 対照銘柄のマッチング手法
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 3：対照銘柄のマッチング手法}
+\begin{frame}[noframenumbering]{付録 4：対照銘柄のマッチング手法}
   \begin{block}{1. 同業種＋時価総額による最近傍マッチング（Ritter, 1991）}
     \begin{itemize}
       \setlength{\itemsep}{2pt}
-      \item 上場から一定期間（例：3〜5年以上）を経た同業種（SIC／GICS）の既上場株から、時価総額が最も近い1銘柄を選定する（IPO 実証研究の標準手法）。
-      \item 頑健性検証では上位 $K$ 銘柄それぞれで損失を算出して平均する（1対 $K$ マッチング）手法も併用し、単一対照銘柄による偶然のノイズを抑える。
+      \item 同業種かつ時価総額が最も近い既上場株を1銘柄選ぶIPO実証研究の標準手法。本研究では上場から3〜5年以上を経た銘柄を候補とし、業種はSIC／GICSを用いる。
+      \item 頑健性検証では上位 $K$ 銘柄それぞれで損失を算出して平均する1対 $K$ マッチングも併用し、単一対照銘柄による偶然のノイズを抑える。
     \end{itemize}
   \end{block}
 
@@ -102,53 +138,8 @@
     \]
     \begin{itemize}
       \setlength{\itemsep}{2pt}
-      \item 高頻度・市場マイクロストラクチャー実証では、時価総額 $\mathrm{Cap}$ と株価水準 $\mathrm{Price}$ の正規化距離を最小化する1対1マッチング（非復元）が推奨されている。
+      \item 高頻度データや市場マイクロストラクチャーの実証研究では、時価総額 $\mathrm{Cap}$ と株価水準 $\mathrm{Price}$ の正規化距離を最小化する1対1マッチングが推奨されており、候補が限られる場合は非復元が望ましい。
       \item \textbf{先読みバイアスの回避}：マッチングには上場時点で観測可能な情報（業種・取引所・時価総額・初値水準等）のみを用い、上場後の出来高やボラティリティは使用しない。
     \end{itemize}
   \end{block}
-\end{frame}
-
-% Appendix 4: 発展案（Teller et al., 2026 の類似部分系列転移学習）
-\stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 4：発展案（Teller et al., 2026 の類似部分系列転移学習）}
-  \begin{itemize}
-    \setlength{\itemsep}{3pt}
-    \item 主基準は5分足 \textbf{Pooled log-MIDAS} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
-  \end{itemize}
-
-  \vspace{3mm}
-  \textbf{類似部分系列によるマルチソース転移学習の手順（Teller et al., 2026）}
-  \vspace{2.5mm}
-  \begin{center}
-  \begin{tikzpicture}[
-    x=1cm, y=1cm,
-    stephead/.style={
-      rectangle, rounded corners=3pt, fill=madridBlue, text=white,
-      minimum width=3.02cm, minimum height=0.62cm, align=center,
-      font=\scriptsize\bfseries, inner sep=2pt
-    },
-    stepbody/.style={
-      rectangle, rounded corners=3pt, fill=madridPale, draw=madridBar, line width=0.65pt,
-      text width=2.72cm, minimum height=2.45cm, align=left,
-      font=\scriptsize, inner sep=4.5pt, anchor=north
-    },
-    flowarrow/.style={-{Stealth[length=2.2mm,width=1.9mm]}, line width=1.05pt, color=madridBlue}
-  ]
-    \node[stephead] (h1) at (0.0, 0) {1. 非重複分割};
-    \node[stepbody] (b1) at ([yshift=-1.3mm]h1.south) {長履歴の既上場株の特徴・ラベル系列を、長さ $L$ の非重複部分系列に分割する。};
-
-    \node[stephead] (h2) at (3.54, 0) {2. 距離の算出};
-    \node[stepbody] (b2) at ([yshift=-1.3mm]h2.south) {動的時間伸縮法（Dynamic Time Warping, DTW）で、新規上場株の直近 $L$ 日間の特徴推移との距離を測る。};
-
-    \node[stephead] (h3) at (7.08, 0) {3. 類似抽出};
-    \node[stepbody] (b3) at ([yshift=-1.3mm]h3.south) {全距離分布の下位 $q$\% に入る類似部分系列のみを抽出する（原論文は 25・50・75\% を比較；本研究では過去の検証期間で選定可）。};
-
-    \node[stephead] (h4) at (10.62, 0) {4. 統合推定};
-    \node[stepbody] (b4) at ([yshift=-1.3mm]h4.south) {抽出した部分系列と新規上場株の履歴を結合し、予測モデルの係数を推定する。};
-
-    \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
-    \draw[flowarrow] ([xshift=0.8mm]b2.east) -- ([xshift=-0.8mm]b3.west);
-    \draw[flowarrow] ([xshift=0.8mm]b3.east) -- ([xshift=-0.8mm]b4.west);
-  \end{tikzpicture}
-  \end{center}
 \end{frame}

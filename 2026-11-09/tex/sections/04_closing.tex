@@ -1,4 +1,4 @@
-% Slide 15: 使用データ
+% Slide 14: 使用データ
 \begin{frame}{使用データ}
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}p{0.16\textwidth}p{0.80\textwidth}@{}}
@@ -10,29 +10,29 @@
     \textbf{銘柄リスト} &
       SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。 \\
     \textbf{株価データ} &
-      5分足OHLC株価データを用いる（評価対象の日次RVと共通5分足入力 $v_{t,q}$ を同一データから算出）。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
+      5分足OHLC株価データから日次RVとレンジ分散 $v_{t,q}$ を算出する。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得可否を確認し、不足があれば他のデータソースも検討する。 \\
     \textbf{対象期間} &
-      データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開翌日（2026年9月1日）以降の上場銘柄をリークのない厳密な検証サンプルとし、それ以前の銘柄とは分離して集計する。 \\
+      取得可能なデータ期間を確認したうえで決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開翌日の2026年9月1日以降の上場銘柄を主検証サンプルとし、それ以前の銘柄とは分けて集計する。 \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
-% Slide 16: ご助言いただきたい点（議論・確認事項）
+% Slide 15: ご助言いただきたい点（議論・確認事項）
 \begin{frame}{ご助言いただきたい点}
   \begin{enumerate}
     \setlength{\itemsep}{7.5pt}
+    \item \textbf{比較基準となる従来モデルの選定}\\
+      {\small\color{madridSlate} 上場初期の1〜5営業日という極端な短履歴において、5分足系列を用いる TSFM の比較対象として、どのような従来モデルを基準に据えるべきか。}
     \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
-      {\small\color{madridSlate} TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。}
-    \item \textbf{既上場株の季節性・校正関係の上場初日への転移性}\\
-      {\small\color{madridSlate} 既上場株から推定した日内季節形状 $\hat{s}_q$ や日次校正関係は、初取引ショックが大きいIPO初日にどこまで有効に機能するか。過去IPOを用いたイベント時間回帰等での補強は必要か。}
-    \item \textbf{共通入力の代理変数と対照銘柄のマッチング基準}\\
-      {\small\color{madridSlate} 共通入力として Parkinson レンジ分散 $v_{t,q}$ と2乗収益率 $r_{t,q}^2$ のどちらを主仕様とすべきか。また、対照銘柄選定では上場時点で観測可能な業種・時価総額・取引所・株価水準のどれを優先すべきか。}
-    \item \textbf{変則区間とペア損失差の統計的検定}\\
-      {\small\color{madridSlate} 初日開始スロットの中途約定や短縮取引日の扱い、および断面ペアの損失差 $\Delta_I,\,\Gamma$ に対する暦日クラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）の適用方法は適切か。}
+      {\small\color{madridSlate} 2026年8月31日の TimesFM-3 公開後の IPO に絞るとリークは防げるがサンプル数が限られる。より早い時期に公開された TSFM の併用や検証期間の設計はどうすべきか。}
+    \item \textbf{既上場株から推定した季節性・校正の上場初日への適用}\\
+      {\small\color{madridSlate} 既上場株から推定した日内季節成分 $\hat{s}_q$ や日次校正は、変動が大きいIPO初日でも予測値を既上場株の水準へ過度に縮小させることなく機能するか。また、入力は $v_{t,q}$ と $r_{t,q}^2$ のどちらを基本とすべきか。}
+    \item \textbf{対照銘柄のマッチング基準とペア損失差の統計的検定}\\
+      {\small\color{madridSlate} 対照銘柄選定では業種・時価総額・取引所・株価水準のどれを優先すべきか。また、クロスセクションのペア損失差 $\Delta_I, \Gamma$ に対する暦日クラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）の適用方法は適切か。}
   \end{enumerate}
 \end{frame}
 
-% Slide 17: 参考文献・データ（1 / 2）
+% Slide 16: 参考文献・データ（1 / 2）
 \begin{frame}{参考文献・データ（1 / 2）}
   \fontsize{6.8pt}{9.3pt}\selectfont
 
@@ -50,14 +50,16 @@
 
   \kyotoref{Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) ``Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,'' \textit{Advances in Neural Information Processing Systems}, Vol.~37 (NeurIPS 2024). \href{https://arxiv.org/abs/2401.03955}{https://arxiv.org/abs/2401.03955} \mbox{（2026年12月6日閲覧）}}
 
-  \kyotoref{Ghysels, E., P. Santa-Clara and R. Valkanov (2006) ``Predicting Volatility: Getting the Most Out of Return Data Sampled at Different Frequencies,'' \textit{Journal of Econometrics}, Vol.~131, No.~1--2, pp.~59--95. \href{https://doi.org/10.1016/j.jeconom.2005.01.004}{https://doi.org/10.1016/j.jeconom.2005.01.004}}
+  \kyotoref{Goel, A., P. Pasricha, M. Magris and J. Kanniainen (2025) ``Foundation Time-Series AI Model for Realized Volatility Forecasting,'' arXiv:2505.11163. \href{https://arxiv.org/abs/2505.11163}{https://arxiv.org/abs/2505.11163} \mbox{（2026年12月7日閲覧）}}
+
+  \kyotoref{Jain, A. and R. Sen (2026) ``TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,'' \textit{Google Research Blog}, 31 August 2026. \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/} \mbox{（2026年12月6日閲覧）}}
 \end{frame}
 
 % Slide 18: 参考文献・データ（2 / 2）
 \begin{frame}{参考文献・データ（2 / 2）}
   \fontsize{6.8pt}{9.3pt}\selectfont
 
-  \kyotoref{Jain, A. and R. Sen (2026) ``TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,'' \textit{Google Research Blog}, 31 August 2026. \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/} \mbox{（2026年12月6日閲覧）}}
+  \kyotoref{Li, J., Y. Li, A. J. Patton and T. Xie (2026) ``Online Forecast Evaluation with High-Frequency Proxies,'' Working Paper, 3 July 2026. \href{https://public.econ.duke.edu/~ap172/LLPX_july26.pdf}{https://public.econ.duke.edu/\textasciitilde{}ap172/LLPX\_july26.pdf} \mbox{（2026年12月7日閲覧）}}
 
   \kyotoref{Parkinson, M. (1980) ``The Extreme Value Method for Estimating the Variance of the Rate of Return,'' \textit{The Journal of Business}, Vol.~53, No.~1, pp.~61--65. \href{https://doi.org/10.1086/296071}{https://doi.org/10.1086/296071}}
 
