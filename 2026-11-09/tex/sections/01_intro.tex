@@ -4,17 +4,17 @@
 \end{frame}
 
 % Slide 2: 問題意識
-\begin{frame}{問題意識：価格履歴が数日分しかない}
+\begin{frame}{問題意識：数日分の単独履歴では市場環境を捉えられない}
   \begin{itemize}
-    \setlength{\itemsep}{8pt}
-    \item 新規上場株には、上場直後の数日分の価格データしか存在しない。
-    \item 一方で、投資家は損失リスクの見積もりや売買判断のため、翌日の価格変動の大きさを把握する必要がある。
-    \item 従来の統計モデルは長期の過去データを用いてパラメータを推定するため、数日分の履歴では推定が不安定になりやすい。
+    \setlength{\itemsep}{7.5pt}
+    \item 新規上場株には上場直後の数日分の価格データしか存在せず、銘柄単独の実現分散（RV）だけでは市場全体のボラティリティ局面や業種共通ショックを識別しにくい。
+    \item 金融資産のボラティリティには市場・業種を通じた強い共通成分が存在し（Bollerslev et al., 2018）、市場指標や同業種ETFの情報は上場初日から利用可能である。
+    \item 最新世代の時系列基盤モデル（TimesFM-3 や Chronos-2）は外生共変量をゼロショットで取り込む多変量推論を中核機能とするが、新規上場株の極短履歴における有効性は未検証である。
   \end{itemize}
 
-  \vspace{5mm}
+  \vspace{4mm}
   \begin{block}{研究の問い}
-    \centering\textbf{価格履歴が数日分しかない状況で、有効に機能する予測手法はどれか}
+    \centering\textbf{市場・同業種ボラティリティを共変量に加えたとき、多変量の時系列基盤モデルは従来モデルを上回るか}
   \end{block}
 \end{frame}
 
@@ -22,101 +22,101 @@
 \begin{frame}{比較する2つの手法}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{従来モデル（主基準）}
-        {\footnotesize\color{madridSlate} Heterogeneous Autoregressive（HAR）モデル\\主基準：Pooled log-HAR（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
+      \begin{block}{従来モデル（主基準・共変量付き）}
+        {\footnotesize\color{madridSlate} Heterogeneous Autoregressive（HAR）モデルの外生共変量拡張（HAR-X）\\主基準：Pooled log-HAR-X（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
         \vspace{1.5mm}
         \begin{itemize}
-          \setlength{\itemsep}{4.5pt}
-          \item 前日・過去1週間などのラグ構造をあらかじめ指定する。
-          \item 他の既上場株を統合して共通パラメータを一括推定する。
-          \item 新規上場株の履歴長に応じた仕様にデータを入力して予測する。
+          \setlength{\itemsep}{4pt}
+          \item 銘柄自身のラグに加え、市場ETF・同業種ETFのRVを説明変数に含める。
+          \item 他の既上場株を統合して共通係数を一括推定する。
+          \item 新規上場株の履歴長に応じた縮小仕様へ市場共変量と併せて入力する。
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{時系列基盤モデル}
-        {\footnotesize\color{madridSlate} Time Series Foundation Model（TSFM）\\例：TimesFM-3（Jain and Sen, 2026）}
+      \begin{block}{多変量・共変量付き TSFM（主提案）}
+        {\footnotesize\color{madridSlate} Time Series Foundation Model（TSFM）\\主候補：TimesFM-3（Jain and Sen, 2026）}
         \vspace{1.5mm}
         \begin{itemize}
-          \setlength{\itemsep}{4.5pt}
-          \item 大規模な時系列データで事前学習されている。
-          \item 追加学習を行わずに予測できる（ゼロショット予測）。
-          \item 数日分のデータをそのまま入力し、翌日の値を予測する。
+          \setlength{\itemsep}{4pt}
+          \item 大規模データで多変量・共変量推論を含めて事前学習されている。
+          \item 重みを固定したまま、対象銘柄と同一期間の市場・業種共変量を同時入力する。
+          \item 単変量版（共変量なし）とも比較し、共変量追加による改善幅を検証する。
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{3.5mm}
+  \vspace{3mm}
   \begin{center}
-    \textbf{予測対象の銘柄には、両手法とも同一日数の履歴を入力して予測精度を比較する}
+    \textbf{予測対象の銘柄には両手法とも同一日数の履歴と同一の市場・業種共変量を与えて比較する}
   \end{center}
 \end{frame}
 
 % Slide 4: 先行研究
 \begin{frame}{先行研究}
   \footnotesize
-  \renewcommand{\arraystretch}{1.24}
-  \begin{tabular}{@{}p{0.16\textwidth}p{0.18\textwidth}p{0.59\textwidth}@{}}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}p{0.16\textwidth}p{0.19\textwidth}p{0.58\textwidth}@{}}
     \toprule
     \textbf{分類} & \textbf{研究} & \textbf{主な内容・知見} \\
     \midrule
     新規上場・\newline 短期データ &
       Teller et al. (2026) &
-      他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.2mm]
+      他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.1mm]
     TSFM比較\newline（既上場資産） &
       Brini (2026) &
-      株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.2mm]
+      株・為替・先物50銘柄の単変量系列でゼロショットTSFMと従来モデルを比較。1・5・22日先の全3期間で準尤度損失（Quasi-Likelihood, QLIKE）の平均がlog-HARを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.1mm]
     TSFM比較\newline（既上場資産） &
       Zeri (2026) &
-      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。先行き5日間・20日間の平均分散ではTSFM単独はlog-HARに及ばず等ウェイト結合で改善（1日先ではTimesFM-3がlog-HARを僅差で上回る）。 \\
+      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで過去共変量付きTSFMとlog-HAR-Xを比較。先行き5日間・20日間の平均分散ではTSFM単独はlog-HARに及ばず等ウェイト結合で改善（1日先ではTimesFM-3がlog-HARを僅差で上回る）。 \\
     \bottomrule
   \end{tabular}
 
-  \vspace{2mm}
+  \vspace{1.8mm}
   \normalsize
   \begin{block}{先行研究の整理}
-    調査した範囲では、新規上場株の上場初期（数日分）のRV予測（Teller et al., 2026）と、既上場資産でのゼロショットTSFM検証（Brini, 2026；Zeri, 2026）は別個に扱われてきた。
+    TimesFM-3（Jain and Sen, 2026）や Chronos-2（Ansari et al., 2025）はゼロショット共変量推論に対応し、Zeri (2026) も既上場商品先物で共変量付き比較を行うが、調査した範囲では新規上場株の極短履歴で市場・業種ETFのRVを共変量とした同日比較は見当たらない。
   \end{block}
 \end{frame}
 
 % Slide 5: 先行研究の限界と本研究の切り口
 \begin{frame}{先行研究の限界と本研究の切り口}
-  \renewcommand{\arraystretch}{1.28}
+  \renewcommand{\arraystretch}{1.26}
   \begin{center}
-  \begin{tabular}{@{}p{0.42\textwidth}ccc@{}}
+  \begin{tabular}{@{}p{0.44\textwidth}ccc@{}}
     \toprule
     \textbf{観点} & \textbf{Teller et al. (2026)} & \textbf{Brini / Zeri (2026)} & \textbf{\color{madridBlue}本研究} \\
     \midrule
     新規上場直後（数日分）の日次RV予測 & ○ & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
-    重み固定のゼロショットTSFM評価 & × & ○ & \textbf{\color{madridBlue}○} \\
+    市場・業種ETFのRV共変量付きゼロショットTSFM評価 & × & △（既上場・商品先物） & \textbf{\color{madridBlue}○} \\
     対照銘柄を同日数に切り揃え同日評価 & × & — & \textbf{\color{madridBlue}○} \\
     TSFM公開後のIPOによるリーク回避 & — & ×（既上場資産） & \textbf{\color{madridBlue}○} \\
     \bottomrule
   \end{tabular}
   \end{center}
 
-  \vspace{2.5mm}
+  \vspace{2mm}
   \begin{alertblock}{本研究が埋める2つの空白}
     \begin{enumerate}
-      \setlength{\itemsep}{3pt}
-      \item \textbf{上場直後の数日履歴での直接比較}：新規上場株の初期数日間において、他銘柄から推定する Pooled log-HAR と重み固定のゼロショットTSFMを同一履歴長で直接比較する。
-      \item \textbf{対照銘柄との同一履歴長・同日比較}：既上場の対照銘柄も同じ日数分に切り揃えて同日評価に含め、新規上場株での改善幅を対照銘柄と比較する。
+      \setlength{\itemsep}{2.5pt}
+      \item \textbf{市場・業種共変量付き TSFM と HAR-X の直接比較}：新規上場株の初期数日間に同一の市場・同業種ボラティリティ共変量を与え、重み固定の多変量 TSFM と Pooled log-HAR-X を比較する。
+      \item \textbf{対照銘柄・単変量版との多面的比較}：対照銘柄を同一日数に切り揃えて同日評価するとともに、共変量なしの単変量版とも比較し、共変量による改善効果を切り分ける。
     \end{enumerate}
   \end{alertblock}
 
-  \slidesource{出典：Corsi (2009)；Teller et al. (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
+  \slidesource{出典：Corsi (2009)；Bollerslev et al. (2018)；Teller et al. (2026)；Ansari et al. (2025)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
 \end{frame}
 
 % Slide 6: 研究課題
 \begin{frame}{研究課題}
   \begin{block}{課題 1}
-    \textbf{新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測損失が小さいか。}
+    \textbf{市場・同業種ボラティリティを共変量に含めた新規上場株の翌日RV予測において、Pooled log-HAR-X と多変量 TSFM のどちらの予測損失が小さいか（また共変量追加で単変量版より改善するか）。}
   \end{block}
 
   \vspace{3mm}
 
   \begin{block}{課題 2}
-    \textbf{TSFMへの切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。}
+    \textbf{Pooled log-HAR-X から多変量 TSFM への切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。}
   \end{block}
 \end{frame}

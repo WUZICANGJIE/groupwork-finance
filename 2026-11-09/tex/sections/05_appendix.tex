@@ -18,29 +18,30 @@
   \vskip0pt%
 }
 
-% Appendix 1: Pooled log-HAR の推定・復元に関する技術的補足
+% Appendix 1: Pooled log-HAR-X の推定・復元に関する技術的補足
 \stepcounter{appframe}
-\begin{frame}[noframenumbering]{補足 1：Pooled log-HAR の推定・復元に関する技術的補足}
+\begin{frame}[noframenumbering]{補足 1：Pooled log-HAR-X の推定・復元に関する技術的補足}
+  \setlength{\abovedisplayskip}{4pt}
+  \setlength{\belowdisplayskip}{4pt}
   \begin{block}{説明変数の厳密な定義と原尺度への復元}
-    \vspace{1mm}
     \[
       \mathrm{RV}_{i,t}^{(w)} = \frac{1}{5}\sum_{k=0}^{4}\mathrm{RV}_{i,t-k}, \qquad
       \mathrm{RV}_{i,t}^{(m)} = \frac{1}{22}\sum_{k=0}^{21}\mathrm{RV}_{i,t-k}, \qquad
-      \widehat{\mathrm{RV}}_{t+1} = \exp\Bigl(\widehat{\ln\mathrm{RV}}_{t+1} + \tfrac{1}{2}\hat{\sigma}_\varepsilon^2\Bigr)
+      \widehat{\mathrm{RV}}_{i,t+1} = \exp\Bigl(\widehat{\ln\mathrm{RV}}_{i,t+1} + \tfrac{1}{2}\hat{\sigma}_\varepsilon^2\Bigr)
     \]
     \begin{itemize}
-      \setlength{\itemsep}{1.5pt}
-      \item 対数予測値をそのまま指数変換すると条件付き幾何平均（対称誤差下で条件付き中央値）となり QLIKE 評価で過小バイアスが生じるため、条件付き正規・等分散近似のもと残差分散推定値 $\hat{\sigma}_\varepsilon^2$ で条件付き平均へ補正する。
+      \setlength{\itemsep}{1pt}
+      \item 市場週次項 $\mathrm{RV}_{t}^{\mathrm{mkt},(w)}$ も同様に直近5営業日の平均実現分散として定義する。対数予測値をそのまま指数変換すると条件付き幾何平均（対称誤差下で条件付き中央値）となるため、条件付き正規・等分散近似のもと残差分散推定値 $\hat{\sigma}_\varepsilon^2$ で条件付き平均へ補正する。
     \end{itemize}
   \end{block}
 
-  \vspace{2mm}
+  \vspace{0.8mm}
   \begin{block}{パネル推定上の設計ルール}
     \begin{itemize}
       \setlength{\itemsep}{2pt}
-      \item \textbf{個別固定効果（$\alpha_i$）を置かない理由}：Bollerslev et al. (2018) は各資産の基準水準を制御しつつ共通の動的係数を統合推定するが、新規上場株には固有水準 $\alpha_i$ を推定できないため共通切片 $\beta_0$ へ簡略化する（成熟株水準への下方バイアスは過去IPOのイベント時間回帰等で別途確認）。
-      \item \textbf{リーク防止と縮小モデルの再推定}：予測原点時点で目的変数が観測済みの既上場株のみを用い、履歴長別（日次のみ／日次＋週次／完全3項）に縮小モデルをそれぞれ再推定する（対照銘柄自身は除外）。
-      \item \textbf{主基準としての利点}：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）で広く用いられる HAR 型基準との対応関係が明確である。
+      \item \textbf{個別固定効果（$\alpha_i$）を置かない理由}：Bollerslev et al. (2018) は各資産の基準水準を制御しつつ共通の動的係数を統合推定するが、新規上場株には固有水準 $\alpha_i$ を推定できないため共通切片 $\beta_0$ へ簡略化する（市場・業種共変量で共通変動を吸収しつつ、残余の下方バイアスは過去IPOのイベント時間回帰等で別途確認）。
+      \item \textbf{リーク防止と縮小モデルの再推定}：予測原点時点で目的変数が観測済みの既上場株のみを用い、履歴長別（日次＋共変量／日次・週次＋共変量／完全3項＋共変量）に縮小モデルをそれぞれ再推定する（対照銘柄自身は除外）。
+      \item \textbf{主基準としての利点}：調整パラメータが不要で再現性が高く、市場・業種共変量を組み込んだうえで先行研究（Brini, 2026；Zeri, 2026）の HAR 型基準との対応関係も明確である。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -76,7 +77,7 @@
     \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
       \item \textbf{条件付き正規近似と代替法}：等分散近似のもと予測原点以前の残差分散 $\hat{\sigma}^2$ で $+\tfrac{1}{2}\hat{\sigma}^2$ を補正する。非正規時は標本平均 $\frac{1}{n}\sum_{s=1}^{n} e^{\hat{\varepsilon}_s}$ による Smearing 推定量（Duan, 1983；$\mathbb{E}_t[e^{\varepsilon_{t+1}}]$ が一定との近似）も利用可能。
-      \item \textbf{TSFM の中央値出力と線形校正}：$\exp\bigl(\hat{q}_{0.5}(\ln\mathrm{RV}_{t+1})\bigr) = \hat{q}_{0.5}(\mathrm{RV}_{t+1})$ は条件付き中央値であり、条件付き対数正規近似のもとでは条件付き平均を下回る。対照銘柄を除く既上場株（同一履歴長に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5}(\ln\mathrm{RV}_{i,t+1}) + u_{i,t+1}$ を最小二乗法（OLS）推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
+      \item \textbf{多変量 TSFM の中央値出力と線形校正}：$\exp(\hat{q}_{0.5})$ は条件付き中央値であり、条件付き対数正規近似のもとでは条件付き平均を下回る。対照銘柄を除く既上場株（同一履歴長・同一共変量仕様に制限、予測原点までに実績判明）で履歴長別に $\ln\mathrm{RV}_{i,t+1} = a + b\,\hat{q}_{0.5} + u_{i,t+1}$ を最小二乗法（OLS）推定し、水準・尺度バイアスと残差分散 $\hat{\sigma}^2$ を一括補正する。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -113,7 +114,7 @@
 \begin{frame}[noframenumbering]{補足 4：発展案（Teller et al., 2026 の類似部分系列転移学習）}
   \begin{itemize}
     \setlength{\itemsep}{3pt}
-    \item 主基準は既上場株を一括推定する \textbf{Pooled log-HAR} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
+    \item 主基準は既上場株を一括推定する \textbf{Pooled log-HAR-X} としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。
   \end{itemize}
 
   \vspace{3mm}

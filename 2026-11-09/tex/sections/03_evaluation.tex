@@ -40,8 +40,8 @@
 \begin{frame}{検証設計と判定基準：対照銘柄との比較}
   \begin{itemize}
     \setlength{\itemsep}{2pt}
-    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし（業種・時価総額等を候補）、同一の履歴長（上場初日は開始時刻も整合）に揃えて入力する。
-    \item 表中の TSFM は重み固定の \textbf{TimesFM-3}（純粋ゼロショット・校正版を分離報告）とし、各予測日（\textbf{2・6・23日目}等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。
+    \item 各新規上場株に同一 GICS セクターの既上場株（対照銘柄）を時価総額最近傍等で1銘柄マッチングし、同一の履歴長（上場初日は開始時刻も整合）と同一の市場・業種共変量を入力する。
+    \item 表中の TSFM は重み固定の \textbf{共変量付き TimesFM-3}（純粋ゼロショット・校正版を分離報告）とし、各予測日（\textbf{2・6・23日目}等）で4セルすべて評価可能な同一ペアの平均 QLIKE を比較する。
   \end{itemize}
 
   \vspace{1.2mm}
@@ -49,7 +49,7 @@
     \renewcommand{\arraystretch}{1.32}
     \begin{tabular}{@{}lcc@{}}
       \toprule
-      \textbf{予測対象} & \textbf{主基準（Pooled log-HAR）} & \textbf{TSFM（TimesFM-3）} \\
+      \textbf{予測対象} & \textbf{主基準（Pooled log-HAR-X）} & \textbf{多変量 TSFM（TimesFM-3）} \\
       \midrule
       \textbf{新規上場株} & 損失 \cnum{1} & 損失 \cnum{2} \\
       \textbf{対照銘柄（同一日数に制限）} & 損失 \cnum{3} & 損失 \cnum{4} \\
@@ -63,9 +63,9 @@
     \vspace{1mm}
     \begin{itemize}
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、TSFM が従来モデルを上回る。
-      \item \textbf{改善幅の群間差}：相対改善幅 $> 0$ なら、TSFM の改善幅は対照銘柄より大きい（\cnum{1} $-$ \cnum{2} と併せて解釈）。
-      \item \textbf{頑健性検証の予定}：短縮取引日の分離、ランダムウォーク基準（$\widehat{\mathrm{RV}}_{t+1}=\mathrm{RV}_t$）、および過去IPO標本によるイベント時間回帰を追加基準とした比較等を今後検討する。
+      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、多変量 TSFM が従来モデルを上回る。
+      \item \textbf{改善幅の群間差}：相対改善幅 $> 0$ なら、改善幅は対照銘柄より大きい（\cnum{1} $-$ \cnum{2} と併せて解釈）。
+      \item \textbf{共変量効果と頑健性検証}：同一ペア・暦日・履歴長・校正口径のもと単変量版との損失差 $L_{\text{無}}-L_{\text{有}}>0$ で共変量寄与を評価する（プラセボ共変量や VIX 追加、Chronos-2 長期共変量、イベント時間回帰等も今後検討）。
     \end{itemize}
   \end{block}
 \end{frame}

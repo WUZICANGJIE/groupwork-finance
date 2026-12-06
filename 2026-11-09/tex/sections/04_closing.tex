@@ -9,8 +9,8 @@
       米国の NYSE・Nasdaq に通常IPOで新規上場した事業会社の普通株を対象とする。 \\
     \textbf{銘柄リスト} &
       SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。 \\
-    \textbf{株価データ} &
-      5分足株価データを用いる。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
+    \textbf{株価・共変量} &
+      対象銘柄・対照銘柄に加え、市場ETF（SPY）とGICSセクターETFの5分足株価データを用いる。まず京都大学で利用可能な LSEG Workspace で取得を検証し、不足があれば他のデータソースも検討する。 \\
     \textbf{対象期間} &
       データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開翌日（2026年9月1日）以降の上場銘柄をリークのない厳密な検証サンプルとし、それ以前の銘柄とは分離して集計する。 \\
     \bottomrule
@@ -23,10 +23,10 @@
     \setlength{\itemsep}{8pt}
     \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
       {\small\color{madridSlate} TimesFM-3 公開（2026年8月31日）後の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。}
-    \item \textbf{比較対象モデルとリスク指標の範囲}\\
-      {\small\color{madridSlate} RV 予測の比較基準として HAR 以外に長期記憶モデル（ARFIMA）や GARCH 系モデル（Realized GARCH）等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。}
-    \item \textbf{対照銘柄のマッチング基準}\\
-      {\small\color{madridSlate} 既上場株とのマッチングでは、上場時点で観測可能な業種・時価総額・取引所・株価水準のうちどの基準を優先すべきか。}
+    \item \textbf{市場・業種共変量の選定と入力長}\\
+      {\small\color{madridSlate} 共変量として SPY・業種ETF の RV に加え、VIX や出来高変化等も含めるべきか。また、TimesFM-3 の同一長入力（$1:t$）と Chronos-2 の上場前欠損マスク付き長期共変量入力をどう位置づけるべきか。}
+    \item \textbf{対照銘柄のマッチング基準と単変量比較}\\
+      {\small\color{madridSlate} 既上場株とのマッチングでは、上場時点で観測可能な業種・時価総額・取引所・株価水準のうちどの基準を優先すべきか。また、単変量版との差（共変量寄与）の報告方針は妥当か。}
     \item \textbf{上場初日の変則区間と統計的検定}\\
       {\small\color{madridSlate} 上場初日の取引開始遅延（例：51区間）や短縮取引日の扱い、および断面ペアの相対改善幅の統計的検定として、暦日単位のクラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）をどう適用すべきか。}
   \end{enumerate}

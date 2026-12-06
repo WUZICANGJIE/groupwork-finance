@@ -11,26 +11,26 @@
     },
     stepbody/.style={
       rectangle, rounded corners=3pt, fill=madridPale, draw=madridBar, line width=0.65pt,
-      text width=2.72cm, minimum height=2.68cm, align=left,
+      text width=2.72cm, minimum height=2.72cm, align=left,
       font=\footnotesize, inner sep=4.5pt, anchor=north
     },
     flowarrow/.style={-{Stealth[length=2.4mm,width=2mm]}, line width=1.1pt, color=madridBlue}
   ]
     % Step 1
     \node[stephead] (h1) at (0.0, 0) {STEP 1\\データ整備・RV算出};
-    \node[stepbody] (b1) at ([yshift=-1.5mm]h1.south) {米国の新規上場株と既上場の対照銘柄を揃え、5分足株価から日次RVを計算する。};
+    \node[stepbody] (b1) at ([yshift=-1.5mm]h1.south) {新規上場株・対照銘柄に加え、市場ETF（SPY）と同業種ETFの5分足から日次RVを算出する。};
 
     % Step 2
-    \node[stephead] (h2) at (3.54, 0) {STEP 2\\翌日のRVを予測};
-    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {1・5・22日目等の引け時点で同一履歴長を入力し、Pooled log-HAR と TSFM で翌日（2・6・23日目等）を予測する。};
+    \node[stephead] (h2) at (3.54, 0) {STEP 2\\共変量付きで翌日予測};
+    \node[stepbody] (b2) at ([yshift=-1.5mm]h2.south) {1・5・22日目等の引け時点で同一履歴長と市場・業種共変量を入力し、HAR-X と多変量TSFMで翌日を予測する。};
 
     % Step 3
     \node[stephead] (h3) at (7.08, 0) {STEP 3\\予測精度を評価};
-    \node[stepbody] (b3) at ([yshift=-1.5mm]h3.south) {翌日の実績値と照合し、QLIKEで各モデルの予測損失を算出する。};
+    \node[stepbody] (b3) at ([yshift=-1.5mm]h3.south) {翌日の実績値と照合し、QLIKEで各モデル（および単変量版）の予測損失を算出する。};
 
     % Step 4
     \node[stephead] (h4) at (10.62, 0) {STEP 4\\改善幅の比較};
-    \node[stepbody] (b4) at ([yshift=-1.5mm]h4.south) {新規上場株と対照銘柄の改善幅を比較し、課題1・2を検証する。};
+    \node[stepbody] (b4) at ([yshift=-1.5mm]h4.south) {新規上場株と対照銘柄の改善幅および共変量追加の効果を比較し、課題1・2を検証する。};
 
     % Arrows between bodies
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
@@ -40,87 +40,90 @@
   \end{center}
 \end{frame}
 
-% Slide 8: 予測対象（定義）
-\begin{frame}{予測対象：日次実現分散（RV）の定義}
-  \begin{block}{RV の定義式}
-    \vspace{1mm}
-    \[
-      r_{t,j} = 100(\ln P_{t,j} - \ln P_{t,j-1}), \qquad
-      \mathrm{RV}_t = \sum_{j=1}^{M_t} r_{t,j}^2
-    \]
+% Slide 8: 予測対象（日次RV）と市場・業種共変量の定義
+\begin{frame}{予測対象（日次RV）と市場・業種共変量の定義}
+  \begin{block}{日次実現分散（RV）と過去共変量ベクトル $\mathbf{z}_{i,t}$}
     \vspace{0.5mm}
+    \[
+      \mathrm{RV}_{i,t} = \sum_{j=1}^{M_{i,t}} r_{i,t,j}^2, \quad
+      r_{i,t,j} = 100(\ln P_{i,t,j} - \ln P_{i,t,j-1}), \qquad
+      \mathbf{z}_{i,t} = \Bigl(\ln \mathrm{RV}_{t}^{\mathrm{mkt}},\;\ln \mathrm{RV}_{t}^{\mathrm{mkt},(w)},\;\ln \mathrm{RV}_{s(i),t}^{\mathrm{sec}}\Bigr)
+    \]
+    \vspace{0.2mm}
   \end{block}
 
-  \vspace{2.5mm}
+  \vspace{2mm}
   \textbf{記号の定義}
   \begin{itemize}
-    \setlength{\itemsep}{3pt}
-    \item $t$：営業日（新規上場株では上場日を $t=1$ とする）
-    \item $j$：第 $t$ 営業日の取引開始から通常取引終了までの5分間隔（通常日は $M_t = 78$ 区間、上場初日や短縮取引日は該当区間数；夜間を除く）
-    \item $P_{t,j}$：第 $t$ 営業日・第 $j$ 区間末の株価（$P_{t,0}$ は当日始値）、$r_{t,j}$：5分足対数収益率（\%）
+    \setlength{\itemsep}{2.5pt}
+    \item $t$：営業日（新規上場株では上場日を $t=1$ とする）、$j$：取引開始から通常取引終了までの5分間隔（通常日は $M_{i,t} = 78$ 区間、上場初日や短縮取引日は該当区間数；夜間を除く）
+    \item $P_{i,t,j}$：銘柄 $i$ の第 $j$ 区間終値（$P_{i,t,0}$ は当日始値）、$r_{i,t,j}$：5分足対数収益率（\%）
   \end{itemize}
 
-  \vspace{2.5mm}
-  \textbf{特徴と評価手順}
+  \vspace{2mm}
+  \textbf{外生共変量 $\mathbf{z}_{i,t}$ の構成（予測原点 $t$ 引け時点で確定・先読みなし）}
   \begin{itemize}
-    \setlength{\itemsep}{3pt}
-    \item 非定常な元の株価 $P_{t,j}$ を対数収益率 $r_{t,j}$ に変換し、2乗和で当日の価格変動の大きさを測る。
-    \item 日内変動が激しい日ほど値が大きくなり、騰落方向には依存しない。
-    \item 取引終了時点で翌日の $\mathrm{RV}_{t+1}$ を予測し、翌日の実績値と照合して評価する。
+    \setlength{\itemsep}{2.5pt}
+    \item $\ln \mathrm{RV}_{t}^{\mathrm{mkt}},\,\ln \mathrm{RV}_{t}^{\mathrm{mkt},(w)}$：米国市場ETF（SPY）の当日および直近5営業日平均の対数RV（市場全体の変動局面を反映）。
+    \item $\ln \mathrm{RV}_{s(i),t}^{\mathrm{sec}}$：銘柄 $i$ の所属業種 $s(i)$ に対応するGICSセクターETFの当日対数RV（業種共通の変動を反映）。
+    \item 取引日暦を固定し、必要なRVが欠測または非正（$\mathrm{RV}\le 0$）のペア日は全比較仕様から共通除外して件数を報告する。
   \end{itemize}
 \end{frame}
 
 % Slide 9: 予測対象のイメージ（実データ3層図）
 \begin{frame}{実データ例：Anthropic（ANT）の株価から日次RVへ}
   \begin{center}
-    \includegraphics[width=0.91\textwidth]{../figures/rv_ant.pdf}
+    \includegraphics[width=0.90\textwidth]{../figures/rv_ant.pdf}
   \end{center}
 
-  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（51区間）〜5日目（78区間）の5分足データ。*6日目（11/27）は感謝祭翌日の短縮取引日であり、本図は11/25引け時点の予測設定を示す模式例。}
+  \slidesource{出典：Yahoo Finance（2026年12月6日取得）より作成。Anthropic（Nasdaq: ANT）の上場初日（51区間）〜5日目（78区間）の5分足データ。実分析では同時期の市場ETF（SPY）・情報技術セクターETFの日次RVを共変量として併用する。*6日目（11/27）は感謝祭翌日の短縮取引日（模式例）。}
 \end{frame}
 
-% Slide 10: 従来モデル（Pooled log-HAR の設計）
-\begin{frame}{従来モデル：Pooled log-HAR の設計}
-  \begin{block}{Pooled log-HAR の推定式（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
-    \vspace{1mm}
+% Slide 10: 従来モデル（Pooled log-HAR-X の設計）
+\begin{frame}{従来モデル（主基準）：Pooled log-HAR-X の設計}
+  \begin{block}{Pooled log-HAR-X の推定式（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
+    \vspace{0.8mm}
     \[
       \ln \mathrm{RV}_{i,t+1}
       = \beta_0
         + \beta_d \ln \mathrm{RV}_{i,t}
         + \beta_w \ln \mathrm{RV}_{i,t}^{(w)}
         + \beta_m \ln \mathrm{RV}_{i,t}^{(m)}
+        + \gamma_d \ln \mathrm{RV}_{t}^{\mathrm{mkt}}
+        + \gamma_w \ln \mathrm{RV}_{t}^{\mathrm{mkt},(w)}
+        + \delta_d \ln \mathrm{RV}_{s(i),t}^{\mathrm{sec}}
         + \varepsilon_{i,t+1}
     \]
-    \vspace{0.5mm}
+    \vspace{0.3mm}
   \end{block}
 
   \vspace{1mm}
   \begin{itemize}
     \setlength{\itemsep}{2pt}
-    \item $\mathrm{RV}_{i,t}^{(w)},\,\mathrm{RV}_{i,t}^{(m)}$ は直近5・22営業日の平均実現分散、$\beta_0, \beta_d, \beta_w, \beta_m$ は共通係数、$\varepsilon_{i,t+1}$ は誤差項。
-    \item 予測原点以前の既上場株 $i$ から各履歴長に応じた縮小モデルをそれぞれ再推定し（個別固定効果は置かず共通切片 $\beta_0$ を採用）、原尺度へは分散補正で復元する（補足1）。
+    \item $\mathrm{RV}_{i,t}^{(w)},\,\mathrm{RV}_{i,t}^{(m)}$ は銘柄 $i$ の直近5・22営業日の平均実現分散、$\gamma_d, \gamma_w, \delta_d$ は市場・同業種共変量の共通係数。
+    \item 予測原点以前の既上場株から各履歴長に応じた縮小モデルをそれぞれ再推定し（個別固定効果は置かず共通切片 $\beta_0$ を採用）、原尺度へは分散補正で復元する（補足1）。
   \end{itemize}
 
-  \vspace{2mm}
-  \textbf{履歴長に応じた変数構成の段階的切り替えと多時点比較（Teller et al., 2026）}
-  \vspace{1.2mm}
+  \vspace{1.5mm}
+  \textbf{履歴長に応じた説明変数の段階的切り替え（市場・業種共変量は初日から利用可能）}
+  \vspace{1mm}
   \begin{center}
     \footnotesize
-    \renewcommand{\arraystretch}{1.26}
-    \begin{tabular}{@{}p{0.26\textwidth}p{0.27\textwidth}p{0.39\textwidth}@{}}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{@{}p{0.25\textwidth}p{0.33\textwidth}p{0.34\textwidth}@{}}
       \toprule
-      \textbf{入力履歴（代表予測日）} & \textbf{使用する説明変数} & \textbf{検証の焦点} \\
+      \textbf{入力履歴（代表予測日）} & \textbf{HAR-X の説明変数} & \textbf{検証の焦点} \\
       \midrule
-      1〜4日分（\textbf{2日目}等） & 日次項のみ（$\ln \mathrm{RV}_t$） & 上場初日の変則性・極端な短履歴の影響 \\
-      5〜21日分（\textbf{6日目}等） & 日次項 ＋ 週次項 & 週次情報が揃った段階での TSFM の優位性 \\
-      22日分以上（\textbf{23日目}以降） & 完全3項（日次・週次・月次） & 履歴蓄積に伴う従来モデルの追い上げ有無 \\
+      1〜4日分（\textbf{2日目}等） & 銘柄日次項 ＋ 市場・業種共変量 & 極短履歴で市場・業種情報が効くか \\
+      5〜21日分（\textbf{6日目}等） & 銘柄日次・週次項 ＋ 市場・業種共変量 & 複数日の共変動を TSFM が活かせるか \\
+      22日分以上（\textbf{23日目}以降） & 銘柄完全3項 ＋ 市場・業種共変量 & 履歴蓄積に伴う HAR-X の追い上げ有無 \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
-% Slide 11: 時系列基盤モデル①（TSFM によるゼロショット予測の手順）
-\begin{frame}{時系列基盤モデル①：TSFM によるゼロショット予測の手順}
+% Slide 11: 時系列基盤モデル①（共変量付きゼロショット推論の手順）
+\begin{frame}{時系列基盤モデル①：共変量付きゼロショット予測の手順}
   \begin{center}
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -131,21 +134,21 @@
     },
     stepbody/.style={
       rectangle, rounded corners=3pt, fill=madridPale, draw=madridBar, line width=0.65pt,
-      text width=2.72cm, minimum height=2.05cm, align=left,
-      font=\scriptsize, inner sep=4.5pt, anchor=north
+      text width=2.72cm, minimum height=2.12cm, align=left,
+      font=\scriptsize, inner sep=4.2pt, anchor=north
     },
     flowarrow/.style={-{Stealth[length=2.1mm,width=1.8mm]}, line width=1.05pt, color=madridBlue}
   ]
-    \node[stephead] (h1) at (0.0, 0) {1. 対数変換・入力};
-    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {従来モデルと同一履歴長の対数実現分散 $\ln \mathrm{RV}_{1:t}$ を入力する（指数変換により原尺度の予測値を正に保つ）。};
+    \node[stephead] (h1) at (0.0, 0) {1. 対数変換・多変量入力};
+    \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {銘柄の対数RV $\ln \mathrm{RV}_{i,1:t}$ と同一期間の過去共変量 $\mathbf{z}_{i,1:t}$ を併せて入力する（指数変換により原尺度を正に保つ）。};
 
-    \node[stephead] (h2) at (3.54, 0) {2. ゼロショット推論};
-    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {事前学習済みの重みを固定したまま、翌日の予測分布（複数分位点）を直接出力する。};
+    \node[stephead] (h2) at (3.54, 0) {2. ゼロショット多変量推論};
+    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {重み固定のまま、対象系列と市場・業種共変量の関係を参照し翌日の予測分布（複数分位点）を出力する。};
 
     \node[stephead] (h3) at (7.08, 0) {3. 点予測の抽出};
-    \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {出力分布の中央値 $\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1})$ を対数尺度の点予測として採用する。};
+    \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {出力分布の中央値 $\hat{q}_{0.5}$（下式で定義）を対数尺度の点予測として採用する。};
 
-    \node[stephead] (h4) at (10.62, 0) {4. 原尺度への復元};
+    \node[stephead] (h4) at (10.62, 0) {4. ゼロショット／校正};
     \node[stepbody] (b4) at ([yshift=-1.2mm]h4.south) {純粋なゼロショット予測と、条件付き平均へ補正した校正版を分離して評価する。};
 
     \draw[flowarrow] ([xshift=0.8mm]b1.east) -- ([xshift=-0.8mm]b2.west);
@@ -154,17 +157,17 @@
   \end{tikzpicture}
   \end{center}
 
-  \vspace{1.5mm}
-  \begin{block}{原尺度への復元と校正の設計}
-    \vspace{0.5mm}
+  \vspace{1.2mm}
+  \begin{block}{原尺度への復元と校正の設計（$\hat{q}_{0.5} \equiv \hat{q}_{0.5}(\ln \mathrm{RV}_{i,t+1}\mid \ln \mathrm{RV}_{i,1:t},\,\mathbf{z}_{i,1:t})$）}
+    \vspace{0.3mm}
     \[
-      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}} = \exp\bigl(\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1})\bigr), \qquad
-      \widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}} = \exp\Bigl(\hat{a} + \hat{b}\,\hat{q}_{0.5}(\ln \mathrm{RV}_{t+1}) + \tfrac{1}{2}\hat{\sigma}^2\Bigr)
+      \widehat{\mathrm{RV}}_{i,t+1}^{\mathrm{ZS}} = \exp(\hat{q}_{0.5}), \qquad
+      \widehat{\mathrm{RV}}_{i,t+1}^{\mathrm{cal}} = \exp\Bigl(\hat{a} + \hat{b}\,\hat{q}_{0.5} + \tfrac{1}{2}\hat{\sigma}^2\Bigr)
     \]
     \begin{itemize}
       \setlength{\itemsep}{1.5pt}
-      \item 純粋なゼロショット仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{ZS}}$ は追加推定を一切行わない原尺度の条件付き中央値であり、QLIKE 下では過小予測バイアスが生じやすい。
-      \item 校正仕様 $\widehat{\mathrm{RV}}_{t+1}^{\mathrm{cal}}$ では対照銘柄を除く既上場株（入力を同一履歴長に制限、予測原点までに実績判明）で $\hat{a}, \hat{b}, \hat{\sigma}^2$ を履歴長別に推定し、両仕様を分離報告する。
+      \item 純粋ゼロショット仕様 $\widehat{\mathrm{RV}}_{i,t+1}^{\mathrm{ZS}}$ は追加推定を行わない原尺度の条件付き中央値である（QLIKE の最適予測は条件付き平均であり、条件付き対数正規近似のもとでは中央値を上回る）。
+      \item 校正仕様 $\widehat{\mathrm{RV}}_{i,t+1}^{\mathrm{cal}}$ では対照銘柄を除く既上場株（同一履歴長・同一共変量仕様に制限、予測原点までに実績判明）で履歴長別に $\hat{a},\hat{b},\hat{\sigma}^2$ を推定し、両仕様を分離報告する。
     \end{itemize}
   \end{block}
 \end{frame}
@@ -175,23 +178,23 @@
   \renewcommand{\arraystretch}{1.24}
   \begin{tabular}{@{}p{0.25\textwidth}p{0.47\textwidth}p{0.21\textwidth}@{}}
     \toprule
-    \textbf{モデル（開発元）} & \textbf{主な特徴・出力仕様} & \textbf{本研究での位置づけ} \\
+    \textbf{モデル（開発元）} & \textbf{主な特徴・ゼロショット共変量対応} & \textbf{本研究での位置づけ} \\
     \midrule
     \textbf{TimesFM-3}\newline（Google；Jain and Sen, 2026） &
-      約3.3億パラメータ、1兆時点超（実データ・合成データ）で事前学習。0.1〜0.9の9つの十分位点を出力。 &
+      約3.3億パラメータ、過去共変量（past-only covariates）を1回の順伝播でネイティブに統合。0.1〜0.9の9つの十分位点を出力。 &
       主候補\newline（2026年8月31日公開） \\[1.2mm]
-    \textbf{TTM}\newline（IBM；Ekambaram et al., 2024） &
-      軽量設計（点予測を直接出力、分位点出力なし）。1・5・22日先の全3期間で平均 QLIKE が log-HAR を下回った実績がある（Brini, 2026）。 &
-      補助候補\newline（軽量モデル比較） \\[1.2mm]
     \textbf{Chronos-2}\newline（Amazon；Ansari et al., 2025） &
-      0.01〜0.99の21個の分位点を出力し、将来的なテールリスク評価にも対応可能（Zeri, 2026）。 &
-      補助候補\newline（複数モデル比較） \\
+      グループ注意機構により過去共変量と欠損マスク（上場前NaN）に標準対応。0.01〜0.99の21個の分位点を出力。 &
+      補助候補\newline（多変量・長期共変量検証） \\[1.2mm]
+    \textbf{TTM}\newline（IBM；Ekambaram et al., 2024） &
+      軽量設計（Brini, 2026 で使用された TTM-R2.1 は点予測出力・ゼロショット時チャネル独立のため単変量比較の補助参照とする）。 &
+      補助参照\newline（単変量比較用） \\
     \bottomrule
   \end{tabular}
 
-  \vspace{3.5mm}
+  \vspace{2.4mm}
   \normalsize
-  \begin{alertblock}{検証上の留意点：事前学習リークの回避}
-    TimesFM-3 の事前学習コーパスには締切日未開示のデータが含まれるため、\textbf{公開翌日（2026年9月1日）以降の上場銘柄}をリークのない厳密な検証サンプルとして主報告し、それ以前の上場銘柄は分離報告する。
+  \begin{alertblock}{検証上の留意点：リーク回避と共変量入力長の設計}
+    TimesFM-3 は\textbf{公開翌日（2026年9月1日）以降の上場銘柄}をリークのない厳密な検証サンプルとして主報告する。主仕様では上場前の対象系列を補完せず同一期間 $1:t$ に揃える（1日入力では系列内変動がなく標準化も退化するため、2日目は予測精度のみ報告し TimesFM-3 の共変量寄与は6・23日目等で評価）。Chronos-2 では上場前を欠損マスクとした長期市場共変量（64日）を同一 Chronos-2 の短窓版と対比検証する。
   \end{alertblock}
 \end{frame}
