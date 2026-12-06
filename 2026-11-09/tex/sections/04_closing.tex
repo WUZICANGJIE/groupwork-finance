@@ -17,22 +17,7 @@
   \end{tabular}
 \end{frame}
 
-% Slide 15: ご助言いただきたい点（議論・確認事項）
-\begin{frame}{ご助言いただきたい点}
-  \begin{enumerate}
-    \setlength{\itemsep}{7.5pt}
-    \item \textbf{比較基準となる従来モデルの選定}\\
-      {\small\color{madridSlate} 上場初期の1〜5営業日という極端な短履歴において、5分足系列を用いる TSFM の比較対象として、どのような従来モデルを基準に据えるべきか。}
-    \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
-      {\small\color{madridSlate} 2026年8月31日の TimesFM-3 公開後の IPO に絞るとリークは防げるがサンプル数が限られる。より早い時期に公開された TSFM の併用や検証期間の設計はどうすべきか。}
-    \item \textbf{既上場株から推定した季節性・校正の上場初日への適用}\\
-      {\small\color{madridSlate} 既上場株から推定した日内季節成分 $\hat{s}_q$ や日次校正は、変動が大きいIPO初日でも予測値を既上場株の水準へ過度に縮小させることなく機能するか。また、入力は $v_{t,q}$ と $r_{t,q}^2$ のどちらを基本とすべきか。}
-    \item \textbf{対照銘柄のマッチング基準とペア損失差の統計的検定}\\
-      {\small\color{madridSlate} 対照銘柄選定では業種・時価総額・取引所・株価水準のどれを優先すべきか。また、クロスセクションのペア損失差 $\Delta_I, \Gamma$ に対する暦日クラスタリングや Diebold–Mariano 検定（Diebold and Mariano, 1995）の適用方法は適切か。}
-  \end{enumerate}
-\end{frame}
-
-% Slide 16: 参考文献・データ（1 / 2）
+% Slide 15: 参考文献・データ（1 / 2）
 \begin{frame}{参考文献・データ（1 / 2）}
   \fontsize{6.8pt}{9.3pt}\selectfont
 
@@ -44,8 +29,6 @@
 
   \kyotoref{Davies, R. J. and S. S. Kim (2009) ``Using Matched Samples to Test for Differences in Trade Execution Costs,'' \textit{Journal of Financial Markets}, Vol.~12, No.~2, pp.~173--202. \href{https://doi.org/10.1016/j.finmar.2008.06.001}{https://doi.org/10.1016/j.finmar.2008.06.001}}
 
-  \kyotoref{Diebold, F. X. and R. S. Mariano (1995) ``Comparing Predictive Accuracy,'' \textit{Journal of Business \& Economic Statistics}, Vol.~13, No.~3, pp.~253--263. \href{https://doi.org/10.1080/07350015.1995.10524599}{https://doi.org/10.1080/07350015.1995.10524599}}
-
   \kyotoref{Duan, N. (1983) ``Smearing Estimate: A Nonparametric Retransformation Method,'' \textit{Journal of the American Statistical Association}, Vol.~78, No.~383, pp.~605--610. \href{https://doi.org/10.1080/01621459.1983.10478017}{https://doi.org/10.1080/01621459.1983.10478017}}
 
   \kyotoref{Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) ``Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,'' \textit{Advances in Neural Information Processing Systems}, Vol.~37 (NeurIPS 2024). \href{https://arxiv.org/abs/2401.03955}{https://arxiv.org/abs/2401.03955} \mbox{（2026年12月6日閲覧）}}
@@ -55,7 +38,7 @@
   \kyotoref{Jain, A. and R. Sen (2026) ``TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,'' \textit{Google Research Blog}, 31 August 2026. \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/} \mbox{（2026年12月6日閲覧）}}
 \end{frame}
 
-% Slide 18: 参考文献・データ（2 / 2）
+% Slide 16: 参考文献・データ（2 / 2）
 \begin{frame}{参考文献・データ（2 / 2）}
   \fontsize{6.8pt}{9.3pt}\selectfont
 
