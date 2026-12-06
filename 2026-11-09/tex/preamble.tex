@@ -1,0 +1,84 @@
+% ------------------------------------------------------------
+% Classic LaTeX Beamer theme: Madrid
+% ------------------------------------------------------------
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+% ------------------------------------------------------------
+% Japanese typography (LuaLaTeX + HaranoAji Gothic)
+% ------------------------------------------------------------
+\usepackage{luatexja}
+\usepackage{luatexja-fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\setmainfont{HaranoAjiGothic-Regular.otf}[
+  BoldFont = HaranoAjiGothic-Bold.otf,
+  ItalicFont = HaranoAjiGothic-Regular.otf,
+  AutoFakeSlant = 0.18
+]
+\setsansfont{HaranoAjiGothic-Regular.otf}[
+  BoldFont = HaranoAjiGothic-Bold.otf,
+  ItalicFont = HaranoAjiGothic-Regular.otf,
+  AutoFakeSlant = 0.18
+]
+\setmainjfont{HaranoAjiGothic-Regular.otf}[
+  BoldFont = HaranoAjiGothic-Bold.otf,
+  Scale = 0.94,
+  YokoFeatures = {JFM=jlreq}
+]
+\setsansjfont{HaranoAjiGothic-Regular.otf}[
+  BoldFont = HaranoAjiGothic-Bold.otf,
+  Scale = 0.94,
+  YokoFeatures = {JFM=jlreq}
+]
+
+% ------------------------------------------------------------
+% Accent colors matching Madrid's classic blue/red palette
+% ------------------------------------------------------------
+\definecolor{madridBlue}{RGB}{38, 38, 134}
+\definecolor{madridMid}{RGB}{51, 51, 179}
+\definecolor{madridAlert}{RGB}{179, 27, 27}
+\definecolor{madridSlate}{HTML}{4A5568}
+\definecolor{madridBar}{RGB}{102, 118, 196}
+\definecolor{madridPale}{HTML}{F2F2FA}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=madridBlue,
+  linkcolor=.,
+  citecolor=madridBlue,
+  pdftitle={新規上場株のボラティリティ予測},
+  pdfsubject={研究計画｜グループワーク},
+  pdfauthor={グループワーク}
+}
+
+% Subtle bottom-left source citation helper (Kyoto University citation norm)
+\newcommand{\slidesource}[1]{%
+  \vfill
+  {\fontsize{6.8pt}{9pt}\selectfont\color{madridSlate}#1\par}%
+}
+
+% Clean hanging-indent bibliography entry
+\newcommand{\kyotoref}[1]{%
+  \par\noindent\hangindent=1.5em\hangafter=1
+  #1\par\vspace*{0.65mm}%
+}
+
+% Vector circled numbers for Table & Formula on Slide 14
+\newcommand{\cnum}[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle,draw=madridBlue,line width=0.6pt,inner sep=0.7pt,minimum size=1.15em,font=\scriptsize\bfseries,text=madridBlue] (char) {#1};%
+  }%
+}
+\newcommand{\cnumlg}[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle,draw=madridBlue,line width=0.75pt,inner sep=0.9pt,minimum size=1.25em,font=\small\bfseries,text=madridBlue] (char) {#1};%
+  }%
+}

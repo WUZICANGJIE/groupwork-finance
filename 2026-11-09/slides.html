@@ -215,11 +215,6 @@
     font-weight: 700;
   }
 
-  .sub-note {
-    font-size: 18px;
-    color: var(--slate);
-  }
-
   /* Madrid rounded shadowed blocks */
   .block, .alert-block {
     border-radius: 7px;
@@ -264,13 +259,6 @@
     align-items: stretch;
   }
 
-  .two-col-6 {
-    display: grid;
-    grid-template-columns: 0.78fr 1.15fr;
-    gap: 32px;
-    align-items: center;
-  }
-
   .two-col .block {
     margin: 0;
     display: flex;
@@ -286,7 +274,7 @@
     margin: 9px 0;
   }
 
-  /* 4-step workflow roadmap (Slide 7) */
+  /* 4-step workflow roadmap */
   .flow-grid {
     display: grid;
     grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr;
@@ -380,13 +368,6 @@
     margin: 0 2px;
   }
 
-  .cnum.lg {
-    width: 1.32em;
-    height: 1.32em;
-    border-width: 2px;
-    font-size: 0.86em;
-  }
-
   .math-display {
     text-align: center;
     font-family: "Times New Roman", "Cambria Math", "STIX Two Math", serif;
@@ -400,24 +381,42 @@
     font-style: italic;
   }
 
-  .diff-lines {
-    margin: 6px auto 12px;
-    border-collapse: collapse;
-    font-size: 20px;
+  .math-rm {
+    font-family: "Times New Roman", "Cambria Math", "STIX Two Math", serif;
+    font-style: normal;
   }
 
-  .diff-lines td {
-    padding: 6px 14px;
+  .widehat {
+    position: relative;
+    display: inline-block;
+    padding-top: 0.22em;
+    line-height: 1;
+  }
+
+  .widehat::before {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: -0.04em;
+    height: 0.26em;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M1 9 L20 1.5 L39 9' fill='none' stroke='%23111111' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .widehat.low::before {
+    top: 0.04em;
   }
 
   /* References slide (Kyoto University norm) */
   .refs-list {
-    font-size: 15.8px;
-    line-height: 1.46;
+    font-size: 13.1px;
+    line-height: 1.35;
   }
 
   .refs-list p {
-    margin: 0 0 11px;
+    margin: 0 0 5.5px;
     padding-left: 2em;
     text-indent: -2em;
   }
@@ -592,7 +591,7 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>2 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>2 / 17</span></div>
       </div>
     </section>
 
@@ -602,13 +601,13 @@
       <div class="slide-body">
         <div class="two-col" style="margin-top: 4px;">
           <div class="block">
-            <div class="block-title">従来モデル</div>
+            <div class="block-title">従来モデル（主基準）</div>
             <div class="block-body">
-              <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">例：Heterogeneous Autoregressive（HAR）モデル<br>（Corsi, 2009）</div>
+              <div style="font-size: 16px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">Heterogeneous Autoregressive（HAR）モデル<br>主基準：Pooled log-HAR（Corsi, 2009；Bollerslev et al., 2018；<span style="white-space: nowrap;">Teller et al., 2026）</span></div>
               <ul class="beamer-list">
-                <li>前日・過去1週間などのラグ構造をあらかじめ指定する</li>
-                <li>各項のパラメータは、他の既上場銘柄の過去データから推定する</li>
-                <li>推定したモデルに新規上場株の数日分のデータを入力して予測する</li>
+                <li>前日・過去1週間などのラグ構造をあらかじめ指定する。</li>
+                <li>他の既上場株を統合して共通パラメータを一括推定する。</li>
+                <li>新規上場株の履歴長に応じた仕様にデータを入力して予測する。</li>
               </ul>
             </div>
           </div>
@@ -617,9 +616,9 @@
             <div class="block-body">
               <div style="font-size: 16.5px; color: var(--slate); margin-bottom: 8px; line-height: 1.4;">Time Series Foundation Model（TSFM）<br>例：TimesFM-3（Jain and Sen, 2026）</div>
               <ul class="beamer-list">
-                <li>大規模な時系列データで事前学習されている</li>
-                <li>追加学習を行わずに予測できる（ゼロショット予測）</li>
-                <li>数日分のデータをそのまま入力し、翌日の値を予測する</li>
+                <li>大規模な時系列データで事前学習されている。</li>
+                <li>追加学習を行わずに予測できる（ゼロショット予測）。</li>
+                <li>数日分のデータをそのまま入力し、翌日の値を予測する。</li>
               </ul>
             </div>
           </div>
@@ -633,7 +632,7 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>3 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>3 / 17</span></div>
       </div>
     </section>
 
@@ -653,17 +652,17 @@
             <tr>
               <td>新規上場・<br>短期データ</td>
               <td>Teller et al. (2026)</td>
-              <td>他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足実現分散（Realized Variance, RV）を上場初日から予測（上場5・22日目に週次・月次項を追加）。</td>
+              <td>他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。</td>
             </tr>
             <tr>
               <td>TSFM比較<br>（長期データ）</td>
               <td>Brini (2026)</td>
-              <td>株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。全体では従来モデルを上回らず、Tiny Time Mixers（TTM）のみ平均 Quasi-Likelihood（QLIKE）がlog-HARをわずかに下回る。</td>
+              <td>株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。全体では従来モデルを上回らず、Tiny Time Mixers（TTM）のみ平均擬似最尤（Quasi-Likelihood, QLIKE）損失がlog-HARをわずかに下回る。</td>
             </tr>
             <tr>
               <td>TSFM比較<br>（長期データ）</td>
               <td>Zeri (2026)</td>
-              <td>商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独ではlog-HARに及ばないが、両予測の等ウェイト平均はlog-HAR単独をわずかに上回る。</td>
+              <td>商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独ではlog-HARに及ばないが、両予測の等ウェイト平均は予測精度でlog-HAR単独をわずかに上回る。</td>
             </tr>
           </tbody>
         </table>
@@ -679,7 +678,7 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>4 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>4 / 17</span></div>
       </div>
     </section>
 
@@ -729,18 +728,18 @@
           <div class="block-body" style="font-size: 19px;">
             <ol class="beamer-enum" style="margin: 2px 0;">
               <li style="margin: 6px 0;"><strong>短期データ×TSFMの直接比較</strong>：他銘柄から推定する従来モデルとゼロショットTSFMを、<strong>履歴が数日分しかない新規上場株</strong>で直接比較する。</li>
-              <li style="margin: 6px 0;"><strong>対照銘柄を用いた要因分離</strong>：既上場の対照銘柄も<strong>同じ日数分に制限して評価対象に含め</strong>、「データ期間の短さによる影響」と「新規上場株特有の要因」を分離する。</li>
+              <li style="margin: 6px 0;"><strong>対照銘柄を用いた要因分離</strong>：既上場の対照銘柄も<strong>同じ日数分に制限して評価対象に含め</strong>、「履歴の短さによる影響」と「新規上場株特有の要因」を分離する。</li>
             </ol>
           </div>
         </div>
       </div>
       <div class="slide-source-row">
-        <div class="slide-source">出典：Teller, Pigorsch and Pigorsch (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。</div>
+        <div class="slide-source">出典：Corsi (2009)；Teller, Pigorsch and Pigorsch (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。</div>
       </div>
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>5 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>5 / 17</span></div>
       </div>
     </section>
 
@@ -751,14 +750,14 @@
         <div class="block">
           <div class="block-title">課題 1</div>
           <div class="block-body">
-            <strong>新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測誤差が小さいか。</strong>
+            <strong>新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測損失が小さいか。</strong>
           </div>
         </div>
 
         <div class="block" style="margin-top: 22px;">
           <div class="block-title">課題 2</div>
           <div class="block-body">
-            <strong>TSFMへの切り替えによる予測誤差の改善幅は、既上場株よりも新規上場株のほうが大きいか。</strong>
+            <strong>TSFMへの切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。</strong>
           </div>
         </div>
       </div>
@@ -766,7 +765,7 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>6 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>6 / 17</span></div>
       </div>
     </section>
 
@@ -782,12 +781,12 @@
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
             <div class="flow-step-head">STEP 2<br>翌日のRVを予測</div>
-            <div class="flow-step-body">両銘柄に同一日数の短期履歴のみを入力し、従来モデルとTSFMで翌日を予測する。</div>
+            <div class="flow-step-body">同一の履歴長（2・6・23日目等の各時点）を入力し、Pooled log-HAR と TSFM で翌日を予測する。</div>
           </div>
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
             <div class="flow-step-head">STEP 3<br>予測精度を評価</div>
-            <div class="flow-step-body">翌日の実績値と照合し、QLIKEで各モデルの予測誤差を算出する。</div>
+            <div class="flow-step-body">翌日の実績値と照合し、QLIKEで各モデルの予測損失を算出する。</div>
           </div>
           <div class="flow-arrow">&rarr;</div>
           <div class="flow-step">
@@ -800,7 +799,7 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>7 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>7 / 17</span></div>
       </div>
     </section>
 
@@ -812,7 +811,7 @@
           <div class="block-title">RV の定義式</div>
           <div class="block-body" style="padding: 18px 20px;">
             <div class="math-display" style="margin: 2px 0; font-size: 27px;">
-              <em>r</em><sub><em>t</em>,<em>j</em></sub> &nbsp;=&nbsp; ln <em>P</em><sub><em>t</em>,<em>j</em></sub> &minus; ln <em>P</em><sub><em>t</em>,<em>j</em>&minus;1</sub>,
+              <em>r</em><sub><em>t</em>,<em>j</em></sub> &nbsp;=&nbsp; 100(ln <em>P</em><sub><em>t</em>,<em>j</em></sub> &minus; ln <em>P</em><sub><em>t</em>,<em>j</em>&minus;1</sub>),
               &emsp;&emsp;
               RV<sub><em>t</em></sub> &nbsp;=&nbsp; <span style="font-size: 34px;">&sum;</span><sub><em>j</em>=1</sub><sup><em>M</em></sup>&nbsp;<em>r</em><sub><em>t</em>,<em>j</em></sub><sup>2</sup>
             </div>
@@ -821,23 +820,23 @@
 
         <p style="margin: 2px 0 4px; font-weight: 700; font-size: 19.5px;">記号の定義</p>
         <ul class="beamer-list" style="font-size: 19px; line-height: 1.45; margin-bottom: 14px;">
-          <li style="margin: 6px 0;"><span class="math-inline">t</span>：上場からの取引日</li>
+          <li style="margin: 6px 0;"><span class="math-inline">t</span>：上場からの営業日</li>
           <li style="margin: 6px 0;"><span class="math-inline">j</span>：第 <span class="math-inline">t</span> 営業日内の5分間隔（米国市場は <span class="math-inline">M</span> = 78 区間）</li>
-          <li style="margin: 6px 0;"><span class="math-inline">P<sub>t,j</sub></span>：第 <span class="math-inline">t</span> 営業日・第 <span class="math-inline">j</span> 区間末の株価、<span class="math-inline">r<sub>t,j</sub></span>：5分足対数収益率</li>
+          <li style="margin: 6px 0;"><span class="math-inline">P<sub>t,j</sub></span>：第 <span class="math-inline">t</span> 営業日・第 <span class="math-inline">j</span> 区間末の株価（<span class="math-inline">P<sub>t,0</sub></span> は当日始値）、<span class="math-inline">r<sub>t,j</sub></span>：5分足対数収益率（%）</li>
         </ul>
 
         <p style="margin: 2px 0 4px; font-weight: 700; font-size: 19.5px;">特徴と評価手順</p>
         <ul class="beamer-list" style="font-size: 19px; line-height: 1.45;">
-          <li style="margin: 6px 0;">非定常な元の株価 <span class="math-inline">P<sub>t,j</sub></span> を対数収益率 <span class="math-inline">r<sub>t,j</sub></span> に変換し、2乗和で当日の価格変動の大きさを測る</li>
-          <li style="margin: 6px 0;">日内変動が激しい日ほど値が大きくなり、騰落方向には依存しない</li>
-          <li style="margin: 6px 0;">取引終了時点で翌日の RV<sub><span class="math-inline">t</span>+1</sub> を予測し、翌日の実績値と照合して評価する</li>
+          <li style="margin: 6px 0;">非定常な元の株価 <span class="math-inline">P<sub>t,j</sub></span> を対数収益率 <span class="math-inline">r<sub>t,j</sub></span> に変換し、2乗和で当日の価格変動の大きさを測る。</li>
+          <li style="margin: 6px 0;">日内変動が激しい日ほど値が大きくなり、騰落方向には依存しない。</li>
+          <li style="margin: 6px 0;">取引終了時点で翌日の <span class="math-rm">RV<sub><em>t</em>+1</sub></span> を予測し、翌日の実績値と照合して評価する。</li>
         </ul>
       </div>
       <div class="slide-source-row"></div>
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>8 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>8 / 17</span></div>
       </div>
     </section>
 
@@ -853,27 +852,181 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>9 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>9 / 17</span></div>
       </div>
     </section>
 
-    <!-- Slide 10: 評価指標（QLIKE） -->
+    <!-- Slide 10: 従来モデル（Pooled log-HAR の設計） -->
     <section class="slide" data-slide="10">
+      <div class="slide-header">従来モデル：Pooled log-HAR の設計</div>
+      <div class="slide-body" style="padding-top: 20px;">
+        <div class="block" style="margin: 0 0 12px;">
+          <div class="block-title">Pooled log-HAR の推定式（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）</div>
+          <div class="block-body" style="padding: 15px 20px;">
+            <div class="math-display" style="margin: 0; font-size: 24px;">
+              ln RV<sub><em>i</em>,<em>t</em>+1</sub> &nbsp;=&nbsp;
+              &beta;<sub>0</sub>
+              + &beta;<sub><em>d</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub>
+              + &beta;<sub><em>w</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup>
+              + &beta;<sub><em>m</em></sub> ln RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup>
+              + &#x03B5;<sub><em>i</em>,<em>t</em>+1</sub>
+            </div>
+          </div>
+        </div>
+
+        <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44; margin-bottom: 12px;">
+          <li style="margin: 4px 0;"><span class="math-rm">RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup>, RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup></span> は直近5・22営業日の平均実現分散、<span class="math-rm">&beta;<sub>0</sub>, &beta;<sub><em>d</em></sub>, &beta;<sub><em>w</em></sub>, &beta;<sub><em>m</em></sub></span> は共通係数、<span class="math-rm">&#x03B5;<sub><em>i</em>,<em>t</em>+1</sub></span> は誤差項。</li>
+          <li style="margin: 4px 0;">予測日以前の既上場株 <span class="math-inline">i</span> から共通係数を一括推定し（個別固定効果は置かず）、新規上場株へ適用する。</li>
+        </ul>
+
+        <p style="margin: 4px 0 6px; font-weight: 700; font-size: 18px;">履歴長に応じた変数構成の段階的切り替えと多時点比較（Teller et al., 2026）</p>
+        <table class="booktabs" style="font-size: 16.5px; margin: 0;">
+          <thead>
+            <tr>
+              <th style="width: 28%; padding: 7px 12px;">入力履歴（代表予測日）</th>
+              <th style="width: 29%; padding: 7px 12px;">使用する説明変数</th>
+              <th style="padding: 7px 12px;">検証の焦点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 8px 12px;">1〜4日分（<strong>2日目</strong>等）</td>
+              <td style="padding: 8px 12px;">日次項のみ（<span class="math-rm">ln RV<sub><em>t</em></sub></span>）</td>
+              <td style="padding: 8px 12px;">上場初日の変則性・極端な短履歴の影響</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 12px;">5〜21日分（<strong>6日目</strong>等）</td>
+              <td style="padding: 8px 12px;">日次項 ＋ 週次項</td>
+              <td style="padding: 8px 12px;">週次情報が揃った段階での TSFM の優位性</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 12px;">22日分以上（<strong>23日目</strong>以降）</td>
+              <td style="padding: 8px 12px;">完全3項（日次・週次・月次）</td>
+              <td style="padding: 8px 12px;">履歴蓄積に伴う従来モデルの追い上げ有無</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>10 / 17</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 11: 時系列基盤モデル①（TSFM によるゼロショット予測の手順） -->
+    <section class="slide" data-slide="11">
+      <div class="slide-header">時系列基盤モデル①：TSFM によるゼロショット予測の手順</div>
+      <div class="slide-body" style="padding-top: 20px;">
+        <div class="flow-grid" style="margin: 0 0 18px;">
+          <div class="flow-step" style="height: 222px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15.5px;">1. 対数変換・入力</div>
+            <div class="flow-step-body" style="padding: 12px 12px; font-size: 15.5px; line-height: 1.48;">従来モデルと同一履歴長の対数実現分散 <span class="math-rm">ln RV<sub>1:<em>t</em></sub></span> を入力する（負の分位点予測を防止）。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
+          <div class="flow-step" style="height: 222px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15.5px;">2. ゼロショット推論</div>
+            <div class="flow-step-body" style="padding: 12px 12px; font-size: 15.5px; line-height: 1.48;">事前学習済みの重みを固定したまま、翌日の予測分布（複数分位点）を直接出力する。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
+          <div class="flow-step" style="height: 222px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15.5px;">3. 点予測の抽出</div>
+            <div class="flow-step-body" style="padding: 12px 12px; font-size: 15.5px; line-height: 1.48;">出力分布の中央値 <span class="math-rm"><span class="widehat low"><em>q</em></span><sub>0.5</sub>(ln RV<sub><em>t</em>+1</sub>)</span> を対数尺度の点予測として採用する。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 42px;">&rarr;</div>
+          <div class="flow-step" style="height: 222px;">
+            <div class="flow-step-head" style="padding: 8px 6px; font-size: 15.5px;">4. 原尺度への復元</div>
+            <div class="flow-step-body" style="padding: 12px 12px; font-size: 15.5px; line-height: 1.48;"><span class="math-rm" style="white-space: nowrap;">exp(<span class="widehat low"><em>q</em></span><sub>0.5</sub>)</span> は条件付き中央値となるため、条件付き平均へ補正し <span class="math-rm" style="white-space: nowrap;"><span class="widehat">RV</span><sub><em>t</em>+1</sub></span> を得る。</div>
+          </div>
+        </div>
+
+        <div class="block" style="margin: 0;">
+          <div class="block-title">原尺度への復元と校正の設計</div>
+          <div class="block-body" style="padding: 14px 20px;">
+            <div class="math-display" style="margin: 0 0 10px; font-size: 22.5px;">
+              <span class="widehat">ln RV</span><sub><em>t</em>+1</sub> &nbsp;=&nbsp; <em>a</em> + <em>b</em>&thinsp;<span class="widehat low"><em>q</em></span><sub>0.5</sub>(ln RV<sub><em>t</em>+1</sub>),
+              &emsp;&emsp;
+              <span class="widehat">RV</span><sub><em>t</em>+1</sub> &nbsp;=&nbsp; exp(<span class="widehat">ln RV</span><sub><em>t</em>+1</sub> + &frac12;<span class="widehat low">&sigma;</span><sup>2</sup>)
+            </div>
+            <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44; margin: 0;">
+              <li style="margin: 4px 0;">QLIKE の最適予測は条件付き平均であり、単純な <span class="math-rm">exp(<span class="widehat low"><em>q</em></span><sub>0.5</sub>)</span> は過小予測バイアスを生じやすい。</li>
+              <li style="margin: 4px 0;">純粋なゼロショット仕様（<span class="math-rm"><em>a</em> = 0, <em>b</em> = 1</span>）に加え、予測日以前の既上場株で校正係数 <span class="math-inline">a, b</span> と残差分散 <span class="math-rm"><span class="widehat low">&sigma;</span><sup>2</sup></span> を推定する仕様も併せて検証する。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>11 / 17</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 12: 時系列基盤モデル②（候補モデルと検証上の留意点） -->
+    <section class="slide" data-slide="12">
+      <div class="slide-header">時系列基盤モデル②：候補モデルと検証上の留意点</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <table class="booktabs" style="font-size: 16.8px; line-height: 1.42;">
+          <thead>
+            <tr>
+              <th style="width: 27%;">モデル（開発元）</th>
+              <th style="width: 49%;">主な特徴・出力仕様</th>
+              <th style="width: 24%;">本研究での位置づけ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TimesFM-3</strong><br>（Google；Jain and Sen, 2026）</td>
+              <td>約3.3億パラメータ、1兆時点超（実データ・合成データ）で事前学習。9十分位点（0.1〜0.9）を出力。</td>
+              <td>主候補<br>（2026年8月31日公開）</td>
+            </tr>
+            <tr>
+              <td><strong>TTM</strong><br>（IBM；Ekambaram et al., 2024）</td>
+              <td>軽量設計。長期RV比較で平均 QLIKE が log-HAR をわずかに下回った実績がある（Brini, 2026）。</td>
+              <td>補助候補<br>（軽量モデル比較）</td>
+            </tr>
+            <tr>
+              <td><strong>Chronos-2</strong><br>（Amazon；Ansari et al., 2025）</td>
+              <td>21分位点（0.01・0.05等を含む）を出力し、将来的なテールリスク評価にも対応可能（Zeri, 2026）。</td>
+              <td>補助候補<br>（複数モデル比較）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="alert-block" style="margin-top: 22px;">
+          <div class="block-title">検証上の留意点：事前学習リークの回避</div>
+          <div class="block-body" style="font-size: 19px; padding: 14px 20px;">
+            TimesFM-3 の事前学習コーパスには締切日未開示のデータが含まれるため、<strong>公開日（2026年8月31日）以降の上場銘柄</strong>を最も厳密な検証サンプルとして分離報告する。
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>12 / 17</span></div>
+      </div>
+    </section>
+
+    <!-- Slide 13: 評価指標（QLIKE） -->
+    <section class="slide" data-slide="13">
       <div class="slide-header">評価指標：QLIKE 損失関数</div>
       <div class="slide-body" style="padding-top: 20px;">
         <div class="block" style="margin: 0 0 16px;">
           <div class="block-title">QLIKE の定義式</div>
           <div class="block-body" style="padding: 16px 20px;">
             <div class="math-display" style="margin: 0; font-size: 25px; display: flex; align-items: center; justify-content: center; gap: 10px;">
-              <span>QLIKE(RV<sub><em>t</em></sub>,&nbsp;RV&#x0302;<sub><em>t</em></sub>)&nbsp;=&nbsp;</span>
+              <span>QLIKE(RV<sub><em>t</em></sub>,&nbsp;<span class="widehat">RV</span><sub><em>t</em></sub>)&nbsp;=&nbsp;</span>
               <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
                 <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
-                <span style="padding: 2px 4px 0;">RV&#x0302;<sub><em>t</em></sub></span>
+                <span style="padding: 4px 4px 0;"><span class="widehat">RV</span><sub><em>t</em></sub></span>
               </span>
               <span>&minus;&nbsp;ln</span>
               <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 21px;">
                 <span style="border-bottom: 1.5px solid var(--ink); padding: 0 4px 2px;">RV<sub><em>t</em></sub></span>
-                <span style="padding: 2px 4px 0;">RV&#x0302;<sub><em>t</em></sub></span>
+                <span style="padding: 4px 4px 0;"><span class="widehat">RV</span><sub><em>t</em></sub></span>
               </span>
               <span>&minus;&nbsp;1</span>
             </div>
@@ -884,15 +1037,15 @@
           <div>
             <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">記号の定義</p>
             <ul class="beamer-list" style="font-size: 18px; line-height: 1.42; margin-bottom: 14px;">
-              <li style="margin: 5px 0;">RV<sub><span class="math-inline">t</span></sub>：第 <span class="math-inline">t</span> 営業日の実現分散（実績値）</li>
-              <li style="margin: 5px 0;">RV&#x0302;<sub><span class="math-inline">t</span></sub>：モデルによる予測値</li>
+              <li style="margin: 5px 0;"><span class="math-rm">RV<sub><em>t</em></sub></span>：第 <span class="math-inline">t</span> 営業日の実現分散（実績値）</li>
+              <li style="margin: 5px 0;"><span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub></span>：モデルによる予測値</li>
             </ul>
 
             <p style="margin: 0 0 4px; font-weight: 700; font-size: 18.5px;">QLIKE を用いる理由</p>
             <ul class="beamer-list" style="font-size: 18px; line-height: 1.42;">
-              <li style="margin: 6px 0;">RV&#x0302;<sub><span class="math-inline">t</span></sub> = RV<sub><span class="math-inline">t</span></sub> で最小値 0、小さいほど高精度</li>
-              <li style="margin: 6px 0;">ノイズを含む代理変数 RV<sub><span class="math-inline">t</span></sub> でもモデル間の順位が歪まない（Patton, 2011）</li>
-              <li style="margin: 6px 0;">比 RV&#x0302;<sub><span class="math-inline">t</span></sub> / RV<sub><span class="math-inline">t</span></sub> のみに依存し、過小予測に重いペナルティを課す</li>
+              <li style="margin: 6px 0;"><span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub> = RV<sub><em>t</em></sub></span> で最小値 0、小さいほど高精度。</li>
+              <li style="margin: 6px 0;">ノイズを含む代理変数 <span class="math-rm">RV<sub><em>t</em></sub></span> でもモデル間の順位が歪まない（Patton, 2011）。</li>
+              <li style="margin: 6px 0;">比 <span class="math-rm"><span class="widehat">RV</span><sub><em>t</em></sub> / RV<sub><em>t</em></sub></span> のみに依存し、過小予測に重いペナルティを課す。</li>
             </ul>
           </div>
 
@@ -905,37 +1058,37 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>10 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>13 / 17</span></div>
       </div>
     </section>
 
-    <!-- Slide 11: 検証設計と判定基準（2x2テーブル + DiD） -->
-    <section class="slide" data-slide="11">
+    <!-- Slide 14: 検証設計と判定基準（2x2テーブル + DiD） -->
+    <section class="slide" data-slide="14">
       <div class="slide-header">検証設計と判定基準：対照銘柄との比較</div>
       <div class="slide-body" style="padding-top: 22px;">
         <ul class="beamer-list" style="font-size: 19.5px; line-height: 1.45; margin-bottom: 6px;">
-          <li style="margin: 6px 0;">各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし、対照銘柄も同一期間の直近数日分のみを入力する。</li>
-          <li style="margin: 6px 0;">各セルの予測誤差を QLIKE で算出し、「データ期間の短さ」と「新規上場株特有の要因」を分離する。</li>
+          <li style="margin: 6px 0;">各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし、同一の履歴長に揃えて入力する。</li>
+          <li style="margin: 6px 0;"><strong>2日目・6日目・23日目</strong>等の日次の逐次予測で各セルの QLIKE を算出し、履歴長に応じた優位性の推移も検証する。</li>
         </ul>
 
         <table class="booktabs compact" style="margin: 10px auto 16px; font-size: 19px;">
           <thead>
             <tr>
-              <th style="width: 44%; padding: 8px 14px;">予測対象</th>
-              <th style="width: 28%; padding: 8px 14px;">従来モデル（HAR）</th>
-              <th style="width: 28%; padding: 8px 14px;">TSFM</th>
+              <th style="width: 42%; padding: 8px 14px;">予測対象</th>
+              <th style="width: 34%; padding: 8px 14px;">主基準（Pooled log-HAR）</th>
+              <th style="width: 24%; padding: 8px 14px;">TSFM</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td style="padding: 9px 14px;"><strong>新規上場株</strong></td>
-              <td style="padding: 9px 14px;">誤差 <span class="cnum">1</span></td>
-              <td style="padding: 9px 14px;">誤差 <span class="cnum">2</span></td>
+              <td style="padding: 9px 14px;">損失 <span class="cnum">1</span></td>
+              <td style="padding: 9px 14px;">損失 <span class="cnum">2</span></td>
             </tr>
             <tr>
               <td style="padding: 9px 14px;"><strong>対照銘柄（同一日数に制限）</strong></td>
-              <td style="padding: 9px 14px;">誤差 <span class="cnum">3</span></td>
-              <td style="padding: 9px 14px;">誤差 <span class="cnum">4</span></td>
+              <td style="padding: 9px 14px;">損失 <span class="cnum">3</span></td>
+              <td style="padding: 9px 14px;">損失 <span class="cnum">4</span></td>
             </tr>
           </tbody>
         </table>
@@ -947,8 +1100,8 @@
               <strong>相対改善幅 &nbsp;=&nbsp; (<span class="cnum">1</span> &minus; <span class="cnum">2</span>) &minus; (<span class="cnum">3</span> &minus; <span class="cnum">4</span>)</strong>
             </div>
             <ul class="beamer-list" style="font-size: 18.5px; line-height: 1.45; margin: 0;">
-              <li style="margin: 5px 0;"><strong>新規上場株での優位性</strong>：<span class="cnum">1</span> &minus; <span class="cnum">2</span> &gt; 0 なら、TSFM が従来モデルを上回る</li>
-              <li style="margin: 5px 0;"><strong>新規上場株特有の効果</strong>：相対改善幅 &gt; 0 なら、TSFM の改善幅は対照銘柄より大きい</li>
+              <li style="margin: 5px 0;"><strong>新規上場株での優位性</strong>：<span class="cnum">1</span> &minus; <span class="cnum">2</span> &gt; 0 なら、TSFM が従来モデルを上回る。</li>
+              <li style="margin: 5px 0;"><strong>新規上場株特有の効果</strong>：相対改善幅 &gt; 0 なら、TSFM の改善幅は対照銘柄より大きい。</li>
             </ul>
           </div>
         </div>
@@ -957,12 +1110,12 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>11 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>14 / 17</span></div>
       </div>
     </section>
 
-    <!-- Slide 12: 使用データ -->
-    <section class="slide" data-slide="12">
+    <!-- Slide 15: 使用データ -->
+    <section class="slide" data-slide="15">
       <div class="slide-header">使用データ</div>
       <div class="slide-body">
         <table class="booktabs" style="margin-top: 6px;">
@@ -975,19 +1128,19 @@
           <tbody>
             <tr>
               <td><strong>対象</strong></td>
-              <td>米国の NYSE・Nasdaq に通常IPOで新規上場した事業会社の普通株。</td>
+              <td>米国の NYSE・Nasdaq に通常IPOで新規上場した事業会社の普通株を対象とする。</td>
             </tr>
             <tr>
               <td><strong>銘柄リスト</strong></td>
-              <td>SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認。</td>
+              <td>SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。</td>
             </tr>
             <tr>
               <td><strong>株価データ</strong></td>
-              <td>5分足株価データ。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討。</td>
+              <td>5分足株価データを用いる。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。</td>
             </tr>
             <tr>
               <td><strong>対象期間</strong></td>
-              <td>データ取得可能範囲を確認のうえ決定。事前学習データへの混入を避けるため、TimesFM-3公開（2026年8月31日）以降の上場銘柄も含める。</td>
+              <td>データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、TimesFM-3公開（2026年8月31日）以降の上場銘柄も含める。</td>
             </tr>
           </tbody>
         </table>
@@ -996,12 +1149,12 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>12 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>15 / 17</span></div>
       </div>
     </section>
 
-    <!-- Slide 13: ご助言いただきたい点 -->
-    <section class="slide" data-slide="13">
+    <!-- Slide 16: ご助言いただきたい点 -->
+    <section class="slide" data-slide="16">
       <div class="slide-header">ご助言いただきたい点</div>
       <div class="slide-body" style="justify-content: center;">
         <ol class="beamer-enum" style="font-size: 20.5px; line-height: 1.5;">
@@ -1011,7 +1164,7 @@
           </li>
           <li style="margin: 14px 0;">
             <strong>比較対象モデルとリスク指標の範囲</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">RV 予測の比較基準として HAR 以外に ARFIMA や Realized GARCH 等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。</span>
+            <span style="font-size: 18px; color: var(--slate);">RV 予測の比較基準として HAR 以外に長期記憶モデル（ARFIMA）や GARCH 系モデル（Realized GARCH）等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。</span>
           </li>
           <li style="margin: 14px 0;">
             <strong>対照銘柄のマッチング基準</strong><br>
@@ -1019,7 +1172,7 @@
           </li>
           <li style="margin: 14px 0;">
             <strong>上場初日の変則区間と統計的検定</strong><br>
-            <span style="font-size: 18px; color: var(--slate);">上場初日の取引開始遅延（例：51区間）による RV の補正方針や、相対改善幅の有意性検定（Diebold–Mariano 検定等）の適切な扱いについて。</span>
+            <span style="font-size: 18px; color: var(--slate);">上場初日の取引開始遅延（例：51区間）による RV の補正方針や、相対改善幅の有意性検定（Diebold–Mariano 検定；Diebold and Mariano, 1995 等）はどう扱うべきか。</span>
           </li>
         </ol>
       </div>
@@ -1027,26 +1180,42 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>13 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>16 / 17</span></div>
       </div>
     </section>
 
-    <!-- Slide 14: 参考文献・データ -->
-    <section class="slide" data-slide="14">
+    <!-- Slide 17: 参考文献・データ -->
+    <section class="slide" data-slide="17">
       <div class="slide-header">参考文献・データ</div>
-      <div class="slide-body" style="padding-top: 22px;">
+      <div class="slide-body" style="padding-top: 16px;">
         <div class="refs-list">
           <p>
+            Ansari, A. F., O. Shchur, J. Küken et al. (2025) “Chronos-2: From Univariate to Universal Forecasting,” arXiv:2510.15821.
+            <a href="https://arxiv.org/abs/2510.15821" target="_blank" rel="noopener">https://arxiv.org/abs/2510.15821</a> （2026年12月6日閲覧）
+          </p>
+          <p>
+            Bollerslev, T., B. Hood, J. Huss and L. H. Pedersen (2018) “Risk Everywhere: Modeling and Managing Volatility,” <em>The Review of Financial Studies</em>, Vol. 31, No. 7, pp. 2729–2773.
+            <a href="https://doi.org/10.1093/rfs/hhy041" target="_blank" rel="noopener">https://doi.org/10.1093/rfs/hhy041</a>
+          </p>
+          <p>
             Brini, A. (2026) “Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks,” arXiv:2607.05291.
-            <a href="https://arxiv.org/abs/2607.05291" target="_blank" rel="noopener">https://arxiv.org/abs/2607.05291</a> （2026年12月6日閲覧）.
+            <a href="https://arxiv.org/abs/2607.05291" target="_blank" rel="noopener">https://arxiv.org/abs/2607.05291</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
           </p>
           <p>
             Corsi, F. (2009) “A Simple Approximate Long-Memory Model of Realized Volatility,” <em>Journal of Financial Econometrics</em>, Vol. 7, No. 2, pp. 174–196.
             <a href="https://doi.org/10.1093/jjfinec/nbp001" target="_blank" rel="noopener">https://doi.org/10.1093/jjfinec/nbp001</a>
           </p>
           <p>
+            Diebold, F. X. and R. S. Mariano (1995) “Comparing Predictive Accuracy,” <em>Journal of Business &amp; Economic Statistics</em>, Vol. 13, No. 3, pp. 253–263.
+            <a href="https://doi.org/10.1080/07350015.1995.10524599" target="_blank" rel="noopener">https://doi.org/10.1080/07350015.1995.10524599</a>
+          </p>
+          <p>
+            Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) “Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,” <em>Advances in Neural Information Processing Systems</em>, Vol. 37 (NeurIPS 2024).
+            <a href="https://arxiv.org/abs/2401.03955" target="_blank" rel="noopener">https://arxiv.org/abs/2401.03955</a> （2026年12月6日閲覧）
+          </p>
+          <p>
             Jain, A. and R. Sen (2026) “TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,” <em>Google Research Blog</em>, 31 August 2026.
-            <a href="https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/" target="_blank" rel="noopener">https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/</a> （2026年12月6日閲覧）.
+            <a href="https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/" target="_blank" rel="noopener">https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/</a> （2026年12月6日閲覧）
           </p>
           <p>
             Patton, A. J. (2011) “Volatility Forecast Comparison Using Imperfect Volatility Proxies,” <em>Journal of Econometrics</em>, Vol. 160, No. 1, pp. 246–256.
@@ -1054,7 +1223,7 @@
           </p>
           <p>
             SkyIPO (n.d.) “IPO Data.”
-            <a href="https://skyipo.com/data/" target="_blank" rel="noopener">https://skyipo.com/data/</a> （2026年12月6日閲覧）.
+            <a href="https://skyipo.com/data/" target="_blank" rel="noopener">https://skyipo.com/data/</a> （2026年12月6日閲覧）
           </p>
           <p>
             Teller, A., U. Pigorsch and C. Pigorsch (2026) “Realized Volatility Forecasting for New Issues and Spin-Offs using Multi-Source Transfer Learning,” <em>International Journal of Forecasting</em>, Vol. 42, No. 3, pp. 1069–1103.
@@ -1062,11 +1231,11 @@
           </p>
           <p>
             Yahoo Finance (2026) “Anthropic (ANT) Historical Intraday Data.”
-            <a href="https://finance.yahoo.com/quote/ANT/" target="_blank" rel="noopener">https://finance.yahoo.com/quote/ANT/</a> （2026年12月6日取得）.
+            <a href="https://finance.yahoo.com/quote/ANT/" target="_blank" rel="noopener">https://finance.yahoo.com/quote/ANT/</a> （2026年12月6日取得）
           </p>
           <p>
             Zeri, T. (2026) “Time Series Foundation Models for Commodity Futures: Prices, Risk and Volatility,” Research Report.
-            <a href="https://tommasozeri.github.io/research/foundation-models-commodity-futures/" target="_blank" rel="noopener">https://tommasozeri.github.io/research/foundation-models-commodity-futures/</a> （2026年12月6日閲覧）.
+            <a href="https://tommasozeri.github.io/research/foundation-models-commodity-futures/" target="_blank" rel="noopener">https://tommasozeri.github.io/research/foundation-models-commodity-futures/</a> （2026年12月6日閲覧）
           </p>
         </div>
       </div>
@@ -1074,7 +1243,85 @@
       <div class="madrid-footline">
         <div class="f-left">研究計画</div>
         <div class="f-mid">新規上場株のボラティリティ予測</div>
-        <div class="f-right"><span>2026年12月9日</span><span>14 / 14</span></div>
+        <div class="f-right"><span>2026年12月9日</span><span>17 / 17</span></div>
+      </div>
+    </section>
+
+    <!-- Appendix 1: Pooled log-HAR の推定・復元に関する技術的補足 -->
+    <section class="slide" data-slide="A1" data-label="補足 1 / 2">
+      <div class="slide-header">補足 1：Pooled log-HAR の推定・復元に関する技術的補足</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <div class="block" style="margin: 0 0 18px;">
+          <div class="block-title">説明変数の厳密な定義と原尺度への復元</div>
+          <div class="block-body" style="padding: 14px 20px;">
+            <div class="math-display" style="margin: 0 0 10px; font-size: 21px;">
+              RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>w</em>)</sup> = (1/5)&sum;<sub><em>k</em>=0</sub><sup>4</sup> RV<sub><em>i</em>,<em>t</em>&minus;<em>k</em></sub>,
+              &emsp;
+              RV<sub><em>i</em>,<em>t</em></sub><sup>(<em>m</em>)</sup> = (1/22)&sum;<sub><em>k</em>=0</sub><sup>21</sup> RV<sub><em>i</em>,<em>t</em>&minus;<em>k</em></sub>,
+              &emsp;
+              <span class="widehat">RV</span><sub><em>t</em>+1</sub> = exp(<span class="widehat">ln RV</span><sub><em>t</em>+1</sub> + &frac12;<span class="widehat low">&sigma;</span><sub>&#x03B5;</sub><sup>2</sup>)
+            </div>
+            <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.44; margin: 0;">
+              <li style="margin: 4px 0;">対数予測値をそのまま指数変換すると条件付き中央値となり QLIKE 評価で過小バイアスが生じるため、残差分散推定値 <span class="math-rm"><span class="widehat low">&sigma;</span><sub>&#x03B5;</sub><sup>2</sup></span> を用いて条件付き平均へ補正する（正規誤差近似）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="block" style="margin: 0;">
+          <div class="block-title">パネル推定上の設計ルール</div>
+          <div class="block-body" style="padding: 14px 20px;">
+            <ul class="beamer-list" style="font-size: 18px; line-height: 1.48; margin: 0;">
+              <li style="margin: 6px 0;"><strong>個別固定効果（<span class="math-rm">&alpha;<sub><em>i</em></sub></span>）を置かない理由</strong>：推定サンプルに含まれない新規上場株には固有切片 <span class="math-rm">&alpha;<sub><em>i</em></sub></span> を推定できないため、共通切片 <span class="math-rm">&beta;<sub>0</sub></span> を用いて標本外へ直接適用する。</li>
+              <li style="margin: 6px 0;"><strong>リーク防止と逐次更新</strong>：各予測日 <span class="math-inline">t</span> より前の既上場株データのみを用いる拡大ウィンドウで推定し、対照銘柄自身も推定対象から除外する。</li>
+              <li style="margin: 6px 0;"><strong>主基準としての利点</strong>：調整パラメータが不要で再現性が高く、先行研究（Brini, 2026；Zeri, 2026）の log-HAR 基準とも直接比較できる。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>補足 1 / 2</span></div>
+      </div>
+    </section>
+
+    <!-- Appendix 2: 発展案（Teller et al., 2026 の類似部分系列転移学習） -->
+    <section class="slide" data-slide="A2" data-label="補足 2 / 2">
+      <div class="slide-header">補足 2：発展案（Teller et al., 2026 の類似部分系列転移学習）</div>
+      <div class="slide-body" style="padding-top: 22px;">
+        <ul class="beamer-list" style="font-size: 19px; line-height: 1.48; margin-bottom: 18px;">
+          <li style="margin: 5px 0;">主基準は既上場株を一括推定する <strong>Pooled log-HAR</strong> としつつ、発展的な比較候補として「推移が似た区間だけを選ぶ転移学習」も検討し得る。</li>
+        </ul>
+
+        <p style="margin: 2px 0 10px; font-weight: 700; font-size: 18.5px;">類似部分系列によるマルチソース転移学習の手順（Teller et al., 2026）</p>
+        <div class="flow-grid" style="margin: 4px 0 0;">
+          <div class="flow-step" style="height: 255px;">
+            <div class="flow-step-head" style="padding: 9px 6px; font-size: 16px;">1. 非重複分割</div>
+            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">長履歴の既上場株の特徴・ラベル系列を、長さ <span class="math-inline">L</span> の非重複部分系列に分割する。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 48px;">&rarr;</div>
+          <div class="flow-step" style="height: 255px;">
+            <div class="flow-step-head" style="padding: 9px 6px; font-size: 16px;">2. 距離の算出</div>
+            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">動的時間伸縮法（Dynamic Time Warping, DTW）で、新規上場株の直近 <span class="math-inline">L</span> 日間の特徴推移との距離を測る。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 48px;">&rarr;</div>
+          <div class="flow-step" style="height: 255px;">
+            <div class="flow-step-head" style="padding: 9px 6px; font-size: 16px;">3. 類似抽出</div>
+            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">全距離分布の下位 <span class="math-inline">q</span>% に入る類似部分系列のみを学習データ候補として抽出する（<span class="math-inline">q</span> は検証データで選定）。</div>
+          </div>
+          <div class="flow-arrow" style="padding-top: 48px;">&rarr;</div>
+          <div class="flow-step" style="height: 255px;">
+            <div class="flow-step-head" style="padding: 9px 6px; font-size: 16px;">4. 統合推定</div>
+            <div class="flow-step-body" style="padding: 13px 12px; font-size: 16px; line-height: 1.5;">抽出した部分系列と新規上場株の履歴を結合し、HAR 等の予測モデルの係数を推定する。</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-source-row"></div>
+      <div class="madrid-footline">
+        <div class="f-left">研究計画</div>
+        <div class="f-mid">新規上場株のボラティリティ予測</div>
+        <div class="f-right"><span>2026年12月9日</span><span>補足 2 / 2</span></div>
       </div>
     </section>
 
@@ -1083,7 +1330,7 @@
 
 <div class="hud" role="toolbar" aria-label="スライド操作">
   <button id="btn-prev" title="前のスライド (←)">◀</button>
-  <span class="counter" id="counter">1 / 14</span>
+  <span class="counter" id="counter">1 / 17</span>
   <button id="btn-next" title="次のスライド (→)">▶</button>
   <button id="btn-overview" title="一覧表示 (G)">一覧</button>
   <button id="btn-fullscreen" title="全画面 (F)">全画面</button>
@@ -1109,7 +1356,9 @@
   function show(i) {
     index = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle('active', k === index));
-    counter.textContent = `${index + 1} / ${slides.length}`;
+    const customLabel = slides[index].getAttribute('data-label');
+    const mainCount = slides.filter((s) => !s.hasAttribute('data-label')).length;
+    counter.textContent = customLabel ? customLabel : `${index + 1} / ${mainCount}`;
     if (location.hash !== `#${index + 1}`) {
       history.replaceState(null, '', `#${index + 1}`);
     }

@@ -1,0 +1,31 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# Editor & OS temporary files
+*.kate-swp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local full-text papers (do not track in public repo)
+reference/papers/

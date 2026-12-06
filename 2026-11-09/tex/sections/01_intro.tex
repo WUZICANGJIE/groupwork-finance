@@ -1,0 +1,122 @@
+% Slide 1: Title
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% Slide 2: 問題意識
+\begin{frame}{問題意識：価格履歴が数日分しかない}
+  \begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item 新規上場株には、上場直後の数日分の価格データしか存在しない。
+    \item 一方で、投資家は損失リスクの見積もりや売買判断のため、翌日の価格変動の大きさを把握する必要がある。
+    \item 従来の統計モデルは長期の過去データを用いてパラメータを推定するため、数日分の履歴では推定が不安定になりやすい。
+  \end{itemize}
+
+  \vspace{5mm}
+  \begin{block}{研究の問い}
+    \centering\textbf{価格履歴が数日分しかない状況で、有効に機能する予測手法はどれか}
+  \end{block}
+\end{frame}
+
+% Slide 3: 比較する2つの手法
+\begin{frame}{比較する2つの手法}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{従来モデル（主基準）}
+        {\footnotesize\color{madridSlate} Heterogeneous Autoregressive（HAR）モデル\\主基準：Pooled log-HAR（Corsi, 2009；Bollerslev et al., 2018；Teller et al., 2026）}
+        \vspace{1.5mm}
+        \begin{itemize}
+          \setlength{\itemsep}{4.5pt}
+          \item 前日・過去1週間などのラグ構造をあらかじめ指定する。
+          \item 他の既上場株を統合して共通パラメータを一括推定する。
+          \item 新規上場株の履歴長に応じた仕様にデータを入力して予測する。
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{時系列基盤モデル}
+        {\footnotesize\color{madridSlate} Time Series Foundation Model（TSFM）\\例：TimesFM-3（Jain and Sen, 2026）}
+        \vspace{1.5mm}
+        \begin{itemize}
+          \setlength{\itemsep}{4.5pt}
+          \item 大規模な時系列データで事前学習されている。
+          \item 追加学習を行わずに予測できる（ゼロショット予測）。
+          \item 数日分のデータをそのまま入力し、翌日の値を予測する。
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{3.5mm}
+  \begin{center}
+    \textbf{両手法に同一日数の価格履歴のみを与えて予測精度を比較する}
+  \end{center}
+\end{frame}
+
+% Slide 4: 先行研究
+\begin{frame}{先行研究}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular}{@{}p{0.16\textwidth}p{0.18\textwidth}p{0.59\textwidth}@{}}
+    \toprule
+    \textbf{分類} & \textbf{研究} & \textbf{主な内容・知見} \\
+    \midrule
+    新規上場・\newline 短期データ &
+      Teller et al. (2026) &
+      他66銘柄のデータを活用し、新規上場・分社化10銘柄の5分足収益率に基づく日次実現分散（Realized Variance, RV）を上場初日の観測後から予測（5・22営業日分の蓄積後に週次・月次項を追加）。 \\[1.2mm]
+    TSFM比較\newline（長期データ） &
+      Brini (2026) &
+      株・為替・先物50銘柄でゼロショットTSFMと従来モデルを比較。全体では従来モデルを上回らず、Tiny Time Mixers（TTM）のみ平均擬似最尤（Quasi-Likelihood, QLIKE）損失がlog-HARをわずかに下回る。 \\[1.2mm]
+    TSFM比較\newline（長期データ） &
+      Zeri (2026) &
+      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独ではlog-HARに及ばないが、両予測の等ウェイト平均は予測精度でlog-HAR単独をわずかに上回る。 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2mm}
+  \normalsize
+  \begin{block}{先行研究の整理}
+    新規上場株の短期データ予測（Teller et al., 2026）と、TSFMによるボラティリティ予測（Brini, 2026；Zeri, 2026）は、これまで別個に検証されてきた。
+  \end{block}
+\end{frame}
+
+% Slide 5: 先行研究の限界と本研究の切り口
+\begin{frame}{先行研究の限界と本研究の切り口}
+  \renewcommand{\arraystretch}{1.28}
+  \begin{center}
+  \begin{tabular}{@{}p{0.39\textwidth}ccc@{}}
+    \toprule
+    \textbf{観点} & \textbf{Teller et al. (2026)} & \textbf{Brini / Zeri (2026)} & \textbf{\color{madridBlue}本研究} \\
+    \midrule
+    数日分の短期データ & ○ & ×（長期データ） & \textbf{\color{madridBlue}○} \\
+    ゼロショットTSFMの評価 & × & ○ & \textbf{\color{madridBlue}○} \\
+    対照銘柄を同日数に切り揃えて評価 & × & — & \textbf{\color{madridBlue}○} \\
+    モデル公開後の上場銘柄によるリーク回避 & — & 一部のみ & \textbf{\color{madridBlue}○} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{alertblock}{本研究が埋める2つの空白}
+    \begin{enumerate}
+      \setlength{\itemsep}{3pt}
+      \item \textbf{短期データ×TSFMの直接比較}：他銘柄から推定する従来モデルとゼロショットTSFMを、\textbf{履歴が数日分しかない新規上場株}で直接比較する。
+      \item \textbf{対照銘柄を用いた要因分離}：既上場の対照銘柄も\textbf{同じ日数分に制限して評価対象に含め}、「履歴の短さによる影響」と「新規上場株特有の要因」を分離する。
+    \end{enumerate}
+  \end{alertblock}
+
+  \slidesource{出典：Corsi (2009)；Teller, Pigorsch and Pigorsch (2026)；Brini (2026)；Zeri (2026)；Jain and Sen (2026) をもとに作成。}
+\end{frame}
+
+% Slide 6: 研究課題
+\begin{frame}{研究課題}
+  \begin{block}{課題 1}
+    \textbf{新規上場株の翌日のボラティリティ予測において、従来モデルとTSFMのどちらの予測損失が小さいか。}
+  \end{block}
+
+  \vspace{3mm}
+
+  \begin{block}{課題 2}
+    \textbf{TSFMへの切り替えによる予測損失の改善幅は、対照銘柄（既上場株）よりも新規上場株のほうが大きいか。}
+  \end{block}
+\end{frame}

@@ -70,7 +70,7 @@ def build_figure(
         color=REF_GRAY,
         linestyle="--",
         linewidth=1.45,
-        label="2乗誤差（参考）",
+        label="相対2乗誤差（参考）",
         zorder=2,
     )
     ax.plot(

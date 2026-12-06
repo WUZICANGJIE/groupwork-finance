@@ -1,0 +1,70 @@
+% Slide 13: 評価指標（QLIKE）
+\begin{frame}{評価指標：QLIKE 損失関数}
+  \begin{block}{QLIKE の定義式}
+    \vspace{1mm}
+    \[
+      \mathrm{QLIKE}\bigl(\mathrm{RV}_t,\,\widehat{\mathrm{RV}}_t\bigr)
+      = \frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t}
+        - \ln\frac{\mathrm{RV}_t}{\widehat{\mathrm{RV}}_t} - 1
+    \]
+    \vspace{0.5mm}
+  \end{block}
+
+  \vspace{2mm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{記号の定義}
+      \begin{itemize}
+        \setlength{\itemsep}{2.5pt}
+        \item $\mathrm{RV}_t$：第 $t$ 営業日の実現分散（実績値）
+        \item $\widehat{\mathrm{RV}}_t$：モデルによる予測値
+      \end{itemize}
+
+      \vspace{2.5mm}
+      \textbf{QLIKE を用いる理由}
+      \begin{itemize}
+        \setlength{\itemsep}{3pt}
+        \item $\widehat{\mathrm{RV}}_t = \mathrm{RV}_t$ で最小値 $0$、小さいほど高精度。
+        \item ノイズを含む代理変数 $\mathrm{RV}_t$ でもモデル間の順位が歪まない（Patton, 2011）。
+        \item 比 $\widehat{\mathrm{RV}}_t / \mathrm{RV}_t$ のみに依存し、過小予測に重いペナルティを課す。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/qlike_curve.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 14: 検証設計と判定基準（2x2テーブル + DiD）
+\begin{frame}{検証設計と判定基準：対照銘柄との比較}
+  \begin{itemize}
+    \setlength{\itemsep}{3pt}
+    \item 各新規上場株に既上場株（対照銘柄）を1銘柄ずつマッチングし、同一の履歴長に揃えて入力する。
+    \item \textbf{2日目・6日目・23日目}等の日次の逐次予測で各セルの QLIKE を算出し、履歴長に応じた優位性の推移も検証する。
+  \end{itemize}
+
+  \vspace{2mm}
+  \begin{center}
+    \renewcommand{\arraystretch}{1.38}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      \textbf{予測対象} & \textbf{主基準（Pooled log-HAR）} & \textbf{TSFM} \\
+      \midrule
+      \textbf{新規上場株} & 損失 \cnum{1} & 損失 \cnum{2} \\
+      \textbf{対照銘柄（同一日数に制限）} & 損失 \cnum{3} & 損失 \cnum{4} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{block}{判定基準}
+    {\centering\textbf{相対改善幅 \;=\; (\cnum{1} $-$ \cnum{2}) $-$ (\cnum{3} $-$ \cnum{4})}\par}
+    \vspace{1.5mm}
+    \begin{itemize}
+      \setlength{\itemsep}{2pt}
+      \item \textbf{新規上場株での優位性}：\cnum{1} $-$ \cnum{2} $> 0$ なら、TSFM が従来モデルを上回る。
+      \item \textbf{新規上場株特有の効果}：相対改善幅 $> 0$ なら、TSFM の改善幅は対照銘柄より大きい。
+    \end{itemize}
+  \end{block}
+\end{frame}

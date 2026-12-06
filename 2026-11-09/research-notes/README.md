@@ -4,14 +4,14 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| [`01-volatility-measures.md`](01-volatility-measures.md) | 预测对象怎么算：RV、跳跃、已实现四次幂、半方差、日内季节性、只有日线时的极差估计量，以及上市首日不完整时段的处理。 |
+| [`01-volatility-measures.md`](01-volatility-measures.md) | 预测对象怎么算：RV、跳跃、已实现四次幂、半方差、日内季节性、只有日线时的极差估计量，以及上市首日开盘晚（例如 51 个区间）时 RV 的处理。 |
 | [`02-har-family.md`](02-har-family.md) | HAR 及其变种：log-HAR、HAR-J/CJ、SHAR、HARQ、LHAR、HAR-X，以及短历史下的改法。 |
 | [`03-time-series-baselines.md`](03-time-series-baselines.md) | 朴素基准、EWMA、AR/ARMA/ARIMA、ARFIMA，对数变换后的偏差修正。 |
 | [`04-garch-family.md`](04-garch-family.md) | GARCH、GJR、EGARCH、分布假设与估计，GARCH-X、HEAVY、Realized GARCH，日内 GARCH。 |
 | [`05-short-history-methods.md`](05-short-history-methods.md) | 历史很短时怎么借信息：按上市天数的截面回归、合并估计、Teller 等人的迁移学习、收缩、借市场信息、组合预测、在线评价。 |
 | [`06-foundation-models.md`](06-foundation-models.md) | 时间序列基础模型（TSFM）的用法、校准、组合，以及文件夹里几篇论文的结论。 |
 | [`07-var-es.md`](07-var-es.md) | VaR / ES 的各种做法和回测：HS、FHS、GARCH-t、HAR 型、CAViaR、TSFM 分位数；Kupiec、Christoffersen、DQ、tick 损失、FZ0 损失。 |
-| [`08-evaluation.md`](08-evaluation.md) | 预测评价：稳健损失函数（MSE、QLIKE 及 Patton 族）、Mincer-Zarnowitz、DM 检验、MCS，以及在 IPO 截面上怎么汇总。 |
+| [`08-evaluation.md`](08-evaluation.md) | 预测评价：稳健损失函数（MSE、QLIKE 及 Patton 族）、Mincer-Zarnowitz、DM 检验、MCS，在 IPO 截面上怎么汇总，以及 2×2 设计中"相对改善幅度"的显著性检验。 |
 
 ## 记号
 

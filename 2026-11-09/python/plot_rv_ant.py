@@ -4,7 +4,7 @@ Fetch real 5-minute intraday stock prices for Anthropic (Nasdaq: ANT,
 IPO date: 2026-11-19) via yfinance, cache them to ../data/ant_5m.csv, and
 generate a widescreen three-tier figure illustrating:
   1. Raw 5-minute stock prices P_{t,j} (non-stationary)
-  2. 5-minute intraday log returns r_{t,j} = ln(P_{t,j}) - ln(P_{t,j-1})
+  2. 5-minute intraday log returns r_{t,j} = 100(ln P_{t,j} - ln P_{t,j-1})
   3. Daily Realized Variance RV_t = sum_j r_{t,j}^2 (in %^2) + Day 6 forecast target
 
 Outputs (saved to ../figures/):
@@ -92,15 +92,18 @@ def build_figure(
     day_rvs = []
 
     for d, g in obs_days:
+        opens = g["Open"].to_numpy(dtype=float)
         closes = g["Close"].to_numpy(dtype=float)
-        # Intraday 5-minute log returns in % (excluding overnight gaps)
-        lr = np.diff(np.log(closes)) * 100.0
+        # Prepend P_{t,0} = day-t opening price so a full day has exact M = 78 intervals
+        # (and IPO day 2026-11-19 has exact 51 intervals), excluding overnight gaps
+        path = np.concatenate([[opens[0]], closes])
+        lr = np.diff(np.log(path)) * 100.0
         rv = float(np.sum(lr ** 2))
-        day_prices.append(closes)
+        day_prices.append(path)
         day_returns.append(lr)
         day_rvs.append(rv)
         print(
-            f"{d} | bars={len(closes):2d} | close=[{closes.min():.2f}, {closes.max():.2f}] "
+            f"{d} | intervals={len(lr):2d} | price=[{path.min():.2f}, {path.max():.2f}] "
             f"| max|r|={np.max(np.abs(lr)):.2f}% | RV={rv:.2f}"
         )
 
@@ -182,11 +185,11 @@ def build_figure(
         fontproperties=reg_prop,
     )
 
-    ax_ret.set_ylim(-6.6, 6.6)
+    ax_ret.set_ylim(-8.8, 8.8)
     ax_ret.set_yticks([-5, 0, 5])
     ax_ret.set_yticklabels(["-5%", "0%", "+5%"], fontsize=8.8, color=MADRID_SLATE)
     ax_ret.set_title(
-        r"② 5分足対数収益率 $r_{t,j} = \ln P_{t,j} - \ln P_{t,j-1}$",
+        r"② 5分足対数収益率 $r_{t,j} = 100(\ln P_{t,j} - \ln P_{t,j-1})$",
         loc="left",
         fontsize=10.1,
         color=MADRID_BLUE,
@@ -273,8 +276,8 @@ def build_figure(
 
     ax_rv.set_xticks(np.arange(6) + 0.5)
     xtick_labels = [
-        f"{i + 1}日目\n({d.month}/{d.day})" for i, d in enumerate(day_dates)
-    ] + [f"6日目\n({next_day_date.month}/{next_day_date.day})"]
+        f"{i + 1}日目\n（{d.month}/{d.day}）" for i, d in enumerate(day_dates)
+    ] + [f"6日目\n（{next_day_date.month}/{next_day_date.day}）"]
     ax_rv.set_xticklabels(xtick_labels, fontsize=9.0, fontproperties=reg_prop)
     for idx, lbl in enumerate(ax_rv.get_xticklabels()):
         if idx == 5:

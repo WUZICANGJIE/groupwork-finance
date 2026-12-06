@@ -1,0 +1,62 @@
+% Slide 15: 使用データ
+\begin{frame}{使用データ}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{0.16\textwidth}p{0.80\textwidth}@{}}
+    \toprule
+    \textbf{項目} & \textbf{方針} \\
+    \midrule
+    \textbf{対象} &
+      米国の NYSE・Nasdaq に通常IPOで新規上場した事業会社の普通株を対象とする。 \\
+    \textbf{銘柄リスト} &
+      SkyIPO（n.d.）で候補を抽出し、上場公表資料や米国証券取引委員会（SEC）提出の目論見書で上場日を確認する。 \\
+    \textbf{株価データ} &
+      5分足株価データを用いる。まず京都大学で利用可能な LSEG Workspace で1銘柄の取得を検証し、不足があれば他のデータソースも検討する。 \\
+    \textbf{対象期間} &
+      データ取得可能範囲を確認のうえ決定する。事前学習データへの混入を避けるため、\mbox{TimesFM-3}公開（2026年8月31日）以降の上場銘柄も含める。 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% Slide 16: ご助言いただきたい点（議論・確認事項）
+\begin{frame}{ご助言いただきたい点}
+  \begin{enumerate}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{最新 TSFM の性能とサンプル数のトレードオフ}\\
+      {\small\color{madridSlate} TimesFM-3（2026年8月公開）以降の IPO に絞るとリークは防げるがサンプル数が限られる。公開時期が古い TSFM の併用や検証期間の設計はどうすべきか。}
+    \item \textbf{比較対象モデルとリスク指標の範囲}\\
+      {\small\color{madridSlate} RV 予測の比較基準として HAR 以外に長期記憶モデル（ARFIMA）や GARCH 系モデル（Realized GARCH）等も加えるべきか。また、Value at Risk（VaR）等のテールリスク指標への拡張は適切か。}
+    \item \textbf{対照銘柄のマッチング基準}\\
+      {\small\color{madridSlate} 既上場株とのペアリングでは、業種・時価総額・取引所・出来高のうちどの基準を優先すべきか。}
+    \item \textbf{上場初日の変則区間と統計的検定}\\
+      {\small\color{madridSlate} 上場初日の取引開始遅延（例：51区間）による RV の補正方針や、相対改善幅の有意性検定（Diebold–Mariano 検定；Diebold and Mariano, 1995 等）はどう扱うべきか。}
+  \end{enumerate}
+\end{frame}
+
+% Slide 17: 参考文献・データ
+\begin{frame}{参考文献・データ}
+  \fontsize{5.9pt}{8.0pt}\selectfont
+
+  \kyotoref{Ansari, A. F., O. Shchur, J. Küken et al. (2025) ``Chronos-2: From Univariate to Universal Forecasting,'' arXiv:2510.15821. \href{https://arxiv.org/abs/2510.15821}{https://arxiv.org/abs/2510.15821} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Bollerslev, T., B. Hood, J. Huss and L. H. Pedersen (2018) ``Risk Everywhere: Modeling and Managing Volatility,'' \textit{The Review of Financial Studies}, Vol.~31, No.~7, pp.~2729--2773. \href{https://doi.org/10.1093/rfs/hhy041}{https://doi.org/10.1093/rfs/hhy041}}
+
+  \kyotoref{Brini, A. (2026) ``Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks,'' arXiv:2607.05291. \href{https://arxiv.org/abs/2607.05291}{https://arxiv.org/abs/2607.05291} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Corsi, F. (2009) ``A Simple Approximate Long-Memory Model of Realized Volatility,'' \textit{Journal of Financial Econometrics}, Vol.~7, No.~2, pp.~174--196. \href{https://doi.org/10.1093/jjfinec/nbp001}{https://doi.org/10.1093/jjfinec/nbp001}}
+
+  \kyotoref{Diebold, F. X. and R. S. Mariano (1995) ``Comparing Predictive Accuracy,'' \textit{Journal of Business \& Economic Statistics}, Vol.~13, No.~3, pp.~253--263. \href{https://doi.org/10.1080/07350015.1995.10524599}{https://doi.org/10.1080/07350015.1995.10524599}}
+
+  \kyotoref{Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) ``Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,'' \textit{Advances in Neural Information Processing Systems}, Vol.~37 (NeurIPS 2024). \href{https://arxiv.org/abs/2401.03955}{https://arxiv.org/abs/2401.03955} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Jain, A. and R. Sen (2026) ``TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,'' \textit{Google Research Blog}, 31 August 2026. \href{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Patton, A. J. (2011) ``Volatility Forecast Comparison Using Imperfect Volatility Proxies,'' \textit{Journal of Econometrics}, Vol.~160, No.~1, pp.~246--256. \href{https://doi.org/10.1016/j.jeconom.2010.03.034}{https://doi.org/10.1016/j.jeconom.2010.03.034}}
+
+  \kyotoref{SkyIPO (n.d.) ``IPO Data.'' \href{https://skyipo.com/data/}{https://skyipo.com/data/} \mbox{（2026年12月6日閲覧）}}
+
+  \kyotoref{Teller, A., U. Pigorsch and C. Pigorsch (2026) ``Realized Volatility Forecasting for New Issues and Spin-Offs using Multi-Source Transfer Learning,'' \textit{International Journal of Forecasting}, Vol.~42, No.~3, pp.~1069--1103. \href{https://doi.org/10.1016/j.ijforecast.2026.02.004}{https://doi.org/10.1016/j.ijforecast.2026.02.004}}
+
+  \kyotoref{Yahoo Finance (2026) ``Anthropic (ANT) Historical Intraday Data.'' \href{https://finance.yahoo.com/quote/ANT/}{https://finance.yahoo.com/quote/ANT/} \mbox{（2026年12月6日取得）}}
+
+  \kyotoref{Zeri, T. (2026) ``Time Series Foundation Models for Commodity Futures: Prices, Risk and Volatility,'' Research Report. \href{https://tommasozeri.github.io/research/foundation-models-commodity-futures/}{https://tommasozeri.github.io/research/foundation-models-commodity-futures/} \mbox{（2026年12月6日閲覧）}}
+\end{frame}

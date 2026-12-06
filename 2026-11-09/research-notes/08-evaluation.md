@@ -93,6 +93,84 @@ $$
 - **样本量**：报告每个上市天数实际有多少只 IPO 参与比较，以及因为数据缺失被剔除了多少只。
 - **在线评价**：如果要在"单只新股、单期"层面判断预测是否可接受，见 05 第 8 节的 Li、Li、Patton & Xie（2026）📁。
 
+## 8. "相对改善幅度"的显著性检验
+
+对应幻灯片"ご助言いただきたい点"第 4 条的后半部分。幻灯片的 2×2 设计里，每只 IPO $i$ 和它的配对股票给出四个 QLIKE 损失：
+
+| | HAR | TSFM |
+| --- | --- | --- |
+| 新股 | $L_{1i}$ | $L_{2i}$ |
+| 对照股票（限制为同样天数） | $L_{3i}$ | $L_{4i}$ |
+
+$$
+d_i = (L_{1i} - L_{2i}) - (L_{3i} - L_{4i})
+$$
+
+- $L_{1i} - L_{2i} > 0$：在新股上 TSFM 比 HAR 好。
+- $d_i > 0$：TSFM 的优势在新股上比在对照股票上更大，即"新股特有的效果"。这是一个双重差分（DiD）。
+
+### 为什么不能直接套用标准的 DM 检验
+
+DM 检验（第 4 节）是给**一条时间序列**设计的：同一资产在很多天上的损失差求平均，再用 Newey–West 处理序列相关。这里每只 IPO 只在"第 6 天"贡献一个 $d_i$，是**截面数据**。要检验的是截面均值 $\bar d = \frac{1}{n}\sum_i d_i$ 是否大于 0，可以叫"DM 型检验"，但标准误不能照搬 Newey–West。
+
+### 要处理的四个问题
+
+**(1) 截面相关：按日历时期聚类**
+
+同一周、同一个月上市的 IPO，第 6 天受相同的市场冲击，$d_i$ 相关；同一只对照股票配给多只 IPO 时也会相关。用按日历时期（例如月）聚类的标准误：
+
+$$
+t = \frac{\bar d}{\widehat{\mathrm{SE}}_{\text{cl}}}, \qquad
+\widehat{\mathrm{SE}}^2_{\text{cl}} = \frac{G}{G-1}\cdot\frac{1}{n^2}\sum_{g=1}^{G}\Big(\sum_{i \in g}(d_i - \bar d)\Big)^2
+$$
+
+$G$ 是聚类个数。$G$ 很小（例如不到 20 个月）时，临界值用自由度 $G-1$ 的 t 分布；或者改用按日历区块的 bootstrap（2026-11-02 试跑设计的做法）。
+
+**(2) 厚尾：QLIKE 的差值会被少数几只主导**
+
+预测值偏低时 QLIKE 急剧变大，所以 $d_i$ 是厚尾的。要做三件事：
+
+- **多报几个统计量**：除了均值，同时报告中位数和"$d_i > 0$ 的比例"。
+- **用不依赖正态性的检验**：
+  - **符号检验**：$d_i > 0$ 的个数是否显著多于一半；
+  - **Wilcoxon 符号秩检验**；
+  - **符号翻转置换检验**：零假设下 $d_i$ 关于 0 对称，随机翻转各 $d_i$ 的正负号重复几千次，得到 $\bar d$ 的零分布，看实际 $\bar d$ 落在哪里。如果按日历时期聚类，就以聚类为单位整体翻转。
+- **稳健性检查**：截尾均值（例如去掉两端各 5%），或者改用对数损失比 $\ln(L_{1i}/L_{2i}) - \ln(L_{3i}/L_{4i})$。
+
+**(3) 小样本：报告区间，不只报 p 值**
+
+TimesFM-3 发布（2026-08-31）之后的 IPO 只有十几到二十几只，检验力低。
+
+- 渐近正态近似不可靠，用 t 临界值或置换检验。
+- "不显著"不等于"没有差别"，要同时报告 $\bar d$ 的置信区间。
+- 事先写明是单侧检验（$H_1$: $\mathbb{E}[d_i] > 0$）还是双侧检验。
+
+**(4) 多重比较：事先指定主检验**
+
+同时看多个上市天数（K = 1、5、10、22）、多个模型、多个损失函数，碰巧显著的概率会上升。
+
+- 事先指定**一个主检验**（例如"5 天 → 第 6 天、QLIKE、截面回归的 log-HAR 对 TimesFM-3、发布日后子样本"），其余作为探索性结果报告；
+- 或者用 Holm 法（控制总体错误率）、Benjamini–Hochberg 法（控制错误发现率）调整 p 值。
+
+### 扩展：每只 IPO 有多个预测日时
+
+如果预测第 6 到第 23 天的每一天，数据就成了面板（IPO × 交易日）。两种做法：
+
+- 直接回归 $d_{i,t}$ 的均值，标准误**同时按 IPO 和日历日聚类**（Cameron、Gelbach & Miller 2011 的双向聚类），或者用 Driscoll–Kraay 标准误；
+- 更简单的做法：先在每只 IPO 内对各天的 $d_{i,t}$ 求平均，得到一个 $\bar d_i$，再按上面的截面方法检验。
+
+另外，模型参数是在滚动窗口里估计出来的时候，严格地说 Giacomini–White 检验（第 4 节）比 DM 检验更合适。
+
+### 小结
+
+| 问题 | 做法 |
+| --- | --- |
+| 数据是截面的，不是时间序列 | 对 $d_i$ 的截面均值做检验，不用 Newey–West |
+| 同期上市相关 | 按日历时期聚类，或按日历区块 bootstrap |
+| 厚尾 | 同时报告中位数、正值比例；符号检验、Wilcoxon 检验或符号翻转置换检验 |
+| 小样本 | t 临界值或置换检验；报告置信区间 |
+| 多重比较 | 事先指定主检验；其余用 Holm 或 BH 调整 |
+
 ---
 
 ## 参考文献
@@ -111,11 +189,13 @@ $$
 - 📁 Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics*, 31.
 - Bollerslev, T., & Wooldridge, J. M. (1992). Quasi-maximum likelihood estimation and inference in dynamic models with time-varying covariances. *Econometric Reviews*, 11.
 - Bollerslev, T., Patton, A. J., & Quaedvlieg, R. (2016). Exploiting the errors: A simple approach for improved volatility forecasting. *Journal of Econometrics*, 192.
+- Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2011). Robust inference with multiway clustering. *Journal of Business & Economic Statistics*, 29.
 - 📁 Brini (2026). Forecasting realized volatility with time series foundation models. arXiv:2607.05291v2.
 - Christoffersen, P. F. (1998). Evaluating interval forecasts. *International Economic Review*, 39.
 - 📁 Corsi, F. (2009). A simple approximate long-memory model of realized volatility. *Journal of Financial Econometrics*, 7.
 - Corsi, F., & Renò, R. (2012). Discrete-time volatility forecasting with persistent leverage effect and the link with continuous-time volatility modeling. *Journal of Business & Economic Statistics*, 30.
 - Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business & Economic Statistics*, 13.
+- Driscoll, J. C., & Kraay, A. C. (1998). Consistent covariance matrix estimation with spatially dependent panel data. *Review of Economics and Statistics*, 80.
 - Duan, N. (1983). Smearing estimate: A nonparametric retransformation method. *Journal of the American Statistical Association*, 78.
 - Engle, R. F. (1982). Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. *Econometrica*, 50.
 - Engle, R. F., & Manganelli, S. (2004). CAViaR: Conditional autoregressive value at risk by regression quantiles. *Journal of Business & Economic Statistics*, 22.
@@ -123,17 +203,20 @@ $$
 - Garman, M. B., & Klass, M. J. (1980). On the estimation of security price volatilities from historical data. *Journal of Business*, 53.
 - Geweke, J., & Porter-Hudak, S. (1983). The estimation and application of long memory time series models. *Journal of Time Series Analysis*, 4.
 - Giacomini, R., & White, H. (2006). Tests of conditional predictive ability. *Econometrica*, 74.
+- Granger, C. W. J. (1980). Long memory relationships and the aggregation of dynamic models. *Journal of Econometrics*, 14.
 - Glosten, L. R., Jagannathan, R., & Runkle, D. E. (1993). On the relation between the expected value and the volatility of the nominal excess return on stocks. *Journal of Finance*, 48.
 - 📁 Goel, A., Pasricha, P., Magris, M., & Kanniainen, J. (2025b). Foundation time-series AI model for realized volatility forecasting. arXiv:2505.11163v1.
 - Goel, A., Pasricha, P., & Kanniainen, J. (2025a). Time-series foundation AI model for value-at-risk forecasting.（据 Zeri 2026 的参考文献；不在文件夹里）
 - Hansen, P. R., & Lunde, A. (2005). A forecast comparison of volatility models: Does anything beat a GARCH(1,1)? *Journal of Applied Econometrics*, 20.
 - Hansen, P. R., Huang, Z., & Shek, H. H. (2012). Realized GARCH: A joint model for returns and realized measures of volatility. *Journal of Applied Econometrics*, 27.
 - Hansen, P. R., Lunde, A., & Nason, J. M. (2011). The model confidence set. *Econometrica*, 79.
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6.
 - Huang, X., & Tauchen, G. (2005). The relative contribution of jumps to total price variance. *Journal of Financial Econometrics*, 3.
 - Kupiec, P. H. (1995). Techniques for verifying the accuracy of risk measurement models. *Journal of Derivatives*, 3.
 - 📁 Li, Li, Patton & Xie (2026). Online forecast evaluation with high-frequency proxies. 工作论文（2026-07-03 版）。
 - 📁 Marconi (2025). Time series foundation models for multivariate financial time series forecasting. arXiv:2507.07296v1.
 - Mincer, J., & Zarnowitz, V. (1969). The evaluation of economic forecasts. In *Economic Forecasts and Expectations* (NBER).
+- Müller, U. A., Dacorogna, M. M., Davé, R. D., Pictet, O. V., Olsen, R. B., & Ward, J. R. (1993). Fractals and intrinsic time: A challenge to econometricians. 39th International AEA Conference on Real Time Econometrics, Luxembourg.（据 Corsi 2009 的参考文献）
 - Nelson, D. B. (1991). Conditional heteroskedasticity in asset returns: A new approach. *Econometrica*, 59.
 - Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica*, 55.
 - Parkinson, M. (1980). The extreme value method for estimating the variance of the rate of return. *Journal of Business*, 53.
