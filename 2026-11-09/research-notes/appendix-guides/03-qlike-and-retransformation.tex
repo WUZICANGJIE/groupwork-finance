@@ -1,0 +1,330 @@
+\input{note-style.tex}
+\begin{document}
+\noteheader{3}{QLIKE 的最优预测与对数尺度的水平复原}{为什么在 QLIKE 下应当报告条件均值？对数尺度上的预测回到原尺度时，$\tfrac12\hat\sigma^2$ 从哪里来，什么时候不够用？}
+
+\section{这一讲要回答的两个问题}
+
+项目用准似然损失（Quasi-Likelihood，QLIKE）给“下一交易日的日内实现方差”打分。由此引出两个相连的问题。
+
+第一，在 QLIKE 下，什么样的预测在期望意义上最好？答案是条件均值。幻灯片附录 3 用一阶条件和 $f^*$ 处的二阶导数给出了这一结论；本讲补上“全局唯一”这一步，并写清楚它需要哪些条件。
+
+第二，时序基础模型（TSFM）经日次校准后，和在对数尺度上建模的传统模型一样，先给出 $\ln\RV$ 的预测。对它取指数，得到的是几何均值的估计，不是算术均值，中间还差一个因子。幻灯片在“条件正态、同方差”的近似下用 $\exp(\hat\mu+\tfrac12\hat\sigma^2)$ 复原，并以 Duan 的 smearing 估计量做稳健性检查。本讲逐行推导这两种做法，并标出各自依赖的假设。
+
+\subsection*{记号与单位}
+
+\begin{itemize}
+  \item $i$：股票；$h$：上市后第 $h$ 个交易日。预测在第 $h$ 日收盘时做出（预测原点），对象是第 $h+1$ 个交易日。
+  \item $\RV_{i,h+1}=\sum_{q\in\mathcal J_{i,h+1}} r_{i,h+1,q}^2$，其中 $r=100\times$对数收益率，所以 $\RV$ 的单位是 $(\%)^2$。
+  \item $f>0$：对 $\RV_{i,h+1}$ 的点预测，单位与 $\RV$ 相同。
+  \item $\E_h[\cdot]$：给定第 $h$ 日收盘时可得信息的条件期望（与幻灯片相同）。凡是“在第 $h$ 日收盘时已知”的量，在 $\E_h$ 里都当作常数。
+  \item 为了让推导短一些，下文常把 $\RV_{i,h+1}$ 简写为 $Y$，把条件均值 $\E_h[Y]$ 记作 $m$。这两个是本讲引入的简写，幻灯片没有使用。
+\end{itemize}
+
+QLIKE 的定义（幻灯片正文的评价指标页）为
+\[
+  L(Y,f)=\frac{Y}{f}-\ln\frac{Y}{f}-1,\qquad Y>0,\ f>0 .
+\]
+
+\section{QLIKE 只看比值}
+
+先给直觉：QLIKE 不问预测差了多少 $(\%)^2$，只问实际值是预测的几倍。令 $x=Y/f$，定义
+\[
+  g(x)=x-\ln x-1,\qquad x>0,
+\]
+则 $L(Y,f)=g(Y/f)$。因为 $g'(x)=1-1/x$，在 $x<1$ 时为负、$x>1$ 时为正，所以 $g$ 在 $x=1$ 处取最小值 $g(1)=0$，且只有 $x=1$ 时等于 0。由此可得两点：
+\begin{itemize}
+  \item 预测恰好等于实际值时损失为 0，其余情况下损失为正；
+  \item 把 $Y$ 和 $f$ 同乘一个正数 $k$（例如把 $(\%)^2$ 换成小数的平方），比值不变，损失也不变。QLIKE 没有单位。
+\end{itemize}
+
+\section{期望损失在条件均值处唯一最小}
+
+\subsection*{第一步：拆出与 $f$ 有关的项}
+
+因为 $Y>0$、$f>0$，可以写 $\ln(Y/f)=\ln Y-\ln f$，于是
+\[
+  L(Y,f)=\underbrace{\frac{Y}{f}+\ln f}_{\text{与 }f\text{ 有关}}\;\underbrace{-\ln Y-1}_{\text{与 }f\text{ 无关}} .
+\]
+后一项只改变损失的水平，不影响哪个 $f$ 更好。
+
+\subsection*{第二步：取条件期望，并写明条件}
+
+要让归一化形式的期望损失有限且下面的等式成立，需要：
+\begin{enumerate}
+  \item[(a)] $Y>0$（几乎必然）；
+  \item[(b)] $0<m=\E_h[Y]<\infty$；
+  \item[(c)] $\E_h\bigl[\lvert\ln Y\rvert\bigr]<\infty$，即 $\ln Y$ 条件可积。
+\end{enumerate}
+在这些条件下，$f$ 是第 $h$ 日收盘时选定的数，可以提到 $\E_h$ 外面：
+\begin{align*}
+  \E_h[L(Y,f)]
+  &= \frac{\E_h[Y]}{f}+\ln f-\E_h[\ln Y]-1
+  && \text{（期望的线性；$f$ 在 $h$ 时已知）}\\
+  &= \varphi(f)-\E_h[\ln Y]-1,
+  && \varphi(f)\equiv \frac{m}{f}+\ln f .
+\end{align*}
+
+\subsection*{第三步：导数变号}
+
+\[
+  \varphi'(f)=-\frac{m}{f^2}+\frac1f=\frac{f-m}{f^2}.
+\]
+分母 $f^2>0$，所以 $\varphi'(f)$ 的符号与 $f-m$ 相同：$f<m$ 时为负，$f>m$ 时为正。$\varphi$ 在 $(0,m]$ 上严格递减，在 $[m,\infty)$ 上严格递增，因此 $f^*=m=\E_h[Y]$ 是 $(0,\infty)$ 上\textbf{唯一的全局}最小点。
+
+\subsection*{另一条路：直接比较损失差}
+
+不用导数也能得到同一结论。对任意 $f>0$，
+\begin{align*}
+  \E_h[L(Y,f)]-\E_h[L(Y,m)]
+  &= \varphi(f)-\varphi(m)
+  && \text{（$-\E_h[\ln Y]-1$ 两边相同，消去）}\\
+  &= \frac{m}{f}+\ln f-1-\ln m
+  && \text{（$\varphi(m)=1+\ln m$）}\\
+  &= \frac{m}{f}-\ln\frac{m}{f}-1 \;=\; g\!\left(\frac{m}{f}\right)\;\ge 0 .
+\end{align*}
+由上一节，$g(m/f)=0$ 当且仅当 $f=m$。这个式子还给出一个好用的解读：\textbf{用 $f$ 代替最优预测所多付的期望损失，正好等于“假装实际值是 $m$”时的 QLIKE}。
+
+\subsection*{关于二阶导数}
+
+幻灯片写的是 $f=f^*$ 处二阶导数为 $1/(f^*)^2>0$。这一点正确，但它本身只说明 $f^*$ 是局部最小。事实上
+\[
+  \varphi''(f)=\frac{2m}{f^3}-\frac{1}{f^2}=\frac{2m-f}{f^3},
+\]
+在 $f>2m$ 时为负，所以 $\varphi$ 在整个 $(0,\infty)$ 上并非凸函数。全局唯一性靠的是上面的导数变号或损失差公式。这是对幻灯片论证的补充，结论不变。
+
+\subsection*{条件不满足时}
+
+\begin{itemize}
+  \item 若 (c) 不成立，$\E_h[L(Y,f)]$ 可能为无穷大，不能把两个无穷大相减。但可以先在每个实现值上消去 $\ln Y$，再取损失差的期望。这只需要 (a)(b)：
+  \[
+    \E_h[L(Y,f)-L(Y,m)]=m(1/f-1/m)+\ln(f/m).
+  \]
+  \item 若 $m=\infty$，$\varphi(f)=\infty$ 对所有 $f$ 成立，不存在有限的最优预测。这超出了本讲讨论的范围。
+\end{itemize}
+
+\subsection*{未归一化形式}
+
+Patton (2011) §2 式 (6) 把 QLIKE 写成 $\ln f+Y/f$；§3 式 (24) 才是幻灯片采用的 $Y/f-\ln(Y/f)-1$。两者相差 $\ln Y+1$，与 $f$ 无关，所以最优预测相同，同一观测上两个预测的损失差也相同。差别在水平：未归一化形式在完美预测时不为 0，可以是负数，对不同水平的 $Y$ 做平均时得出的“平均 QLIKE”数值也不同。两种形式的数字不能混在一张表里比较。
+
+\section{固定实际值时：同样倍数的高估与低估}
+
+取 $Y=4\,(\%)^2$，看预测偏离同样倍数时的损失：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+预测 $f$ & $4/3$ & $2$ & $4$ & $8$ & $12$ \\
+与实际值的关系 & 低估 3 倍 & 低估 2 倍 & 准确 & 高估 2 倍 & 高估 3 倍 \\
+$x=Y/f$ & $3$ & $2$ & $1$ & $1/2$ & $1/3$ \\
+QLIKE $=g(x)$ & $0.901$ & $0.307$ & $0$ & $0.193$ & $0.432$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+例如低估 2 倍：$2-\ln 2-1=2-0.693-1=0.307$；高估 2 倍：$0.5+0.693-1=0.193$。一般地，低估 $k$ 倍（$k>1$）的损失是 $g(k)$，高估 $k$ 倍是 $g(1/k)$，二者之差
+\[
+  g(k)-g(1/k)=k-\frac1k-2\ln k ,
+\]
+在 $k=1$ 时为 0，对 $k$ 的导数为 $1+1/k^2-2/k=(1-1/k)^2\ge 0$，所以 $k>1$ 时为正：同样倍数下，低估总是比高估罚得重。
+
+\textbf{常见误读：“既然低估罚得重，就应该故意把预测报高一点。”} 不对。上面的不对称说的是\emph{实际值已固定}时的情形。实际值不确定时，第三节已证明期望损失的唯一最小点恰好是 $m$，不需要在 $m$ 之上再加码。若条件分布的均值高于中位数（例如下文的对数正态例子），QLIKE 下的最优预测才高于“报中位数”的预测。
+
+\section{用代理值打分时，代理误差为什么能抵消}
+
+有时我们把目标理解为某个看不到的“真实”方差 $\sigma^2_{h+1}$，$Y$ 只是它的带噪代理。若代理条件无偏，即 $\E_h[Y]=\E_h[\sigma^2_{h+1}]$，用代理和用真实方差做期望损失比较，预测排序不变。在 Patton (2011) §3 的设定里，真实条件方差是给定同一信息集就确定的量，此时右边就是 $\sigma^2_{h+1}$。下面用 QLIKE 直接说明为何成立。
+
+设 $f_A,f_B>0$ 是两个在第 $h$ 日收盘时已确定的预测。对同一个实现值，
+\begin{align*}
+  L(Y,f_A)-L(Y,f_B)
+  &=\Bigl(\frac{Y}{f_A}+\ln f_A-\ln Y-1\Bigr)-\Bigl(\frac{Y}{f_B}+\ln f_B-\ln Y-1\Bigr)\\
+  &= Y\Bigl(\frac1{f_A}-\frac1{f_B}\Bigr)+\ln\frac{f_A}{f_B}.
+  && \text{（$-\ln Y-1$ 消去）}
+\end{align*}
+损失差对 $Y$ 是\textbf{线性}的。取条件期望：
+\begin{align*}
+  \E_h[L(Y,f_A)-L(Y,f_B)]
+  &=\E_h[Y]\Bigl(\frac1{f_A}-\frac1{f_B}\Bigr)+\ln\frac{f_A}{f_B}\\
+  &=\E_h[\sigma^2_{h+1}]\Bigl(\frac1{f_A}-\frac1{f_B}\Bigr)+\ln\frac{f_A}{f_B}
+  && \text{（条件无偏）}\\
+  &=\E_h[L(\sigma^2_{h+1},f_A)-L(\sigma^2_{h+1},f_B)] .
+  && \text{（同样的线性展开倒推回去）}
+\end{align*}
+写成 $Y=\sigma^2_{h+1}+\eta$，代理误差 $\eta$ 只通过 $\E_h[\eta](1/f_A-1/f_B)=0$ 进入，因而在期望中消失。
+
+这个结论的适用范围要说准：
+\begin{itemize}
+  \item 它说的是\emph{条件期望}下的排序，不保证每个实现值或每个有限样本均值的排序。$\eta$ 仍然给样本损失差加了噪声，让两个模型更难区分。
+  \item 两个预测都必须只用第 $h$ 日收盘前的信息。
+  \item 它依赖“损失差对 $Y$ 线性”。换成其他损失函数时，需要单独检查，不能直接照搬。
+  \item 5 分钟收益率构造的 $\RV$ 在 IPO 早期是否对某个潜在方差条件无偏，是一个假设，本讲没有验证。
+  \item 在本项目中，评分对象定义为 $\RV$ 本身，“预测 $\RV$”这件事并没有代理问题。只有当我们想把结果解读为关于潜在方差的结论时，这一节才相关。
+\end{itemize}
+
+\section{对数尺度上的四个“中心”}
+
+幻灯片附录 3 写的是
+\[
+  \ln \RV_{i,h+1}=\mu_{i,h}+\varepsilon_{i,h+1},\qquad \E_h[\varepsilon_{i,h+1}]=0,
+\]
+其中 $\mu_{i,h}$ 在第 $h$ 日收盘时已知。以下简写为 $\ln Y=\mu+\varepsilon$。这里容易混淆的有四个量：
+
+\begin{enumerate}
+  \item \textbf{$\ln Y$ 的条件均值}：$\E_h[\ln Y]=\mu$。
+  \item \textbf{原尺度的条件几何均值}：$\exp(\E_h[\ln Y])=e^{\mu}$。这是把对数预测直接取指数得到的量。
+  \item \textbf{条件中位数}：因为 $\exp$ 严格递增，$\Pr_h(Y\le e^c)=\Pr_h(\ln Y\le c)$，所以
+  $\operatorname{med}_h(Y)=\exp(\operatorname{med}_h(\ln Y))=\exp(\mu+\operatorname{med}_h\varepsilon)$。
+  只有当 $\varepsilon$ 的条件中位数为 0（例如条件分布对称）时，它才等于 $e^{\mu}$。
+  \item \textbf{原尺度的条件算术均值}：
+  \begin{align*}
+    \E_h[Y]&=\E_h\bigl[e^{\mu+\varepsilon}\bigr]=\E_h\bigl[e^{\mu}e^{\varepsilon}\bigr]\\
+    &=e^{\mu}\,\E_h\bigl[e^{\varepsilon}\bigr].
+    && \text{（$e^\mu$ 在 $h$ 时已知，提到期望外）}
+  \end{align*}
+\end{enumerate}
+
+由于 $e^x$ 是凸函数，Jensen 不等式给出
+\[
+  \E_h[e^{\varepsilon}]\ \ge\ e^{\E_h[\varepsilon]}=e^0=1,
+\]
+只有 $\varepsilon$ 退化为常数时取等号。所以 $\E_h[Y]\ge e^{\mu}$，即幻灯片中的不等式。按第三节，QLIKE 下应当报告的是第 4 个量。直接取指数得到的是第 2 个量，系统性地偏低。
+
+偏低多少，取决于 $\varepsilon$ 的整个条件分布。当 $\varepsilon$ 的累积量生成函数 $K(t)=\ln\E_h[e^{t\varepsilon}]$ 在 $t=1$ 处可以按累积量展开时，
+\[
+  \ln \E_h[e^{\varepsilon}]=K(1)=\frac{\kappa_2}{2!}+\frac{\kappa_3}{3!}+\frac{\kappa_4}{4!}+\cdots,
+\]
+$\kappa_2$ 是条件方差，$\kappa_3$、$\kappa_4$ 分别涉及非对称性和四阶矩（$\kappa_1=\E_h\varepsilon=0$ 已去掉）。除非对分布加上限制，只知道方差，并不能确定修正因子。零均值的正态分布只有 $\kappa_2$ 非零，这正是下一节的情形。
+
+\section{条件正态时：为什么修正项是残差方差的一半}
+
+设 $\varepsilon\mid\mathcal F_h\sim N(0,\sigma^2)$，其中 $\mathcal F_h$ 是第 $h$ 日收盘时的信息。用 $u$ 作积分变量，
+\[
+  \E_h[e^{\varepsilon}]=\int_{-\infty}^{\infty} e^{u}\,\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\Bigl(-\frac{u^2}{2\sigma^2}\Bigr)\,du .
+\]
+把两个指数合并，对指数部分配方：
+\begin{align*}
+  u-\frac{u^2}{2\sigma^2}
+  &=-\frac{u^2-2\sigma^2u}{2\sigma^2}
+  && \text{（提出 $-1/(2\sigma^2)$）}\\
+  &=-\frac{(u-\sigma^2)^2-\sigma^4}{2\sigma^2}
+  && \text{（$u^2-2\sigma^2u=(u-\sigma^2)^2-\sigma^4$）}\\
+  &=-\frac{(u-\sigma^2)^2}{2\sigma^2}+\frac{\sigma^2}{2}.
+\end{align*}
+代回积分：
+\[
+  \E_h[e^{\varepsilon}]
+  =e^{\sigma^2/2}\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\Bigl(-\frac{(u-\sigma^2)^2}{2\sigma^2}\Bigr)du
+  =e^{\sigma^2/2},
+\]
+最后一步是因为被积函数是 $N(\sigma^2,\sigma^2)$ 的密度，积分为 1。于是
+\[
+  \E_h[Y]=\exp\Bigl(\mu+\tfrac12\sigma^2\Bigr),\qquad \operatorname{med}_h(Y)=e^{\mu},\qquad
+  \frac{\E_h[Y]}{\operatorname{med}_h(Y)}=e^{\sigma^2/2}.
+\]
+数字感觉：$\sigma^2=0.1$ 时均值比中位数高约 $5\%$（$e^{0.05}=1.051$）；$\sigma^2=0.5$ 时高约 $28\%$（$e^{0.25}=1.284$）；$\sigma^2=1$ 时高约 $65\%$（$e^{0.5}=1.649$）。若 $\mu=\ln 4$、$\sigma^2=0.5$，中位数是 $4\,(\%)^2$，条件均值是 $4\times1.284=5.14\,(\%)^2$。
+
+幻灯片把未知的 $\mu$ 和 $\sigma^2$ 换成用预测时点以前的训练数据得到的估计值 $\hat\mu_{i,h}$ 和 $\hat\sigma^2_h$（TSFM 校准时记作 $\hat\sigma^2_{T,h}$）。代入估计值后，$\exp(\hat\mu+\tfrac12\hat\sigma^2)$ 在模型成立、估计量一致时是一致的，但在有限样本中并不严格无偏。本讲不讨论有限样本修正。
+
+\section{同方差假设：残差方差随条件变化时会怎样}
+
+如果 $\varepsilon\mid\mathcal F_h\sim N(0,\sigma^2_{i,h})$，而 $\sigma^2_{i,h}$ 因股票或时点而异（条件异方差），正确的因子应是 $\exp(\tfrac12\sigma^2_{i,h})$。若用一个汇总的常数 $\hat\sigma^2$，则
+\[
+  \frac{\text{预测}}{\E_h[Y]}=\frac{\exp(\mu+\tfrac12\hat\sigma^2)}{\exp(\mu+\tfrac12\sigma^2_{i,h})}=\exp\Bigl(\tfrac12(\hat\sigma^2-\sigma^2_{i,h})\Bigr).
+\]
+
+\textbf{虚构数字例子。}两组观测数量相等，真实的条件方差分别为 $0.2$ 和 $0.8$，汇总后 $\hat\sigma^2\approx0.5$。
+\begin{itemize}
+  \item 低方差组：预测是均值的 $e^{0.15}=1.162$ 倍，高估约 $16\%$。按第三节的公式，期望多付的 QLIKE 为 $g(e^{-0.15})=0.861+0.150-1=0.0107$。
+  \item 高方差组：预测是均值的 $e^{-0.15}=0.861$ 倍，低估约 $14\%$，期望多付 $g(e^{0.15})=1.162-0.150-1=0.0118$。
+\end{itemize}
+两组的偏差在对数尺度上大小相同、方向相反，但低估的一组在 QLIKE 下付出更多。
+
+这与项目的关系是：$\hat\sigma^2_{T,h}$ 按每个 $h$ 在既上市股的“伪 IPO 窗”上估计，评估用的 IPO 不在训练样本里。\emph{如果}给定 $\ln S$ 时，IPO 的 $\ln\RV$ 残差比既上市股更分散，那么这一修正对 IPO 偏小，表现为低估。这是一种可能性，不是已知结果；能否在数据中检查、怎样检查，原稿没有规定。
+
+\section{Duan 的 smearing 估计量}
+
+smearing 不假设正态。这里把训练残差合起来算一个因子，要求 $\E_h[e^{\varepsilon}]=D$ 有限且不随条件变化。误差分布不随条件变化是充分条件，不是必要条件。此时 $\E_h[Y]=e^{\mu}D$，用训练样本的残差估计 $D$：
+\[
+  \hat\varepsilon_s=\ln Y_s-\hat\mu_s,\quad s=1,\dots,n;\qquad
+  \hat D=\frac1n\sum_{s=1}^{n}e^{\hat\varepsilon_s};\qquad
+  \widehat{\RV}_{i,h+1}=\exp(\hat\mu_{i,h})\cdot\hat D .
+\]
+这与幻灯片附录 3 的公式相同。以 TSFM 校准为例，$\hat\mu_s=\hat a_h+\hat b_h\ln S_s$，$s$ 遍历预测时点以前、不含评估 IPO 与对照股的训练观测。思路很直接：$\hat\varepsilon_s\approx\varepsilon_s$ 时，样本平均 $\frac1n\sum e^{\hat\varepsilon_s}$ 按大数定律逼近 $\E[e^{\varepsilon}]$。Duan (1983) 给出了这类回归中 smearing 的一致性。
+
+需要注意的地方：
+\begin{itemize}
+  \item 若 $\varepsilon$ 是零均值、同方差的条件正态误差，大样本下 $\hat D\approx e^{\hat\sigma^2/2}$，两种做法接近。非正态时，不能只看方差就断定两种做法会差多少。
+  \item \textbf{汇总的风险。}若 $\E[e^{\varepsilon}\mid\text{条件}]$ 随 $h$、股票类型或波动水平变化，$\hat D$ 就只是训练样本构成下的平均。与上一节相同，某些子组会被系统性地高估或低估；而且这里变化的不只是方差，还包括分布形状。
+  \item \textbf{对极端残差敏感。}$e^{\hat\varepsilon}$ 把大残差指数放大，少数几个观测就可能主导 $\hat D$（见下例）。
+\end{itemize}
+
+\section{手算例：同一分布下的四种“预测”}
+
+这是一个虚构例子。给定 $\mathcal F_h$，五种情形等概率：其中四种 $\varepsilon=-0.5$，一种 $\varepsilon=2$。另设 $\mu=\ln 4$，于是
+\[
+  Y=4e^{\varepsilon}\in\{2.426\ (\text{概率 }0.8),\ \ 29.556\ (\text{概率 }0.2)\}\ (\%)^2 .
+\]
+$\varepsilon$ 的均值为 $(-2+2)/5=0$，方差（除以 $n$）为 $(4\times0.25+4)/5=1.0$，中位数为 $-0.5$。为了能手算，再假设训练残差恰好就是这 5 个值。现实中训练残差来自其他股票，只能近似条件分布。
+
+各种“中心”：
+\begin{itemize}
+  \item 几何均值：$e^{\mu}=4$。
+  \item 中位数：$4e^{-0.5}=4\times0.6065=2.426$。
+  \item 正态近似：$4e^{1.0/2}=4\times1.6487=6.595$。
+  \item smearing：$\hat D=(4\times0.6065+7.3891)/5=9.8152/5=1.9630$，预测为 $4\times1.9630=7.852$。在这个玩具例子里它等于真实条件均值 $m=0.8\times2.426+0.2\times29.556=7.852$，因为残差就是分布本身。
+\end{itemize}
+
+期望 QLIKE 用第三节的分解计算：$\E_h[L]=m/f+\ln f-\E_h[\ln Y]-1$，其中 $\E_h[\ln Y]=\ln 4$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+报告的量 & $f\ (\%)^2$ & $m/f$ & 期望 QLIKE \\
+\midrule
+条件中位数 & $2.426$ & $3.236$ & $3.236-0.5-1=1.736$ \\
+几何均值 $e^{\mu}$ & $4.000$ & $1.963$ & $1.963+0-1=0.963$ \\
+正态近似 $e^{\mu+\hat\sigma^2/2}$ & $6.595$ & $1.191$ & $1.191+0.5-1=0.691$ \\
+smearing（$=m$） & $7.852$ & $1.000$ & $1+0.674-1=0.674$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+表中第三列之后的 $-0.5$、$0$、$0.5$、$0.674$ 是 $\ln f-\ln 4$。也可以用多付损失公式核对：几何均值多付 $g(1.963)=1.963-0.674-1=0.289$，加上最优值 $0.674$ 正好是 $0.963$。
+
+从这个例子可以看出：
+\begin{itemize}
+  \item 在这个右偏例子里，中位数 $<$ 几何均值 $<$ 算术均值；随着预测值接近算术均值，期望 QLIKE 下降。
+  \item 正态近似只用了方差，没用上右偏，所以修正不足（$6.595<7.852$）。
+  \item 唯一的大残差 $2.0$ 贡献了 $\hat D$ 分子 $9.815$ 中的 $7.389$。少一个这样的观测，修正因子就会大变。
+\end{itemize}
+
+作为对照，若残差为对称的 $\{-0.6,-0.2,0,0.2,0.6\}$，则 smearing 因子为 $(0.5488+0.8187+1+1.2214+1.8221)/5=1.0822$，方差为 $0.16$，正态因子为 $e^{0.08}=1.0833$，两者几乎相同。
+
+\section{预测下限与实际方差为零是两件事}
+
+\textbf{预测一侧。}QLIKE 要求 $f>0$。取指数得到的预测自动为正。TSFM 的日次合算值 $S$ 在附录 2 中设有下限 $\epsilon$，以保证 $\ln S$ 有定义。下限保证能算，但一旦触发，预测就不再是模型的原始输出。而且实际值为正时，极小的 $f$ 会让 $Y/f$ 很大，少数几个这样的观测就可能左右平均损失。原稿要求事先固定 $\epsilon$；下限被触发的频率，是解读结果时需要知道的信息。
+
+\textbf{实际值一侧。}若某日所有有效的 5 分钟收益率均为零，包括首段开盘至收盘的收益率，则 $Y=0$。它不在归一化 QLIKE 的定义域中；当 $Y$ 从正值趋于零时，损失趋于 $+\infty$。仅调预测下限无法修复。可以考虑的处理有几种，它们的后果不同：
+\begin{itemize}
+  \item \textbf{改用未归一化形式。}$\ln f+Y/f$ 在 $Y=0$ 时等于 $\ln f$，是有限的。但这是一个与幻灯片不同的公式，水平与归一化形式不可比，四格平均损失也不能再以归一化数值报告。另一方面，同一观测上两个预测的差 $L_A-L_B=Y(1/f_A-1/f_B)+\ln(f_A/f_B)$ 在 $Y=0$ 时等于 $\ln(f_A/f_B)$，仍然有限。所以只用于模型间差值（如 $\Delta_I$、$\Gamma$，见第 4 讲）时可以计算，但必须明说这部分样本用的是不同的定义。
+  \item \textbf{剔除含 $Y=0$ 的配对日。}两个模型面对同一个 $Y$，剔除对它们是对称的；但这是按实现结果筛选样本，评估对象随之改变，需报告剔除数量。
+\end{itemize}
+同一问题也出现在训练端：校准回归左边的 $\ln\RV$ 在 $\RV=0$ 时无定义。幻灯片只写了 $\RV=0$ 的处理要“事前统一规定”，没有给出具体规则；本讲列出的选项都\emph{不是}已经选定的做法。
+
+\section{项目里怎样用}
+
+比较的是次日 $\RV$ 的条件均值预测。TSFM 校准先得到 $\hat\mu^{T}_{i,h}=\hat a_h+\hat b_h\ln S_{i,h+1}$，再按正态、同方差近似还原；若传统模型在对数尺度预测，也要做相应的还原。未校准的日度合计 $S_{i,h+1}$ 只是参考。幻灯片另比较 smearing，检查预测结论是否依赖正态修正。传统基准、实际方差为零的处理等仍未定，正态近似与代理无偏也未在这里验证。
+
+\section*{对应幻灯片与参考文献}
+
+\begin{itemize}
+  \item \sourceDeck：附录 3（QLIKE 的最优预测与从对数尺度的水平复原）；相关正文为“评价指标：QLIKE 损失函数”一页。
+  \item Patton, A.\,J. (2011). Volatility Forecast Comparison Using Imperfect Volatility Proxies. \emph{Journal of Econometrics}, 160(1), 246--256.
+  \href{https://doi.org/10.1016/j.jeconom.2010.03.034}{doi:10.1016/j.jeconom.2010.03.034}。
+  本讲用到：§2 式 (6) 的未归一化形式；§3 式 (24) 的归一化形式，以及条件无偏代理下期望损失排序不变的命题。
+  \item Duan, N. (1983). Smearing Estimate: A Nonparametric Retransformation Method. \emph{Journal of the American Statistical Association}, 78(383), 605--610.
+  本讲用到：\href{https://doi.org/10.1080/01621459.1983.10478017}{smearing 估计量}及其适用条件。
+\end{itemize}
+
+\end{document}

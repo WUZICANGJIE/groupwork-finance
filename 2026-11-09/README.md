@@ -11,7 +11,7 @@
 | [`python/`](python/) | 绘图脚本：`plot_rv_ant.py`（Anthropic 实数据 RV 图）、`plot_deseason_concept.py`（日内去 U 型概念图）与 `plot_qlike.py`（QLIKE 损失曲线）。 |
 | [`data/`](data/) | Yahoo Finance 拉取的 `ant_5m.csv` 本地缓存（防止 60 天接口过期）。 |
 | [`figures/`](figures/) | Python 导出的矢量图（`.pdf` 供 LaTeX、`.svg` 供 HTML 共用）。 |
-| [`research-notes/`](research-notes/README.md) | 早期日频方案的模型与评价笔记，已归档至 [`research-notes/archive/`](research-notes/archive/README.md)。 |
+| [`research-notes/`](research-notes/README.md) | 四份现行方案的[附录讲义](research-notes/appendix-guides/README.md)，以及早期日频方案的[归档笔记](research-notes/archive/README.md)。 |
 | [`Makefile`](Makefile) | 一键重生成图表与编译 PDF。 |
 
 ## 构建
