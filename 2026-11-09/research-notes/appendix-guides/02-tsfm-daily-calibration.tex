@@ -1,0 +1,253 @@
+\input{note-style.tex}
+\begin{document}
+
+\noteheader{2}{TSFM 的日度汇总值与日度校准}{TSFM 给出的逐槽中位数怎样变成能与 $\RV$ 对照的日度预测？校准解决什么、不能保证什么？}
+
+时序基础模型（TSFM）先给出每个五分钟区间的中位数预测，但研究要用准似然损失（QLIKE）评价日度实现方差。两者之间隔着逆变换、汇总和校准。这一讲依次说明每步改变了什么；数值例子均为虚构。
+
+\section{时间线与记号}
+
+\begin{itemize}
+  \item $t$ 是 IPO 上市后的交易日序号，$t=1$ 为上市首日。$h$ 是\textbf{已经观察到的交易日数}。预测原点是第 $h$ 日收盘，预测对象始终是\textbf{下一个交易日} $h+1$ 的 $\RV_{i,h+1}$。
+  \item 幻灯片中的 $h\in\{1,5,22\}$ 表示“只看了 1 天、约 1 周、约 1 个月的历史”，不表示预测 1 天、5 天、22 天之后。三种 $h$ 都是向前一天的预测。（TSFM 在 5 分钟层面是多步预测：一次输出第 $h+1$ 日的各个槽。）
+  \item $i$ 是股票，$q$ 是固定钟点的 5 分钟槽。$\RV$ 是日内五分钟对数收益率平方的日度和；$v$ 是单槽的高低价区间方差，$\hat s_q$ 是槽 $q$ 的季节项，$x=\ln(v+c)-\hat s_q$ 是模型输入。$\hat Q_{0.5}(x_{i,h+1,q})$ 是 TSFM 对次日第 $q$ 槽 $x$ 的预测中位数。
+  \item $c>0$（单位 $\%^2$/槽）和 $\epsilon>0$（单位 $\%^2$/日）由幻灯片规定事先固定，原稿没有给出数值。$[z]_+=\max(z,0)$。
+\end{itemize}
+
+\section{从逐槽中位数到日度汇总：六步}
+
+幻灯片的日度汇总值为
+\[
+  S_{i,h+1}=\max\Bigl\{\epsilon,\ \sum_{q\in\mathcal J_{i,h+1}}\bigl[\exp\bigl(\hat Q_{0.5}(x_{i,h+1,q})+\hat s_q\bigr)-c\bigr]_+\Bigr\}.
+\]
+它把附录 1 的变换 $x=\ln(v+c)-\hat s_q$ 倒过来走一遍。逐步写出每一步得到的是什么：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}clX@{}}
+\toprule
+步 & 运算 & 得到的量（按模型自己的预测分布） \\
+\midrule
+1 & $\hat Q_{0.5}(x_{i,h+1,q})+\hat s_q$ & $\ln(v+c)$ 的中位数：加回该钟点的季节项 \\
+2 & $\exp(\cdot)$ & $v+c$ 的中位数，单位 $\%^2$/槽 \\
+3 & $-\,c$ & $v$ 的中位数；若第 1 步结果低于 $\ln c$，这里会出现负数 \\
+4 & $[\cdot]_+$ & 负值改为 0。此后它是“截断后变量”的中位数（第 3 节） \\
+5 & $\sum_q$ & 逐槽中位数之和，单位 $\%^2$/日。它不是日度和的中位数（第 5 节） \\
+6 & $\max\{\epsilon,\cdot\}$ & 加一个下限，保证 $S>0$，使 $\ln S$ 和 QLIKE 有定义 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{严格递增变换保持分位数，截断改变定义}
+
+\textbf{广义分位数。}对随机变量 $X$ 及其分布函数 $F_X$，$\tau\in(0,1)$ 的分位数定义为
+\[
+  Q_\tau(X)=\inf\{x\in\mathbb R:\ F_X(x)\ge\tau\}.
+\]
+这个定义对离散分布、有平台的分布也成立；中位数即 $\tau=0.5$。
+
+\textbf{命题。}设 $g$ 是从 $\mathbb R$ 到开区间 $I$ 上的连续、严格递增的满射，$Y=g(X)$。则 $Q_\tau(Y)=g\bigl(Q_\tau(X)\bigr)$。
+
+\textbf{证明。}
+\begin{itemize}
+  \item[(i)] 对 $y\in I$，存在唯一的 $x$ 使 $y=g(x)$。由于 $g$ 严格递增，$g(X)\le g(x)\iff X\le x$，所以 $F_Y(y)=P(X\le x)=F_X(x)$。
+  \item[(ii)] $F_X$ 右连续，因此 $\{x:F_X(x)\ge\tau\}=[Q_\tau(X),\infty)$。由 (i)，$I$ 中满足 $F_Y(y)\ge\tau$ 的 $y$ 恰好是 $g\bigl([Q_\tau(X),\infty)\bigr)=[\,g(Q_\tau(X)),\sup I)$。
+  \item[(iii)] $Y$ 只在 $I$ 中取值，所以对 $y\le\inf I$ 有 $F_Y(y)=0<\tau$，这些点不在集合中。集合的下确界因此是 $g(Q_\tau(X))$。\hfill$\square$
+\end{itemize}
+
+第 1–3 步用到的 $z\mapsto z+\hat s_q$（把 $\hat s_q$ 当作已估好的常数）、$\exp:\mathbb R\to(0,\infty)$ 和 $z\mapsto z-c$ 都满足条件，所以
+\[
+  Q_{0.5}(v)=\exp\bigl(Q_{0.5}(x)+\hat s_q\bigr)-c .
+\]
+这个等式是分位数的代数性质：如果 $\hat Q_{0.5}$ 是模型对 $x$ 的中位数，变换后的数就是\textbf{同一模型隐含的} $v$ 的中位数。它不说明 $\hat Q_{0.5}$ 准确。对均值不能这样做：若 $X$ 非退化且相关期望存在，Jensen 不等式给出 $\E[e^X]>e^{\E[X]}$（见附录讲义 3）。
+
+\textbf{截断为什么改变预测的定义。}真实数据中 $v\ge0$，所以 $x\ge\ln c-\hat s_q$，$x$ 的真实中位数不可能低于这个下界。第 3 步出现负数，说明模型的预测中位数落在 $x$ 可能取值的范围之外。这是模型输出不受支撑集约束的结果，不是真实分布的性质。$[\cdot]_+$ 是平坦段上不严格递增的函数，截断之后：
+\begin{itemize}
+  \item 对应的数是变量 $\max(\tilde V,0)$ 的中位数，其中 $\tilde V=\exp(\tilde X+\hat s_q)-c$ 由模型的预测分布 $\tilde X$ 导出。截断后的分布在 $y<0$ 时累计概率为零；在 $y\ge0$ 时，$P(\max(\tilde V,0)\le y)=P(\tilde V\le y)$。所以按下分位数定义，它的中位数恰为 $\max(Q_{0.5}(\tilde V),0)$；模型预测在负值上的概率质量被移到零。没有负值质量时，分布不会改变；
+  \item 第 4 步的输出是“模型中位数，低于 0 时改为 0”，属于事后修补，不再等于第 3 步的模型中位数；
+  \item 第 6 步的 $\epsilon$ 只在总和低于 $\epsilon$ 时起作用（例如所有槽都被截为 0），此时 $S$ 等于一个人为设定的数，不来自模型。
+\end{itemize}
+所以，“$S$ 是逐槽中位数之和”只在没有槽被截断、$\epsilon$ 也不起作用时才严格成立。
+
+\section{手算合成例：截断怎样发生}
+
+为便于手算，下例只有 4 个槽（实际为 78 个）。取 $c=0.001\ \%^2$，$\ln c\approx-6.908$。$\hat s_q$ 取 $0.6,-0.4,-0.3,0.1$，和为 0，与零和性质一致。所有数值均为虚构。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+槽 & $\hat s_q$ & $\hat Q_{0.5}(x)$ & 第 1 步 & 第 2 步 $\exp$ & 第 3 步 $-c$ & 第 4 步 $[\cdot]_+$ \\
+\midrule
+1 & $0.6$  & $-2.2094$ & $-1.6094$ & 0.2000 & 0.1990 & 0.1990 \\
+2 & $-0.4$ & $-1.9026$ & $-2.3026$ & 0.1000 & 0.0990 & 0.0990 \\
+3 & $-0.3$ & $-2.6957$ & $-2.9957$ & 0.0500 & 0.0490 & 0.0490 \\
+4 & $0.1$  & $-7.7009$ & $-7.6009$ & 0.0005 & $-0.0005$ & 0 \\
+\midrule
+\multicolumn{5}{@{}l}{第 5 步：合计} & 0.3465 & 0.3470 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item 第 4 槽：$x$ 的下界是 $\ln c-\hat s_4\approx-6.908-0.1=-7.008$，而模型给出的中位数 $-7.7009$ 低于它。第 3 步因此得到 $-0.0005$，截断后为 0。
+  \item 第 5 步：不截断的和为 $0.3465$，截断后为 $0.3470$。截断只会把总和往上推。
+  \item 第 6 步：若 $\epsilon=10^{-6}$（虚构），$S=\max\{10^{-6},0.3470\}=0.347\ \%^2$/日，$\epsilon$ 不起作用。假如四个槽都像第 4 槽那样被截为 0，则 $S=\epsilon$，$S$ 完全由人为下限决定。
+\end{itemize}
+
+\section{中位数之和不是和的中位数}
+
+\textbf{小反例（虚构）。}两个槽相互独立，每个槽的 $v$ 以概率 $0.6$ 取 0，以概率 $0.4$ 取 $0.10$（取离散值只为便于手算）。
+\begin{itemize}
+  \item 单槽中位数：$P(v\le0)=0.6\ge0.5$，所以中位数为 0；逐槽中位数之和 $=0$。
+  \item 和的分布：$0$（概率 $0.6^2=0.36$），$0.10$（概率 $2\times0.6\times0.4=0.48$），$0.20$（概率 $0.4^2=0.16$）。$P(\text{和}\le0)=0.36<0.5$，$P(\text{和}\le0.10)=0.84\ge0.5$，所以和的中位数为 $0.10$。
+  \item 均值：单槽 $0.04$，和的均值 $0\times0.36+0.10\times0.48+0.20\times0.16=0.08=0.04+0.04$。
+\end{itemize}
+中位数不能相加，均值可以相加。均值的可加性来自期望的线性，只要均值有限就成立，与槽间是否独立无关。中位数是否可加取决于槽间的联合分布：如果两个槽完全同向（同为 0 或同为 0.10），和取 0（概率 0.6）或 0.20（概率 0.4），中位数为 0，正好等于中位数之和。逐槽的分位数输出不提供跨槽的联合分布，所以仅凭它们算不出日度和的中位数。
+
+\textbf{量纲相同不等于估计对象相同。}$S_{i,h+1}$ 和 $\RV_{i,h+1}$ 都以“$\%^2$/日”计，但 QLIKE 下的最优点预测是条件均值 $\E_h[\RV_{i,h+1}]$（推导见附录讲义 3；QLIKE 的形式见 Patton 2011, §3 式 (24)）。$S$ 与这个目标至少在四处不同：中位数对均值；范围方差对收盘价平方收益率；逐槽中位数之和对日度和的任何特征；以及截断、$\epsilon$ 和下面要讲的槽集合差异。日度校准的作用就是在平均意义上弥合这些差别。
+
+\section{预测时不可知的事：有效槽与评分口径}
+
+幻灯片把求和写在 $\mathcal J_{i,h+1}$（第 $h+1$ 日的有效槽集合）上。但在第 $h$ 日收盘时，第二天哪些槽会因停牌、数据缺失而无效，是不知道的。如果按字面理解为事后才知道的有效槽，$S$ 就用到了预测时不可得的信息。需要区分两个集合：
+\begin{itemize}
+  \item \textbf{预测槽}：预测时决定对哪些槽求和。只能依据当时可知的信息，例如交易日历；半日交易在日历中事先可知，幻灯片正文第 13 页把它单独汇总。
+  \item \textbf{评分口径}：$\RV_{i,h+1}$ 在事后按实际有效槽计算。例如若某种规则剔除完整停牌的 6 个槽，且其余槽都有效，那么 $\RV$ 在 72 个槽上求和，而 $S$ 可能按 78 个槽算。
+\end{itemize}
+伪 IPO 窗口若采用同一规则，校准可以吸收这类差异在训练样本中的平均影响；但若 IPO 与既上市股票的停牌频率不同，这部分差异就吸收不了。下列规则原稿尚未写明，本讲义只列出问题，不代为选择：预测槽的确定方式；停牌或缺失槽在 $\RV$ 中如何处理，包括停牌恢复后第一笔收益率以哪个价格为起点；$\RV=0$ 的处理（幻灯片要求事先统一规定）。
+
+\section{伪 IPO 窗口：怎样切，为什么这样切}
+
+校准系数需要“$S$ 与随后实现的 $\RV$”的成对样本。评估中的 IPO 本身不能用，因为那样就是用答案拟合预测。幻灯片的办法是在既上市股票上模拟 IPO 的信息条件，构造伪 IPO 窗口：
+\begin{itemize}
+  \item \textbf{排除评估股票}：评估中的 IPO 和它们的对照股都不进入训练。
+  \item \textbf{相同观察天数}：对股票 $j$ 选一个伪上市日 $d$，只把第 $d$ 日到第 $d+h-1$ 日这 $h$ 天的 $x$ 交给 TSFM，不给 $j$ 更早的历史。这样模型看到的历史长度与 IPO 相同。
+  \item \textbf{模拟首日开始时刻}：第 $d$ 日只从 IPO 首笔成交所在的钟点开始使用，之前的槽按 IPO 首日的同一规则处理。
+  \item \textbf{按预测原点切}：训练标签 $\RV_{j,d+h}$ 必须在该 IPO 的预测原点之前或当时已经实现。不同 IPO、不同 $h$ 的预测原点不同，可用的训练窗口也不同。
+\end{itemize}
+
+\textbf{时间线例（虚构日期，假设期间无休市）。}某 IPO 于 2026 年 9 月 15 日（周二）12:47 首笔成交。观察五天后，预测原点为 9 月 21 日收盘，预测对象为 9 月 22 日。既上市股最晚可用的伪窗口从 9 月 14 日的 12:45 槽开始，至 9 月 18 日收盘，标签为 9 月 21 日的 $\RV$，到真实预测原点已经实现。若要把每次伪 IPO 预测也视为逐期样本外回放，构造该伪窗口的 $S$ 时，季节项应当用在\emph{伪窗口预测原点}已经可用的数据估计；在本例中就是截至 9 月 18 日的数据，而不是截至标签日。两条时间限制分别约束 $S$ 的构造和校准训练标签的选择。
+
+原稿未定的事项：伪上市日 $d$ 的取法和回溯长度；候选股票 $j$ 的范围；校准是按每个 IPO 的具体开始时刻单独做，还是按开始时刻分组合并。另外，TSFM 预训练数据本身可能覆盖评估期，这是另一种泄漏，原稿以 2026 年 9 月 1 日以后上市的股票为主分析来应对（幻灯片正文第 11 页），不在本讲义范围内。
+
+\section{OLS 校准：正规方程与解}
+
+幻灯片的校准式为
+\[
+  \ln\RV_{i,h+1}=a_h+b_h\ln S_{i,h+1}+u_{i,h+1}.
+\]
+幻灯片沿用下标 $i$；实际估计用的是伪窗口样本，估计后再用于 IPO。对固定的 $h$，把训练样本里的伪窗口编号为 $n=1,\dots,N$，记 $y_n=\ln\RV_n$、$s_n=\ln S_n$。这要求 $\RV_n>0$；$S_n\ge\epsilon>0$ 由第 6 步保证。省略下标 $h$。
+
+OLS 最小化 $\mathcal Q(a,b)=\sum_n(y_n-a-bs_n)^2$。一阶条件（正规方程）：
+\begin{align*}
+  \frac{\partial\mathcal Q}{\partial a}=-2\sum_n(y_n-a-bs_n)=0
+  &\ \Longrightarrow\ \sum_n y_n=Na+b\sum_n s_n
+  \ \Longrightarrow\ a=\bar y-b\bar s, \\
+  \frac{\partial\mathcal Q}{\partial b}=-2\sum_n s_n(y_n-a-bs_n)=0
+  &\ \Longrightarrow\ \sum_n s_ny_n=a\sum_n s_n+b\sum_n s_n^2 .
+\end{align*}
+把 $a=\bar y-b\bar s$ 代入第二式：
+\begin{align*}
+  \sum_n s_ny_n &= (\bar y-b\bar s)N\bar s+b\sum_n s_n^2 && \text{（$\sum_n s_n=N\bar s$）}\\
+  \sum_n s_ny_n-N\bar s\bar y &= b\Bigl(\sum_n s_n^2-N\bar s^2\Bigr) && \text{（移项，含 $b$ 的项合并）}\\
+  \sum_n (s_n-\bar s)(y_n-\bar y) &= b\sum_n (s_n-\bar s)^2 && \text{（展开右边可验证两个恒等式）}.
+\end{align*}
+所以
+\[
+  \hat b=\frac{\sum_n(s_n-\bar s)(y_n-\bar y)}{\sum_n(s_n-\bar s)^2},\qquad
+  \hat a=\bar y-\hat b\,\bar s .
+\]
+
+\textbf{解唯一的条件}是 $\sum_n(s_n-\bar s)^2>0$，即训练样本中的 $\ln S$ 不全相同。此时 $\mathcal Q$ 的 Hessian 为 $2\begin{psmallmatrix}N&\sum s_n\\ \sum s_n&\sum s_n^2\end{psmallmatrix}$，行列式 $4N\sum_n(s_n-\bar s)^2>0$，对角元为正，所以驻点是唯一的全局最小。如果 $\ln S$ 全相同，只有截距和斜率的组合能确定。若大量窗口的 $S$ 都落在下限 $\epsilon$ 上，少数窗口可能左右斜率估计。
+
+\textbf{残差与残差方差。}$\hat u_n=y_n-\hat a-\hat b s_n$。由正规方程，$\sum_n\hat u_n=0$，$\sum_n s_n\hat u_n=0$。若 $N>2$，常用 $\hat\sigma^2=\sum_n\hat u_n^2/(N-2)$，扣除一项截距和一项斜率的自由度；也可以用 $N$ 作分母。幻灯片没有指定分母。
+
+\textbf{回到原尺度的均值（条件见附录讲义 3）。}若在给定 $S$ 时 $u\sim N(0,\sigma^2)$，且 $\sigma^2$ 不随 $S$ 变化，则
+\begin{align*}
+  \E[\RV\mid S] &= \E\bigl[\exp(a+b\ln S+u)\mid S\bigr] && \text{（对校准式两边取指数）}\\
+  &= \exp(a+b\ln S)\,\E[e^{u}\mid S] && \text{（给定 $S$ 时前一项是常数）}\\
+  &= \exp\bigl(a+b\ln S+\tfrac12\sigma^2\bigr) && \text{（正态的矩母函数：$\E[e^u]=e^{\sigma^2/2}$）}.
+\end{align*}
+代入估计值，就是幻灯片的 $\widehat{\RV}^{T}_{i,h+1}=\exp(\hat a_h+\hat b_h\ln S_{i,h+1}+\tfrac12\hat\sigma_{T,h}^2)$。这一步依赖以下条件：线性形式正确；$\E[u\mid S]=0$；条件正态；同方差；这些参数从伪窗口搬到 IPO 后仍然成立。若 IPO 的误差方差更大，$\tfrac12\hat\sigma^2$ 修正不足；误差非正态时，附录 3 列出 Duan (1983) 的 smearing 估计作为稳健性检验。另外，OLS 在对数尺度上最小化平方误差，并不直接最小化 QLIKE。
+
+\section{怎么读截距和斜率：大预测会不会被压低}
+
+取指数后，校准预测为
+\[
+  \widehat{\RV}=e^{a+\sigma^2/2}\,S^{\,b}.
+\]
+\begin{itemize}
+  \item $b$ 是弹性：$S$ 高 1\%，预测约高 $b$\%。$b=1$ 时校准只是乘上一个常数倍数。
+  \item $a$（连同 $\sigma^2/2$）决定这个倍数。在平均意义上，它吸收中位数与均值、范围与收盘价、预测槽与评分槽等系统差别。
+  \item $0<b<1$ 时预测随 $S$ 上升，但弹性小于 1；$b<0$ 则会反转顺序。只要 $b<1$，校准值与 $S$ 的比值就随 $S$ 下降。两者交点满足 $e^{a+\sigma^2/2}S^b=S$，即 $\ln S^*=(a+\sigma^2/2)/(1-b)$。
+\end{itemize}
+$\hat b<1$ 在已上市股票上可能是合理的。在线性模型里，若预测变量带有与真实变量和误差项都不相关的经典测量误差，OLS 斜率会向零衰减；这里只用它说明一种可能机制，不能断定 $\ln S$ 的误差满足这些条件。也可能是波动向均值回归，而 TSFM 没有完全捕捉到。若 IPO 的 $S$ 超出训练范围，或 IPO 的 $S$ 与 $\RV$ 的关系不同，把这个斜率搬过去，可能把高波动 IPO 的预测压得过低。这就是比较校准前后的动机。
+
+\textbf{数值例（全部虚构，$N=4$ 只为手算）。}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$n$ & $S_n$ & $s_n=\ln S_n$ & $y_n=\ln\RV_n$ & 拟合值 $\hat a+\hat bs_n$ & 残差 $\hat u_n$ \\
+\midrule
+1 & 0.135 & $-2$ & $-1.0$ & $-1.3$ & $\phantom{-}0.3$ \\
+2 & 0.368 & $-1$ & $-0.8$ & $-0.5$ & $-0.3$ \\
+3 & 1.000 & $0$  & $0.0$  & $0.3$  & $-0.3$ \\
+4 & 2.718 & $1$  & $1.4$  & $1.1$  & $\phantom{-}0.3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+计算：$\bar s=-0.5$，$\bar y=-0.1$；$s_n-\bar s=(-1.5,-0.5,0.5,1.5)$，$y_n-\bar y=(-0.9,-0.7,0.1,1.5)$。
+\begin{align*}
+  \textstyle\sum(s_n-\bar s)^2 &= 2.25+0.25+0.25+2.25=5,\\
+  \textstyle\sum(s_n-\bar s)(y_n-\bar y) &= 1.35+0.35+0.05+2.25=4,\\
+  \hat b&=4/5=0.8,\qquad \hat a=-0.1-0.8\times(-0.5)=0.3 .
+\end{align*}
+残差之和为 0，与 $s_n$ 的内积为 $-0.6+0.3+0+0.3=0$，与正规方程一致。$\sum\hat u_n^2=0.36$，$\hat\sigma^2=0.36/(4-2)=0.18$，$e^{\hat\sigma^2/2}=e^{0.09}\approx1.094$。（若用 $N$ 作分母，$\hat\sigma^2=0.09$，倍数约为 1.046。）
+
+用这组系数预测两只虚构的 IPO：
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & 未校准 $S$ & $\ln S$ & $\hat\mu=\hat a+\hat b\ln S$ & $e^{\hat\mu}$ & $\times e^{0.09}$ & 校准值 / $S$ \\
+\midrule
+IPO A（第 4 节的 $S$） & 0.347 & $-1.058$ & $-0.547$ & 0.579 & 0.633 & 1.83 \\
+IPO B（高波动） & 20.0 & $2.996$ & $2.697$ & 14.83 & 16.23 & 0.81 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item IPO A：校准把 $S$ 从 0.347 提高到 0.633。其中 $e^{\hat\mu}$ 到 $\times e^{0.09}$ 这一步就是从“对数尺度的中心”回到均值的修正。
+  \item IPO B：$\ln S\approx3.0$，超出训练样本 $s_n\in[-2,1]$ 的范围，属于外推。校准把 20 压到约 16.2。交点 $S^*=\exp\bigl(0.39/0.2\bigr)=e^{1.95}\approx7.03$：在这组系数下，凡 $S$ 高于约 7.03，校准值都低于 $S$。如果 IPO B 第二天的条件均值其实在 20 以上，校准就会造成低估。
+  \item 四个窗口估计的系数没有任何可靠性可言；这个例子只演示计算和方向，不说明真实数据中 $\hat b$ 会大于还是小于 1。
+\end{itemize}
+
+\section{未校准版的地位，以及比较的是什么}
+
+\textbf{未校准的 $S$ 不是“TSFM 的原始性能”。}它已经包含本项目的一系列确定性选择：范围输入、$c$、$\hat s_q$、逆变换、截断、$\epsilon$ 和预测槽集合。它估计的是逐槽中位数之和，而 QLIKE 要求条件均值，所以它在构造上就不以 QLIKE 为目标；在常见的右偏情形中，逐槽中位数之和往往低于均值。幻灯片把它作为参考值并列，有助于看出校准带来多少差别，但“校准前后之差”同时混有“未校准的对象本来就不是 QLIKE 的目标”这一因素，不能全部解读为模型本身的预测力。
+
+\textbf{比较的是完整流程。}原稿的主比较是“TSFM + 季节调整 + 逆变换 + 伪窗口校准 + 均值修正”对“基准模型 + 其自身的复原方法”。结果上的差别不能只归于基础模型的架构。校准系数来自既上市股票的伪窗口，IPO 的信息结构、波动水平和停牌频率可能不同，所以在伪窗口上表现良好的校准，不保证能迁移到 IPO。这正是需要对 IPO 单独评估的理由。
+
+\section{项目实际上怎样用它}
+
+对每个 $h\in\{1,5,22\}$ 和每个 IPO 的预测原点（第 $h$ 日收盘）：
+\begin{enumerate}
+  \item 把截至原点的 $h$ 天 $x$ 交给 TSFM，得到第 $h+1$ 日各预测槽的 $\hat Q_{0.5}(x_{i,h+1,q})$；
+  \item 按六步得到 $S_{i,h+1}$；
+  \item 在排除评估股票、标签截至原点已实现的伪 IPO 窗口上，用 OLS 估计 $(\hat a_h,\hat b_h,\hat\sigma^2_{T,h})$；
+  \item 计算 $\widehat{\RV}^{T}_{i,h+1}=\exp(\hat a_h+\hat b_h\ln S_{i,h+1}+\tfrac12\hat\sigma^2_{T,h})$，在第 $h+1$ 日收盘后用 QLIKE 与实现的 $\RV_{i,h+1}$ 对照；
+  \item 同时报告未校准的 $S_{i,h+1}$，用来检查校准是否把高波动 IPO 的预测压得过低。
+\end{enumerate}
+原稿尚未确定：$c$ 与 $\epsilon$ 的数值；$\hat\sigma^2$ 的分母；预测槽集合、停牌与缺失槽、$\RV=0$ 的规则；伪窗口的抽取方式和校准的分组粒度。本讲义的推导与例子不代为决定这些规则，也不预示比较结果。
+
+\section*{对应幻灯片与参考文献}
+
+\textbf{对应幻灯片：}\sourceDeck{}，附录 2；相关正文为第 10 页（TSFM 流程）、第 12 页（QLIKE）、第 13 页（缩短交易日单独汇总），另见附录 3 的原尺度还原。
+
+\textbf{本讲义实际引用：}
+\begin{itemize}
+  \item Patton, A. J. (2011). Volatility Forecast Comparison Using Imperfect Volatility Proxies. \textit{Journal of Econometrics}, 160(1), 246--256. §3 式 (24)：本项目所用的 QLIKE 形式。DOI: \href{https://doi.org/10.1016/j.jeconom.2010.03.034}{10.1016/j.jeconom.2010.03.034}
+  \item Duan, N. (1983). Smearing Estimate: A Nonparametric Retransformation Method. \textit{Journal of the American Statistical Association}, 78(383), 605--610. 非正态误差下复原均值的 smearing 估计。DOI: \href{https://doi.org/10.1080/01621459.1983.10478017}{10.1080/01621459.1983.10478017}
+\end{itemize}
+
+\end{document}
