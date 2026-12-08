@@ -609,7 +609,7 @@
       <div class="slide-header">問題意識：上場初期の短履歴と5分足データ</div>
       <div class="slide-body">
         <ul class="beamer-list" style="margin-top: 22px;">
-          <li style="margin: 12px 0;">既上場株は日次データが十分に蓄積されており、日内データを加える便益は小さい。一方、新規上場株は日次データが1〜5日分しかなく、取引開始後の5分足データが上場直後の変動を捉える主な情報源となる。</li>
+          <li style="margin: 12px 0;">既上場株は長い日次履歴で従来モデルを推定できるが、新規上場株は上場直後の日次履歴が1〜5日分しかなく、取引開始後の5分足データが上場直後の変動を捉える主な情報源となる。</li>
           <li style="margin: 12px 0;">時系列基盤モデル（Time Series Foundation Model, TSFM）は急速に発展しており、専門的なモデル設計や再推定なしに高精度な予測が可能になれば、従来の時系列モデルを代替し得る。</li>
         </ul>
 
@@ -654,12 +654,12 @@
             <tr>
               <td style="padding: 7px 11px;">TSFM比較・<br>日次入力</td>
               <td style="padding: 7px 11px;">Brini (2026)</td>
-              <td style="padding: 7px 11px;">株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先のすべてで準尤度損失（Quasi-Likelihood, QLIKE）の平均損失比が従来モデルを下回ったTSFMはTiny Time Mixers（TTM）のみ。</td>
+              <td style="padding: 7px 11px;">株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先のすべてで、Log-HARに対する準尤度損失（Quasi-Likelihood, QLIKE）の平均損失比が1を下回ったTSFMはTiny Time Mixers（TTM）のみ。</td>
             </tr>
             <tr>
               <td style="padding: 7px 11px;">TSFM比較・<br>日次入力</td>
               <td style="padding: 7px 11px;">Zeri (2026)</td>
-              <td style="padding: 7px 11px;">商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独は従来モデルを上回らず、1日先でもTimesFM-3は僅差で及ばないが、従来モデルとの等ウェイト結合で改善。</td>
+              <td style="padding: 7px 11px;">商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独はHAR-RVを上回らず、1日先でもTimesFM-3は僅差で及ばないが、Log-HARとの等ウェイト結合で改善。</td>
             </tr>
           </tbody>
         </table>
@@ -698,7 +698,7 @@
           <div class="block-body">
             <ul class="beamer-list" style="font-size: 18.5px; line-height: 1.5; margin: 0;">
               <li style="margin: 6px 0;">既存研究では、上場直後の高頻度データに対して TSFM を適用した検証が欠けている。</li>
-              <li style="margin: 6px 0;">日内季節調整済みの5分足レンジ分散系列を重み固定の TSFM に入力し、翌営業日のRVを予測する。さらに、TSFM公開後のIPOを主な検証対象とすることでデータリークを回避する。</li>
+              <li style="margin: 6px 0;">日内季節調整済みの5分足レンジ分散系列を重み固定の TSFM に入力し、翌営業日のRVを予測する。さらに、TSFM公開後のIPOを主な検証対象とすることで事前学習データへの混入を回避する。</li>
             </ul>
           </div>
         </div>
@@ -784,7 +784,7 @@
                 <mo>=</mo>
                 <munder>
                   <mo>&sum;</mo>
-                  <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mi>t</mi></msub></mrow>
+                  <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow>
                 </munder>
                 <msubsup><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow><mn>2</mn></msubsup>
                 <mo>,</mo>
@@ -800,7 +800,7 @@
                 <mo stretchy="false">)</mo>
               </math>
             </div>
-            <p style="margin: 0; font-size: 15.5px; line-height: 1.38;">銘柄 <math><mi>i</mi></math>・第 <math><mi>t</mi></math> 営業日の通常取引時間における5分区間集合 <math><msub><mi>&#x1D4A5;</mi><mi>t</mi></msub></math>（通常78区間、夜間除く）の対数収益率2乗和を予測対象とする。<math><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> は区間終値、各日の最初の区間では直前終値の代わりに始値を用いる。</p>
+            <p style="margin: 0; font-size: 15.5px; line-height: 1.38;">銘柄 <math><mi>i</mi></math>・第 <math><mi>t</mi></math> 営業日の通常取引時間における有効な5分区間集合 <math><msub><mi>&#x1D4A5;</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></math>（通常78区間、夜間除く）の対数収益率2乗和を予測対象とする。<math><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> は区間終値、各日の最初の区間では直前終値の代わりに始値を用いる。</p>
           </div>
         </div>
 
@@ -855,7 +855,7 @@
               </math>
             </div>
             <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.42; margin: 0;">
-              <li style="margin: 4px 0;"><strong>同一入力での比較</strong>：従来モデルと TSFM に同一の観測窓・5分足入力系列 <math><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> を与え、情報量の差ではなくモデル自体の予測力の差を比較する。</li>
+              <li style="margin: 4px 0;"><strong>同一入力での比較</strong>：従来モデルと TSFM に同一の観測窓・5分足入力系列 <math><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> を与え、情報量の差ではなく予測手法の精度の差を比較する。</li>
               <li style="margin: 4px 0;"><strong>入力の作り方</strong>：5分ごとの高値 <math><msub><mi>H</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> と安値 <math><msub><mi>L</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> の幅からレンジ分散 <math><msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> を算出し、微小定数 <math><mi>c</mi><mo>&gt;</mo><mn>0</mn></math> を加えて対数変換したのち、寄り付き・引け前に大きくなる日内U字パターン <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math> を差し引く。</li>
             </ul>
           </div>
@@ -890,7 +890,7 @@
           <div class="block-title">比較基準に求める3つの設計要件</div>
           <div class="block-body" style="font-size: 18.5px; padding: 14px 20px;">
             <ol class="beamer-enum" style="margin: 2px 0;">
-              <li style="margin: 10px 0;"><strong>同一の情報集合・観測窓</strong>：上場 <math><mi>h</mi><mo>&isin;</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>22</mn><mo stretchy="false">}</mo></math> 日目等の各予測時点で、観測日数と初日の取引開始時刻を TSFM と揃えて予測できること。</li>
+              <li style="margin: 10px 0;"><strong>同一の情報集合・観測窓</strong>：上場 <math><mi>h</mi><mo>&isin;</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>22</mn><mo stretchy="false">}</mo></math> 日目等の各予測時点で、8ページと同一の5分足系列 <math><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>q</mi></mrow></msub></math> を用い、観測日数と初日の取引開始時刻を TSFM と揃えて予測できること。</li>
               <li style="margin: 10px 0;"><strong>先読みリークの排除</strong>：評価対象のIPO・対照銘柄を除き、予測時点までに観測された既上場株データのみで推定すること。</li>
               <li style="margin: 10px 0;"><strong>水準への復元と評価の整合性</strong>：対数尺度で予測する場合は TSFM と整合的な方法で元の分散尺度へ復元し、QLIKE で公正に比較できること。</li>
             </ol>
@@ -919,7 +919,7 @@
           <div class="flow-arrow" style="padding-top: 40px;">&rarr;</div>
           <div class="flow-step" style="height: 220px;">
             <div class="flow-step-head" style="padding: 8px 6px; font-size: 15px;">2. 翌日の全区間を推論</div>
-            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">翌営業日の各5分区間 <math><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> について、予測中央値 <math><msubsup><mover accent="true"><mi>q</mi><mo stretchy="false">^</mo></mover><mrow><mn>0.5</mn><mo>,</mo><mi>q</mi></mrow><mi>x</mi></msubsup></math> を一括出力する。</div>
+            <div class="flow-step-body" style="padding: 11px 11px; font-size: 15px; line-height: 1.46;">翌営業日の各5分区間 <math><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> について、予測中央値 <math><msub><mover accent="true"><mi>Q</mi><mo stretchy="false">^</mo></mover><mn>0.5</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>q</mi></mrow></msub><mo stretchy="false">)</mo></math> を一括出力する。</div>
           </div>
           <div class="flow-arrow" style="padding-top: 40px;">&rarr;</div>
           <div class="flow-step" style="height: 220px;">
@@ -975,11 +975,6 @@
               <td><strong>Chronos-2</strong><br>Amazon；Ansari et al. (2025)</td>
               <td>最大8,192時点の入力長と欠損値マスクに対応し、0.01〜0.99の21個の分位点を出力。</td>
               <td>補助候補<br>複数モデル比較</td>
-            </tr>
-            <tr>
-              <td><strong>TTM-r2.1</strong><br>IBM；Ekambaram et al. (2024)</td>
-              <td>点予測を直接出力する軽量設計で分位点出力はない。入力長512時点以上を要するため <math><mi>h</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></math> の上場初期には制約があり、条件を満たす設定で点予測として補助的に比較する。</td>
-              <td>補助候補<br>軽量モデル比較</td>
             </tr>
           </tbody>
         </table>
@@ -1074,8 +1069,8 @@
       <div class="slide-header">検証設計と判定基準：対照銘柄とのペア比較</div>
       <div class="slide-body" style="padding-top: 16px;">
         <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.42; margin-bottom: 6px;">
-          <li style="margin: 4px 0;">各IPOに業種・時価総額等で選んだ既上場株を1対1で対応づけ、初日の取引開始時刻を含めて<strong>同日・同一観測窓</strong>に揃える。</li>
-          <li style="margin: 4px 0;">各観測日数 <span class="math-rm"><em>h</em> &isin; {1, 5, 22}</span> について、予測対象の翌営業日が通常取引日（78区間）なら主な評価対象とし、短縮取引日は別に集計する。下表の4セルがすべて揃うペアで平均 QLIKE を比較する。</li>
+          <li style="margin: 4px 0;">各IPO株と既上場株を1対1で対応づけ、初日の取引開始時刻を含めて<strong>同日・同一観測窓</strong>に揃える。</li>
+          <li style="margin: 4px 0;">各観測日数 <span class="math-rm"><em>h</em> &isin; {1, 5, 22}</span> について、予測対象の翌営業日が通常取引日（78区間）なら主な評価対象とし、短縮取引日は別に集計する。下表の4セルがすべて揃うペアで平均 QLIKE を比較し、各 <math><mi>h</mi></math> の有効ペア数を明示する。</li>
         </ul>
 
         <table class="booktabs compact" style="margin: 8px auto 12px; font-size: 17.5px; width: 84%;">
@@ -1108,9 +1103,9 @@
               <strong>相対改善幅</strong> <span class="math-rm"><math><mi>&Gamma;</mi></math> = (<span class="cnum">1</span> &minus; <span class="cnum">2</span>) &minus; (<span class="cnum">3</span> &minus; <span class="cnum">4</span>)</span>
             </div>
             <ul class="beamer-list" style="font-size: 16.5px; line-height: 1.42; margin: 0;">
-              <li style="margin: 3px 0;"><strong>IPOでの優位性</strong>：<math><msub><mi>&Delta;</mi><mi>I</mi></msub><mo>&gt;</mo><mn>0</mn></math> なら、TSFM が従来モデルを上回る。</li>
+              <li style="margin: 3px 0;"><strong>IPOでの平均差</strong>：<math><msub><mi>&Delta;</mi><mi>I</mi></msub><mo>&gt;</mo><mn>0</mn></math> なら、従来モデルに比べ、TSFM を使う方法の予測誤差が小さい。</li>
               <li style="margin: 3px 0;"><strong>群間差</strong>：<math><mi>&Gamma;</mi><mo>&gt;</mo><mn>0</mn></math> なら改善幅は対照銘柄より大きい。ただし、両群とも予測精度が悪化した場合でも <math><mi>&Gamma;</mi><mo>&gt;</mo><mn>0</mn></math> となり得るため、必ず <math><msub><mi>&Delta;</mi><mi>I</mi></msub></math> と併せて解釈する。</li>
-              <li style="margin: 3px 0;"><strong>頑健性検証と統計的推測</strong>：具体的な検証仕様は検討中。</li>
+              <li style="margin: 3px 0;"><strong>頑健性検証</strong>：検討中。</li>
             </ul>
           </div>
         </div>
@@ -1190,16 +1185,16 @@
             <a href="https://doi.org/10.1080/01621459.1983.10478017" target="_blank" rel="noopener">https://doi.org/10.1080/01621459.1983.10478017</a>
           </p>
           <p>
-            Ekambaram, V., A. Jati, P. Dayama, S. Mukherjee, N. H. Nguyen, W. M. Gifford, C. Reddy and J. Kalagnanam (2024) “Tiny Time Mixers (TTMs): Fast Pre-trained Models for Enhanced Zero/Few-Shot Forecasting of Multivariate Time Series,” <em>Advances in Neural Information Processing Systems</em>, Vol. 37 (NeurIPS 2024).
-            <a href="https://arxiv.org/abs/2401.03955" target="_blank" rel="noopener">https://arxiv.org/abs/2401.03955</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
-          </p>
-          <p>
             Goel, A., P. Pasricha, M. Magris and J. Kanniainen (2025) “Foundation Time-Series AI Model for Realized Volatility Forecasting,” arXiv:2505.11163.
             <a href="https://arxiv.org/abs/2505.11163" target="_blank" rel="noopener">https://arxiv.org/abs/2505.11163</a> <span style="white-space: nowrap;">（2026年12月7日閲覧）</span>
           </p>
           <p>
             Jain, A. and R. Sen (2026) “TimesFM-3: A Zero-Shot Foundation Model for Multivariate Forecasting,” <em>Google Research Blog</em>, 31 August 2026.
             <a href="https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/" target="_blank" rel="noopener">https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/</a> <span style="white-space: nowrap;">（2026年12月6日閲覧）</span>
+          </p>
+          <p>
+            Li, J., Y. Li, A. J. Patton and T. Xie (2026) “Online Forecast Evaluation with High-Frequency Proxies,” Working Paper, 3 July 2026.
+            <a href="https://public.econ.duke.edu/~ap172/LLPX_july26.pdf" target="_blank" rel="noopener">https://public.econ.duke.edu/~ap172/LLPX_july26.pdf</a> <span style="white-space: nowrap;">（2026年12月7日閲覧）</span>
           </p>
         </div>
       </div>
@@ -1216,10 +1211,6 @@
       <div class="slide-header">参考文献・データ（2 / 2）</div>
       <div class="slide-body" style="padding-top: 22px;">
         <div class="refs-list">
-          <p>
-            Li, J., Y. Li, A. J. Patton and T. Xie (2026) “Online Forecast Evaluation with High-Frequency Proxies,” Working Paper, 3 July 2026.
-            <a href="https://public.econ.duke.edu/~ap172/LLPX_july26.pdf" target="_blank" rel="noopener">https://public.econ.duke.edu/~ap172/LLPX_july26.pdf</a> <span style="white-space: nowrap;">（2026年12月7日閲覧）</span>
-          </p>
           <p>
             Parkinson, M. (1980) “The Extreme Value Method for Estimating the Variance of the Rate of Return,” <em>The Journal of Business</em>, Vol. 53, No. 1, pp. 61–65.
             <a href="https://doi.org/10.1086/296071" target="_blank" rel="noopener">https://doi.org/10.1086/296071</a>
@@ -1354,7 +1345,7 @@
                   <mi>&#x03F5;</mi><mo>,</mo>
                   <munder>
                     <mo>&sum;</mo>
-                    <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow>
+                    <mrow><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow>
                   </munder>
                   <msub>
                     <mrow>
@@ -1362,7 +1353,7 @@
                       <mi mathvariant="normal">exp</mi>
                       <mrow>
                         <mo stretchy="false">(</mo>
-                        <msubsup><mover accent="true"><mi>q</mi><mo stretchy="false">^</mo></mover><mrow><mn>0.5</mn><mo>,</mo><mi>q</mi></mrow><mi>x</mi></msubsup>
+                        <msub><mover accent="true"><mi>Q</mi><mo stretchy="false">^</mo></mover><mn>0.5</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>q</mi></mrow></msub><mo stretchy="false">)</mo>
                         <mo>+</mo>
                         <msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub>
                         <mo stretchy="false">)</mo>
@@ -1377,8 +1368,8 @@
               </math>
             </div>
             <ul class="beamer-list" style="font-size: 15.8px; line-height: 1.4; margin: 0;">
-              <li style="margin: 3px 0;"><strong>逆変換と日次合算</strong>：8ページの変換を逆にたどり、TSFM の区間中央値予測 <math><msubsup><mover accent="true"><mi>q</mi><mo stretchy="false">^</mo></mover><mrow><mn>0.5</mn><mo>,</mo><mi>q</mi></mrow><mi>x</mi></msubsup></math> に <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math> を戻して <math><mi mathvariant="normal">exp</mi><mo stretchy="false">(</mo><mo>&middot;</mo><mo stretchy="false">)</mo><mo>&minus;</mo><mi>c</mi></math> でレンジ分散尺度へ復元し、翌営業日の全区間 <math><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> で合算する。</li>
-              <li style="margin: 3px 0;"><strong>数値下限と未校正版の併記</strong>：<math><msub><mrow><mo stretchy="false">[</mo><mo>&middot;</mo><mo stretchy="false">]</mo></mrow><mo>+</mo></msub></math> と <math><mi>&#x03F5;</mi></math> は、予測値側の負値やゼロによる対数変換・QLIKE の発散を防ぐ下限である。<math><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 単体は「レンジ分散の区間別中央値の和」にあたるため、日次校正を行わない参考値として併記する。</li>
+              <li style="margin: 3px 0;"><strong>逆変換と日次合算</strong>：8ページの変換を逆にたどり、TSFM の区間中央値予測 <math><msub><mover accent="true"><mi>Q</mi><mo stretchy="false">^</mo></mover><mn>0.5</mn></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>q</mi></mrow></msub><mo stretchy="false">)</mo></math> に <math><msub><mover accent="true"><mi>s</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub></math> を戻して <math><mi mathvariant="normal">exp</mi><mo stretchy="false">(</mo><mo>&middot;</mo><mo stretchy="false">)</mo><mo>&minus;</mo><mi>c</mi></math> でレンジ分散尺度へ復元し、翌営業日の全区間 <math><mi>q</mi><mo>&isin;</mo><msub><mi>&#x1D4A5;</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> で合算する。</li>
+              <li style="margin: 3px 0;"><strong>数値下限と未校正版の併記</strong>：<math><msub><mrow><mo stretchy="false">[</mo><mo>&middot;</mo><mo stretchy="false">]</mo></mrow><mo>+</mo></msub></math> と <math><mi>&#x03F5;</mi></math> は、予測値側の負値やゼロによる対数変換・QLIKE の発散を防ぐ下限である（欠損区間や実績 <math><msub><mi mathvariant="normal">RV</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>0</mn></math> の扱いも事前に統一規定する）。<math><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 単体は「レンジ分散の区間別中央値の和」にあたるため、日次校正を行わない参考値として併記する。</li>
             </ul>
           </div>
         </div>
@@ -1533,7 +1524,7 @@
           <div class="block-title">1. 同業種＋時価総額による最近傍マッチング（Ritter, 1991）</div>
           <div class="block-body" style="padding: 12px 20px;">
             <ul class="beamer-list" style="font-size: 17.5px; line-height: 1.46; margin: 0;">
-              <li style="margin: 4px 0;">同業種かつ時価総額が最も近い既上場株を1銘柄選ぶIPO実証研究の標準手法。本研究では上場から3〜5年以上を経た銘柄を候補とし、業種はSIC／GICSを用いる。</li>
+              <li style="margin: 4px 0;">同業種かつ時価総額が最も近い既上場株を1銘柄選ぶIPO実証研究の標準手法。本研究では上場から3年以上を経た銘柄を候補とし、業種はGICSを用いる。</li>
               <li style="margin: 4px 0;">頑健性検証では上位 <math><mi>K</mi></math> 銘柄それぞれで損失を算出して平均する1対 <math><mi>K</mi></math> マッチングも併用し、単一対照銘柄による偶然のノイズを抑える。</li>
             </ul>
           </div>

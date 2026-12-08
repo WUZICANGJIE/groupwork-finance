@@ -7,7 +7,7 @@
 \begin{frame}{問題意識：上場初期の短履歴と5分足データ}
   \begin{itemize}
     \setlength{\itemsep}{10pt}
-    \item 既上場株は日次データが十分に蓄積されており、日内データを加える便益は小さい。一方、新規上場株は日次データが1〜5日分しかなく、取引開始後の5分足データが上場直後の変動を捉える主な情報源となる。
+    \item 既上場株は長い日次履歴で従来モデルを推定できるが、新規上場株は上場直後の日次履歴が1〜5日分しかなく、取引開始後の5分足データが上場直後の変動を捉える主な情報源となる。
     \item 時系列基盤モデル（Time Series Foundation Model, TSFM）は急速に発展しており、専門的なモデル設計や再推定なしに高精度な予測が可能になれば、従来の時系列モデルを代替し得る。
   \end{itemize}
 
@@ -33,10 +33,10 @@
       Arm等のIPO銘柄を対象に、上場初日から高頻度データで瞬間ボラティリティ予測をオンライン評価。指数からの転移学習と従来計量モデルを用い、TSFMは対象外。 \\[1.1mm]
     TSFM比較・\newline 日次入力 &
       Brini (2026) &
-      株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先のすべてで準尤度損失（Quasi-Likelihood, QLIKE）の平均損失比が従来モデルを下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.1mm]
+      株・為替・先物50銘柄の日次系列でゼロショットTSFMと従来モデルを比較。1・5・22日先のすべてで、Log-HARに対する準尤度損失（Quasi-Likelihood, QLIKE）の平均損失比が1を下回ったTSFMはTiny Time Mixers（TTM）のみ。 \\[1.1mm]
     TSFM比較・\newline 日次入力 &
       Zeri (2026) &
-      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独は従来モデルを上回らず、1日先でもTimesFM-3は僅差で及ばないが、従来モデルとの等ウェイト結合で改善。 \\
+      商品先物の日次4本値（Open-High-Low-Close, OHLC）データで比較。TSFM単独はHAR-RVを上回らず、1日先でもTimesFM-3は僅差で及ばないが、Log-HARとの等ウェイト結合で改善。 \\
     \bottomrule
   \end{tabular}
 
@@ -63,7 +63,7 @@
     \begin{itemize}
       \setlength{\itemsep}{4pt}
       \item 既存研究では、上場直後の高頻度データに対して TSFM を適用した検証が欠けている。
-      \item 日内季節調整済みの5分足レンジ分散系列を重み固定の TSFM に入力し、翌営業日のRVを予測する。さらに、TSFM公開後のIPOを主な検証対象とすることでデータリークを回避する。
+      \item 日内季節調整済みの5分足レンジ分散系列を重み固定の TSFM に入力し、翌営業日のRVを予測する。さらに、TSFM公開後のIPOを主な検証対象とすることで事前学習データへの混入を回避する。
     \end{itemize}
   \end{block}
 \end{frame}

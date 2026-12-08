@@ -19,7 +19,7 @@
 
 - 数据图与统计函数图由 `python/` 下的 `matplotlib` 脚本统一导出 `figures/*.pdf` 与 `figures/*.svg`，供 LaTeX 与 HTML 共用。
 - 无系统 `python3` 时通过 `nix-shell -p python3 python3Packages.yfinance python3Packages.pandas python3Packages.numpy python3Packages.matplotlib` 运行。
-- 图表通过 `kpsewhich HaranoAjiGothic-Regular.otf` 与 Beamer 统一字体，设置 `pdf.fonttype = 42`、`svg.fonttype = "path"`。
+- 图表通过 `kpsewhich HaranoAjiGothic-Regular.otf` 与 Beamer 统一字体，设置 `pdf.fonttype = 3`（OTF/CFF 字体设 42 会导致 MuPDF 掉字与 Poppler 字体类型不匹配警告）、`svg.fonttype = "path"`。
 - 拉取短期接口数据（如 `yfinance` 5 分钟数据仅保留 60 天）务必缓存至 `data/` 并清洗盘前零成交等占位行。
 
 ## 4. 日文表达与京都大学引用规范

@@ -27,7 +27,7 @@ PALE_BG = "#F8F9FD"
 
 
 def configure_fonts() -> tuple[font_manager.FontProperties, font_manager.FontProperties]:
-    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["pdf.fonttype"] = 3
     mpl.rcParams["svg.fonttype"] = "path"
     mpl.rcParams["axes.unicode_minus"] = False
 

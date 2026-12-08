@@ -58,13 +58,13 @@
     \[
       S_{i,h+1}
       = \max\Biggl\{\epsilon,
-        \sum_{q \in \mathcal{J}_{h+1}}
-        \bigl[\exp\bigl(\hat{q}_{0.5,q}^{x} + \hat{s}_q\bigr) - c\bigr]_{+}\Biggr\}
+        \sum_{q \in \mathcal{J}_{i,h+1}}
+        \bigl[\exp\bigl(\hat{Q}_{0.5}(x_{i,h+1,q}) + \hat{s}_q\bigr) - c\bigr]_{+}\Biggr\}
     \]
     \begin{itemize}\footnotesize
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{逆変換と日次合算}：8ページの変換を逆にたどり、TSFM の区間中央値予測 $\hat{q}_{0.5,q}^{x}$ に $\hat{s}_q$ を戻して $\exp(\cdot)-c$ でレンジ分散尺度へ復元し、翌営業日の全区間 $q \in \mathcal{J}_{h+1}$ で合算する。
-      \item \textbf{数値下限と未校正版の併記}：$[\cdot]_+$ と $\epsilon$ は、予測値側の負値やゼロによる対数変換・QLIKE の発散を防ぐ下限である。$S_{i,h+1}$ 単体は「レンジ分散の区間別中央値の和」にあたるため、日次校正を行わない参考値として併記する。
+      \item \textbf{逆変換と日次合算}：8ページの変換を逆にたどり、TSFM の区間中央値予測 $\hat{Q}_{0.5}(x_{i,h+1,q})$ に $\hat{s}_q$ を戻して $\exp(\cdot)-c$ でレンジ分散尺度へ復元し、翌営業日の全区間 $q \in \mathcal{J}_{i,h+1}$ で合算する。
+      \item \textbf{数値下限と未校正版の併記}：$[\cdot]_+$ と $\epsilon$ は、予測値側の負値やゼロによる対数変換・QLIKE の発散を防ぐ下限である（欠損区間や実績 $\mathrm{RV}_{i,h+1}=0$ の扱いも事前に統一規定する）。$S_{i,h+1}$ 単体は「レンジ分散の区間別中央値の和」にあたるため、日次校正を行わない参考値として併記する。
     \end{itemize}
   \end{block}
 
@@ -123,7 +123,7 @@
   \begin{block}{1. 同業種＋時価総額による最近傍マッチング（Ritter, 1991）}
     \begin{itemize}
       \setlength{\itemsep}{2pt}
-      \item 同業種かつ時価総額が最も近い既上場株を1銘柄選ぶIPO実証研究の標準手法。本研究では上場から3〜5年以上を経た銘柄を候補とし、業種はSIC／GICSを用いる。
+      \item 同業種かつ時価総額が最も近い既上場株を1銘柄選ぶIPO実証研究の標準手法。本研究では上場から3年以上を経た銘柄を候補とし、業種はGICSを用いる。
       \item 頑健性検証では上位 $K$ 銘柄それぞれで損失を算出して平均する1対 $K$ マッチングも併用し、単一対照銘柄による偶然のノイズを抑える。
     \end{itemize}
   \end{block}

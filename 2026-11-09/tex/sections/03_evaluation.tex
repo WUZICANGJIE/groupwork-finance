@@ -43,8 +43,8 @@
 \begin{frame}{検証設計と判定基準：対照銘柄とのペア比較}
   \begin{itemize}
     \setlength{\itemsep}{1.5pt}
-    \item 各IPOに業種・時価総額等で選んだ既上場株を1対1で対応づけ、初日の取引開始時刻を含めて\textbf{同日・同一観測窓}に揃える。
-    \item 各観測日数 $h \in \{1, 5, 22\}$ について、予測対象の翌営業日が通常取引日（78区間）なら主な評価対象とし、短縮取引日は別に集計する。下表の4セルがすべて揃うペアで平均 QLIKE を比較する。
+    \item 各IPO株と既上場株を1対1で対応づけ、初日の取引開始時刻を含めて\textbf{同日・同一観測窓}に揃える。
+    \item 各観測日数 $h \in \{1, 5, 22\}$ について、予測対象の翌営業日が通常取引日（78区間）なら主な評価対象とし、短縮取引日は別に集計する。下表の4セルがすべて揃うペアで平均 QLIKE を比較し、各 $h$ の有効ペア数を明示する。
   \end{itemize}
 
   \vspace{0.4mm}
@@ -66,9 +66,9 @@
     \vspace{0.8mm}
     \begin{itemize}\small
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{IPOでの優位性}：$\Delta_I > 0$ なら、TSFM が従来モデルを上回る。
+      \item \textbf{IPOでの平均差}：$\Delta_I > 0$ なら、従来モデルに比べ、TSFM を使う方法の予測誤差が小さい。
       \item \textbf{群間差}：$\Gamma > 0$ なら改善幅は対照銘柄より大きい。ただし、両群とも予測精度が悪化した場合でも $\Gamma>0$ となり得るため、必ず $\Delta_I$ と併せて解釈する。
-      \item \textbf{頑健性検証と統計的推測}：具体的な検証仕様は検討中。
+      \item \textbf{頑健性検証}：検討中。
     \end{itemize}
   \end{block}
 

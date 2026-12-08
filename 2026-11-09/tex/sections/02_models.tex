@@ -46,10 +46,10 @@
     \setlength{\abovedisplayskip}{2pt}
     \setlength{\belowdisplayskip}{2pt}
     \[
-      \mathrm{RV}_{i,t} = \sum_{q \in \mathcal{J}_t} r_{i,t,q}^2, \qquad
+      \mathrm{RV}_{i,t} = \sum_{q \in \mathcal{J}_{i,t}} r_{i,t,q}^2, \qquad
       r_{i,t,q} = 100(\ln P_{i,t,q} - \ln P_{i,t,q-1})
     \]
-    {\footnotesize 銘柄 $i$・第 $t$ 営業日の通常取引時間における5分区間集合 $\mathcal{J}_t$（通常78区間、夜間除く）の対数収益率2乗和を予測対象とする。$P_{i,t,q}$ は区間終値、各日の最初の区間では直前終値の代わりに始値を用いる。}
+    {\footnotesize 銘柄 $i$・第 $t$ 営業日の通常取引時間における有効な5分区間集合 $\mathcal{J}_{i,t}$（通常78区間、夜間除く）の対数収益率2乗和を予測対象とする。$P_{i,t,q}$ は区間終値、各日の最初の区間では直前終値の代わりに始値を用いる。}
   \end{block}
 
   \vspace{0.2mm}
@@ -71,7 +71,7 @@
     \]
     \begin{itemize}
       \setlength{\itemsep}{1.5pt}
-      \item \textbf{同一入力での比較}：従来モデルと TSFM に同一の観測窓・5分足入力系列 $x_{i,t,q}$ を与え、情報量の差ではなくモデル自体の予測力の差を比較する。
+      \item \textbf{同一入力での比較}：従来モデルと TSFM に同一の観測窓・5分足入力系列 $x_{i,t,q}$ を与え、情報量の差ではなく予測手法の精度の差を比較する。
       \item \textbf{入力の作り方}：5分ごとの高値 $H_{i,t,q}$ と安値 $L_{i,t,q}$ の幅からレンジ分散 $v_{i,t,q}$ を算出し、微小定数 $c>0$ を加えて対数変換したのち、寄り付き・引け前に大きくなる日内U字パターン $\hat{s}_q$ を差し引く。
     \end{itemize}
   \end{block}
@@ -94,7 +94,7 @@
   \begin{block}{比較基準に求める3つの設計要件}
     \begin{enumerate}
       \setlength{\itemsep}{6pt}
-      \item \textbf{同一の情報集合・観測窓}：上場 $h \in \{1, 5, 22\}$ 日目等の各予測時点で、観測日数と初日の取引開始時刻を TSFM と揃えて予測できること。
+      \item \textbf{同一の情報集合・観測窓}：上場 $h \in \{1, 5, 22\}$ 日目等の各予測時点で、8ページと同一の5分足系列 $x_{i,t,q}$ を用い、観測日数と初日の取引開始時刻を TSFM と揃えて予測できること。
       \item \textbf{先読みリークの排除}：評価対象のIPO・対照銘柄を除き、予測時点までに観測された既上場株データのみで推定すること。
       \item \textbf{水準への復元と評価の整合性}：対数尺度で予測する場合は TSFM と整合的な方法で元の分散尺度へ復元し、QLIKE で公正に比較できること。
     \end{enumerate}
@@ -124,7 +124,7 @@
     \node[stepbody] (b1) at ([yshift=-1.2mm]h1.south) {日内季節調整済みの5分足系列 $x_{i,1:h}$ を重み固定の TSFM へ入力する。};
 
     \node[stephead] (h2) at (3.54, 0) {2. 翌日の全区間を推論};
-    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {翌営業日の各5分区間 $q \in \mathcal{J}_{h+1}$ について、予測中央値 $\hat{q}_{0.5,q}^x$ を一括出力する。};
+    \node[stepbody] (b2) at ([yshift=-1.2mm]h2.south) {翌営業日の各5分区間 $q \in \mathcal{J}_{i,h+1}$ について、予測中央値 $\hat{Q}_{0.5}(x_{i,h+1,q})$ を一括出力する。};
 
     \node[stephead] (h3) at (7.08, 0) {3. 季節復元・日次合算};
     \node[stepbody] (b3) at ([yshift=-1.2mm]h3.south) {8ページの変換を逆にたどり、$\hat{s}_q$ を戻して全区間を合算し、日次合算値 $S_{i,h+1}$ を得る。};
@@ -163,10 +163,7 @@
       主候補\newline 2026年8月31日公開 \\[1.2mm]
     \textbf{Chronos-2}\newline Amazon；Ansari et al. (2025) &
       最大8,192時点の入力長と欠損値マスクに対応し、0.01〜0.99の21個の分位点を出力。 &
-      補助候補\newline 複数モデル比較 \\[1.2mm]
-    \textbf{TTM-r2.1}\newline IBM；Ekambaram et al. (2024) &
-      点予測を直接出力する軽量設計で分位点出力はない。入力長512時点以上を要するため $h=1,5$ の上場初期には制約があり、条件を満たす設定で点予測として補助的に比較する。 &
-      補助候補\newline 軽量モデル比較 \\
+      補助候補\newline 複数モデル比較 \\
     \bottomrule
   \end{tabular}
 

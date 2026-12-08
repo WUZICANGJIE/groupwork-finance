@@ -26,7 +26,7 @@ GRID_GRAY = "#CBD5E0"
 
 def configure_fonts() -> tuple[font_manager.FontProperties, font_manager.FontProperties]:
     """Use TeX Live's HaranoAjiGothic so figure typography matches Beamer slides."""
-    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["pdf.fonttype"] = 3
     mpl.rcParams["svg.fonttype"] = "path"
     mpl.rcParams["axes.unicode_minus"] = False
 
